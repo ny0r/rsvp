@@ -458,3 +458,93 @@ test("desktop confetti is kept in the outer page gutters", async () => {
   const garden = await read("../components/gem-garden.tsx");
   assert.match(garden, /\[index % 2 \? "right" : "left"\]: "1%"/);
 });
+
+
+test("Turnstile uses flexible width with compact fallback and exposes retryable verification errors", async () => {
+  const widget = await read("../components/turnstile-challenge.tsx");
+  const publicForm = await read("../components/public-rsvp-form.tsx");
+  const inviteForm = await read("../components/rsvp-form.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(widget, /width < 300 \? "compact" : "flexible"/);
+  assert.match(widget, /size: nextSize/);
+  assert.match(css, /\.turnstile-wrap\{[^}]*width:100%[^}]*min-height:65px/);
+  assert.match(widget, /onVerificationError/);
+  assert.match(publicForm, /Retry verification/);
+  assert.match(inviteForm, /Retry verification/);
+  assert.doesNotMatch(css, /\.rsvp-form>\.turnstile-wrap iframe\{max-width:100%\}/);
+});
+
+test("personal guest allowances and general public RSVPs are enforced in UI and server routes", async () => {
+  const inviteForm = await read("../components/rsvp-form.tsx");
+  const publicForm = await read("../components/public-rsvp-form.tsx");
+  const inviteApi = await read("../app/api/rsvp/route.ts");
+  const publicApi = await read("../app/api/rsvp/public/route.ts");
+  const migration = await read("../supabase/migrations/20261226155024_rsvp_confirmation_party_limits_and_good_to_know.sql");
+  assert.match(inviteForm, /This invitation is for you \(1 guest\)\./);
+  assert.match(inviteForm, /length: invitation\.max_party_size/);
+  assert.match(inviteApi, /partySize = attending === true \? Number\(data\.partySize \?\? 1\) : 0/);
+  assert.match(publicForm, /\[1, 2, 3, 4, 5\]/);
+  assert.match(publicApi, /partySize < 1 \|\| partySize > 5/);
+  assert.match(migration, /p_party_size > v_invitation\.max_party_size/);
+  assert.match(migration, /p_party_size > 5/);
+  assert.match(migration, /v_party_size := 0/);
+});
+
+test("successful confirmations persist and contain event details and acceptance-only actions", async () => {
+  const publicForm = await read("../components/public-rsvp-form.tsx");
+  const inviteForm = await read("../components/rsvp-form.tsx");
+  const lookupApi = await read("../app/api/rsvp/lookup/route.ts");
+  const home = await read("../app/page.tsx");
+  assert.match(publicForm, /setStatus\("submitted"\)/);
+  assert.match(lookupApi, /party_size: row\.party_size/);
+  for (const source of [publicForm, inviteForm]) {
+    assert.match(source, /Yay, see you there!/);
+    assert.match(source, /We'll miss you! Thanks for letting us know\./);
+    assert.match(source, /Add to Google Calendar/);
+    assert.match(source, /Open in Maps/);
+    assert.match(source, /eventDate/);
+    assert.match(source, /eventTime/);
+    assert.match(source, /venue/);
+  }
+  assert.match(home, /invitationToken \? \(/);
+});
+
+test("public server metadata uses safe static previews and a 1200 by 630 image route", async () => {
+  const home = await read("../app/page.tsx");
+  const og = await read("../app/gem-birthday-og/route.tsx");
+  assert.match(home, /You're invited to Gem's Birthday 💎/);
+  assert.match(home, /February 13, 2027 · 6:00 PM · Andok's\. Tap to RSVP\./);
+  assert.match(home, /openGraph:/);
+  assert.match(home, /twitter:[\s\S]*?summary_large_image/);
+  assert.match(home, /\/gem-birthday-og/);
+  assert.match(og, /width: 1200/);
+  assert.match(og, /height: 630/);
+  assert.doesNotMatch(home, /invitation\.guest_name.*metadata|OG_TITLE.*guest_name/i);
+});
+
+test("optional Good to know fields are host-editable and the public card hides when empty", async () => {
+  const home = await read("../app/page.tsx");
+  const admin = await read("../app/admin/page.tsx");
+  const actions = await read("../app/admin/actions.ts");
+  const migration = await read("../supabase/migrations/20261226155024_rsvp_confirmation_party_limits_and_good_to_know.sql");
+  assert.match(admin, /name="dressCode"/);
+  assert.match(admin, /name="giftPreference"/);
+  assert.match(admin, /name="parkingLandmark"/);
+  assert.match(admin, /name="hostContactNumber"/);
+  assert.match(actions, /dress_code: dressCode/);
+  assert.match(actions, /gift_preference: giftPreference/);
+  assert.match(actions, /parking_landmark: parkingLandmark/);
+  assert.match(actions, /host_contact_number: hostContactNumber/);
+  assert.match(home, /goodToKnowItems\.length > 0/);
+  assert.match(home, /href=\{item\.href\}/);
+  assert.match(migration, /add column if not exists host_contact_number text/);
+});
+
+test("mobile RSVP layout aligns cards and avoids Turnstile clipping and horizontal overflow", async () => {
+  const css = await read("../app/globals.css");
+  assert.match(css, /@media\(max-width:560px\)[\s\S]*?\.site-shell\{width:calc\(100% - 32px\)\}/);
+  assert.match(css, /\.rsvp-panel\{box-sizing:border-box;overflow:visible\}/);
+  assert.match(css, /\.rsvp-form\{width:100%;min-width:0;gap:16px\}/);
+  assert.match(css, /\.gem-garden \.garden-gem[\s\S]*?display:none!important/);
+  assert.match(css, /\.good-to-know-card/);
+});
