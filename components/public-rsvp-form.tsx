@@ -6,6 +6,7 @@ import { TurnstileChallenge } from "@/components/turnstile-challenge";
 type SavedRsvp = {
   guest_name: string;
   attending: boolean;
+  party_size: number;
 };
 
 type Props = {
@@ -14,6 +15,9 @@ type Props = {
   mapUrl?: string | null;
   calendarUrl?: string | null;
   contactUrl?: string | null;
+  eventDate?: string | null;
+  eventTime?: string | null;
+  venue?: string | null;
 };
 
 const STORAGE_KEY = "birthday-rsvp-edit-key";
@@ -55,7 +59,10 @@ export function PublicRsvpForm({
   deadline = null,
   mapUrl = null,
   calendarUrl = null,
-  contactUrl = null
+  contactUrl = null,
+  eventDate = null,
+  eventTime = null,
+  venue = null
 }: Props) {
   const [partySize, setPartySize] = useState(1);
   const [name, setName] = useState("");
@@ -70,6 +77,7 @@ export function PublicRsvpForm({
   const [pendingSubmissionKey, setPendingSubmissionKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [verificationError, setVerificationError] = useState("");
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
   const verifySavedRsvp = useCallback(async (signal?: AbortSignal) => {
@@ -99,6 +107,7 @@ export function PublicRsvpForm({
       if (signal?.aborted) return;
       setName(saved.guest_name);
       setAttendance(saved.attending ? "yes" : "no");
+      setPartySize(Number(saved.party_size ?? (saved.attending ? 1 : 0)));
       setStatus("submitted");
     } catch (verificationError) {
       if (signal?.aborted) return;
@@ -142,7 +151,7 @@ export function PublicRsvpForm({
       setError("Please complete the security check before sending your RSVP.");
       return;
     }
-    if (attendance === "yes" && (!Number.isInteger(partySize) || partySize < 1 || partySize > 10)) {
+    if (attendance === "yes" && (!Number.isInteger(partySize) || partySize < 1 || partySize > 5)) {
       setError("Please choose a valid number of guests.");
       return;
     }
@@ -163,22 +172,33 @@ export function PublicRsvpForm({
           email: cleanEmail,
           note: note.trim(),
           submissionKey,
-          partySize: attendance === "yes" ? partySize : 1,
+          partySize: attendance === "yes" ? partySize : 0,
           website: honeypot,
           turnstileToken
         })
       });
 
-      const result = await response.json() as { error?: string; editKey?: string; ok?: boolean };
+      const result = await response.json() as { error?: string; code?: string; editKey?: string; ok?: boolean; partySize?: number };
       if (!response.ok || !result.ok || !result.editKey) {
         if (response.status === 409) {
           await verifySavedRsvp();
           return;
         }
-        if (response.status === 403) setIsClosed(true);
+        if (result.code === "RSVP_CLOSED") {
+          setIsClosed(true);
+          return;
+        }
+        if (result.code === "TURNSTILE_FAILED") {
+          setTurnstileToken(null);
+          setTurnstileResetKey((value) => value + 1);
+          setVerificationError("Verification failed. Please try again.");
+          return;
+        }
         throw new Error(result.error || "We couldn’t save your response. Please try again.");
       }
 
+      setVerificationError("");
+      setPartySize(Number(result.partySize ?? (attendance === "yes" ? partySize : 0)));
       setPendingSubmissionKey(result.editKey);
       saveSubmissionKey(result.editKey);
       setStatus("submitted");
@@ -196,6 +216,12 @@ export function PublicRsvpForm({
   const contactButton = contactUrl && (
     <a className="secondary-link" href={contactUrl} target="_blank" rel="noreferrer">Message the host</a>
   );
+
+  const retryVerification = () => {
+    setVerificationError("");
+    setTurnstileToken(null);
+    setTurnstileResetKey((value) => value + 1);
+  };
 
   return (
     <form className="rsvp-form" onSubmit={handleSubmit} noValidate>
@@ -224,21 +250,18 @@ export function PublicRsvpForm({
         <div className="rsvp-complete" role="status" aria-live="polite">
           <span className="rsvp-complete-mark" aria-hidden="true">✓</span>
           <p className="form-step">RSVP RECEIVED</p>
-          <h3>Thank you, {name || "guest"}!</h3>
-          <p>{attendance === "yes"
-            ? "We’re looking forward to celebrating with you."
-            : attendance === "no"
-              ? "Thank you for letting us know. You’ll be missed."
-              : "Your response has been saved."}</p>
-          {attendance === "yes" && (mapUrl || calendarUrl) && (
-            <div className="rsvp-links">
-              {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Google Calendar</a>}
-              {calendarUrl && <a className="secondary-link" href="/calendar">Apple / Outlook calendar</a>}
-              {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
-            </div>
+          <h3>{attendance === "yes" ? "Yay, see you there!" : "We'll miss you! Thanks for letting us know."}</h3>
+          {attendance === "yes" && (
+            <>
+              <p>Your RSVP is confirmed for {partySize} {partySize === 1 ? "guest" : "guests"}.</p>
+              {(eventDate || eventTime) && <p>{[eventDate, eventTime].filter(Boolean).join(" · ")}</p>}
+              {venue && <p>{venue}</p>}
+              <div className="rsvp-links">
+                {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+                {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+              </div>
+            </>
           )}
-          <p className="rsvp-complete-note">Your RSVP has been recorded. Each browser can submit once. Please contact the host if you need a correction.</p>
-          {contactButton}
         </div>
       )}
 
@@ -275,8 +298,8 @@ export function PublicRsvpForm({
           {attendance === "yes" && (
             <div className="field-group">
               <label htmlFor="party-size">How many are coming, including you?</label>
-              <select id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => <option key={count} value={count}>{count}</option>)}
+              <select className="guest-count-select" id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
+                {[1, 2, 3, 4, 5].map((count) => <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>)}
               </select>
             </div>
           )}
@@ -297,7 +320,21 @@ export function PublicRsvpForm({
             <input id="website" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
           </div>
 
-          <TurnstileChallenge siteKey={turnstileSiteKey} resetKey={turnstileResetKey} onTokenChange={setTurnstileToken} />
+          <TurnstileChallenge
+            siteKey={turnstileSiteKey}
+            resetKey={turnstileResetKey}
+            onTokenChange={(token) => {
+              setTurnstileToken(token);
+              if (token) setVerificationError("");
+            }}
+            onVerificationError={setVerificationError}
+          />
+          {verificationError && (
+            <div className="form-message error-message verification-feedback" role="alert">
+              <span>{verificationError}</span>
+              <button className="retry-verification" type="button" onClick={retryVerification}>Retry verification</button>
+            </div>
+          )}
           {error && <p className="form-message error-message" role="alert">{error}</p>}
 
           <button className="submit-button" type="submit" disabled={loading || !turnstileSiteKey || !turnstileToken}>
