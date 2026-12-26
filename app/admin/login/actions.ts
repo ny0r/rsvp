@@ -11,7 +11,7 @@ const ADMIN_AUTH_SITE_URL = "https://rsvp-meow-7e9e.vercel.app";
 export async function requestAdminSignIn(formData: FormData) {
   const rawEmail = formData.get("email");
   const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     redirect("/admin/login?error=invalid");
   }
 
