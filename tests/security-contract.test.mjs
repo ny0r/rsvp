@@ -41,6 +41,19 @@ test("server-side admin guard checks current email allowlist and retains legacy 
   assert.match(source, /redirect\("\/admin\/login/);
 });
 
+test("admin login uses passwords and enforces the host allowlist without sending email", async () => {
+  const actions = await read("../app/admin/login/actions.ts");
+  const page = await read("../app/admin/login/page.tsx");
+  assert.match(actions, /signInWithPassword\(\{ email, password \}\)/);
+  assert.match(actions, /isAuthorizedAdmin\(supabase\)/);
+  assert.match(actions, /signOut\(\{ scope: "local" \}\)/);
+  assert.doesNotMatch(actions, /signInWithOtp|signInWithOAuth/);
+  assert.match(page, /name="password"/);
+  assert.match(page, /type="password"/);
+  assert.match(page, /autoComplete="current-password"/);
+  assert.doesNotMatch(page, /send sign-in link|magic link/i);
+});
+
 test("host management actions validate and normalize email addresses", async () => {
   const source = await read("../app/admin/actions.ts");
   assert.match(source, /export async function addHostEmail/);

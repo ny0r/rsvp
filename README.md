@@ -29,7 +29,7 @@ Open `http://localhost:3000`.
 
 The first host must be provisioned once by the Supabase project owner. This avoids a public first-user-wins admin setup.
 
-1. Create the first host as a **confirmed user** in Supabase → Authentication → Users.
+1. Create the first host as a **confirmed Supabase Auth user** in Supabase → Authentication → Users, and set a password for that account.
 2. Open the Supabase SQL Editor and insert that exact Auth email:
 
 ```sql
@@ -38,21 +38,21 @@ values (lower('owner@example.com'))
 on conflict (email) do nothing;
 ```
 
-3. The host can now sign in at `/admin/login` using the email magic link.
+3. Sign in at `/admin/login` using that account's email and password.
 
-After the first host is authorized, email addresses can be added, edited, and removed under **Host email addresses** in the admin dashboard. Each address must match a confirmed user under Supabase Authentication → Users. Public sign-up remains disabled; the host email list is the application access allowlist.
+After the first host is authorized, email addresses can be added, edited, and removed under **Host email addresses** in the admin dashboard. Each address must match a confirmed user under Supabase Authentication → Users. Public sign-up remains disabled; the host email list is the application access allowlist. New hosts need a confirmed Auth account with a password before they can sign in.
 
 For an existing host's own email change, add the replacement address first, update the email on the matching Supabase Auth user, sign in with the new address, then remove the old allowlist entry. The database prevents removing the final host email.
 
 ## Supabase Auth configuration
 
-- Enable Email authentication and keep public sign-ups disabled.
-- Set the Site URL to the production site and add the local and production `/auth/callback` URLs to allowed redirect URLs.
-- Configure SMTP for reliable magic-link delivery.
+- Enable Email/password authentication, require confirmed email addresses, and keep public sign-ups disabled.
+- Set or change host passwords from Supabase → Authentication → Users. Do not share passwords between hosts.
+- Admin login uses password authentication directly and does not send magic links or sign-in emails. SMTP is not required for normal sign-in. Configure custom SMTP separately before adding any email-based password-recovery flow.
 
 ## Deploy on Vercel
 
-Import this repository as a Next.js project (root directory `.`). Add the variables in `.env.example` to Production, Preview, and Development. Set `NEXT_PUBLIC_SITE_URL` to the final production origin and add that origin's `/auth/callback` URL in Supabase Auth. Pushes to `main` deploy through Git integration.
+Import this repository as a Next.js project (root directory `.`). Add the variables in `.env.example` to Production, Preview, and Development. Set `NEXT_PUBLIC_SITE_URL` to the final production origin. Pushes to `main` deploy through Git integration.
 
 ## Checks
 

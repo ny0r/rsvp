@@ -2,32 +2,48 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isAuthorizedAdmin } from "@/lib/admin-auth";
 
-// Admin sign-in must finish on the deployed site. A local development server
-// may be stopped before the host opens the email, so localhost is never a
-// safe default for a magic-link destination.
-const ADMIN_AUTH_SITE_URL = "https://rsvp-meow-7e9e.vercel.app";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export async function requestAdminSignIn(formData: FormData) {
+export async function adminPasswordSignIn(formData: FormData) {
   const rawEmail = formData.get("email");
+  const rawPassword = formData.get("password");
   const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+  const password = typeof rawPassword === "string" ? rawPassword : "";
+
+  if (!EMAIL_PATTERN.test(email) || email.length > 254 || !password || password.length > 1024) {
     redirect("/admin/login?error=invalid");
   }
 
-  let failed = false;
+  const supabase = await createClient();
+  let signInFailed = false;
+
   try {
-    const supabase = await createClient();
-    const emailRedirectTo = new URL("/auth/callback?next=/admin", ADMIN_AUTH_SITE_URL).toString();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo, shouldCreateUser: false }
-    });
-    failed = Boolean(error);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    signInFailed = Boolean(error);
   } catch {
-    failed = true;
+    signInFailed = true;
   }
 
-  // Use the same public message for unknown and unauthorized addresses.
-  redirect(failed ? "/admin/login?error=send" : "/admin/login?sent=1");
+  if (signInFailed) {
+    redirect("/admin/login?error=credentials");
+  }
+
+  // A valid Supabase account is not automatically an app admin. Check the
+  // protected host-email allowlist after authentication and clear the local
+  // session immediately when the account is not authorized.
+  let authorized = false;
+  try {
+    authorized = await isAuthorizedAdmin(supabase);
+  } catch {
+    authorized = false;
+  }
+
+  if (!authorized) {
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/admin/login?error=unauthorized");
+  }
+
+  redirect("/admin");
 }

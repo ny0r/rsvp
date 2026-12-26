@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { requestAdminSignIn } from "@/app/admin/login/actions";
+import { adminPasswordSignIn } from "@/app/admin/login/actions";
 
-type Props = { searchParams: Promise<{ sent?: string; error?: string }> };
+type Props = { searchParams: Promise<{ error?: string }> };
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -16,16 +16,19 @@ export default async function AdminLoginPage({ searchParams }: Props) {
         <span className="auth-mark">b.</span>
         <p className="eyebrow">HOST ACCESS</p>
         <h1>Welcome back.</h1>
-        <p className="auth-description">Sign in with an authorized host email to manage birthday responses.</p>
-        {params.sent && <p className="form-message success-message" role="status">If this address is an authorized host account, a sign-in link has been sent. Check your inbox.</p>}
-        {params.error === "unauthorized" && <p className="form-message error-message" role="alert">This account does not have host access.</p>}
-        {params.error && params.error !== "unauthorized" && <p className="form-message error-message" role="alert">We couldn’t send a sign-in link. Check the address and try again.</p>}
-        <form action={requestAdminSignIn} className="admin-login-form">
+        <p className="auth-description">Sign in with your host email and password to manage birthday responses.</p>
+        {params.error === "credentials" && <p className="form-message error-message" role="alert">The email or password is incorrect. Please try again.</p>}
+        {params.error === "unauthorized" && <p className="form-message error-message" role="alert">This account does not have host access. Ask an existing host to add your email address.</p>}
+        {params.error === "invalid" && <p className="form-message error-message" role="alert">Enter a valid email address and password.</p>}
+        {params.error === "signin" && <p className="form-message error-message" role="alert">We couldn’t sign you in right now. Please try again.</p>}
+        <form action={adminPasswordSignIn} className="admin-login-form">
           <label htmlFor="admin-email">Host email</label>
-          <input id="admin-email" name="email" type="email" autoComplete="email" maxLength={254} required placeholder="host@example.com" />
-          <button className="submit-button" type="submit">Send sign-in link <span aria-hidden="true">↗</span></button>
+          <input id="admin-email" name="email" type="email" autoComplete="username" maxLength={254} required placeholder="host@example.com" />
+          <label htmlFor="admin-password">Password</label>
+          <input id="admin-password" name="password" type="password" autoComplete="current-password" maxLength={1024} required placeholder="Enter your password" />
+          <button className="submit-button" type="submit">Sign in <span aria-hidden="true">↗</span></button>
         </form>
-        <p className="auth-footnote">Your address must be on the host list and belong to a confirmed Supabase Auth user. An existing host can manage the list from the dashboard.</p>
+        <p className="auth-footnote">Only confirmed Supabase accounts whose email addresses are on the host list can sign in. Public registration is disabled. Passwords are managed securely through Supabase Auth.</p>
       </section>
     </main>
   );
