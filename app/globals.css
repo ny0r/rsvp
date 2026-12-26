@@ -345,3 +345,6 @@ select option::checkmark{display:none}
   .invitation-item-main{flex-basis:100%}
   .invitation-status{margin-right:auto}
 }
+
+.turnstile-wrap{display:flex;justify-content:flex-start;min-height:65px;margin:18px 0 8px;overflow:hidden}
+.turnstile-unavailable{margin:14px 0;color:#93646a;font-size:12px;line-height:1.6}
