@@ -367,55 +367,38 @@ body{font-family:var(--font-poppins),sans-serif}
 }
 
 
-/* Pastel Gem Garden — a quiet decorative layer behind the invitation content. */
+
+/* Pastel Gem Garden — fuller jewel-toned decoration, kept clear of the content column. */
 .site-shell{position:relative;isolation:isolate;overflow-x:clip}
 .site-shell>:not(.gem-garden){position:relative;z-index:1}
 .gem-garden{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;user-select:none}
-.garden-gem,.garden-sparkle{position:absolute;display:block;overflow:visible}
-.garden-gem{color:#aa91bd;filter:drop-shadow(0 3px 7px #a58bb51a);animation:garden-float 13s ease-in-out infinite}
-.garden-sparkle{width:17px;height:17px;color:#d6a8b9;animation:garden-twinkle 5.5s ease-in-out infinite}
-.garden-gem-one{top:7%;left:2.5%;transform:rotate(-13deg);animation-delay:-2s}
-.garden-gem-two{top:24%;right:3%;color:#d5a7b5;animation-delay:-7s}
-.garden-gem-three{top:49%;left:1%;color:#9db7d2;animation-delay:-4s}
-.garden-gem-four{top:66%;right:2%;color:#c9a8bd;animation-delay:-9s}
-.garden-gem-five{top:84%;left:5%;color:#e2b99e;animation-delay:-5s}
-.garden-gem-six{top:93%;right:6%;color:#a8b8d1;animation-delay:-11s}
-.garden-sparkle-one{top:13%;right:17%;animation-delay:-1s}
-.garden-sparkle-two{top:31%;left:7%;width:12px;height:12px;animation-delay:-3s}
-.garden-sparkle-three{top:42%;right:7%;width:21px;height:21px;animation-delay:-4s}
-.garden-sparkle-four{top:56%;left:13%;width:13px;height:13px;animation-delay:-2s}
-.garden-sparkle-five{top:73%;right:13%;animation-delay:-5s}
-.garden-sparkle-six{top:88%;left:24%;width:12px;height:12px;animation-delay:-2.5s}
-.garden-sparkle-seven{top:19%;left:44%;width:11px;height:11px;animation-delay:-3.5s}
-.garden-sparkle-eight{top:96%;right:27%;width:13px;height:13px;animation-delay:-1.5s}
-.garden-confetti{position:absolute;width:5px;height:10px;border-radius:5px;opacity:.34;transform:rotate(28deg);animation:garden-float 16s ease-in-out infinite}
-.garden-confetti[data-tone="0"]{background:#d7b3c6}
-.garden-confetti[data-tone="1"]{background:#b9b1d4}
-.garden-confetti[data-tone="2"]{background:#a9c5d9}
-.garden-confetti[data-tone="3"]{background:#edc6ad}
-.garden-confetti-one{top:10%;left:18%;animation-delay:-3s}
-.garden-confetti-two{top:28%;right:12%;width:4px;height:8px;animation-delay:-8s}
-.garden-confetti-three{top:38%;left:3%;animation-delay:-5s}
-.garden-confetti-four{top:52%;right:20%;width:4px;height:7px;animation-delay:-10s}
-.garden-confetti-five{top:69%;left:8%;animation-delay:-7s}
-.garden-confetti-six{top:78%;right:5%;width:4px;height:8px;animation-delay:-2s}
-.garden-confetti-seven{top:91%;left:39%;animation-delay:-11s}
-.garden-confetti-eight{top:97%;right:17%;width:4px;height:7px;animation-delay:-6s}
-@keyframes garden-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
-@keyframes garden-twinkle{0%,100%{opacity:.28;scale:.82}50%{opacity:.78;scale:1.08}}
+.garden-gem,.garden-sparkle{position:absolute;display:block;overflow:visible;pointer-events:none}
+.garden-gem{filter:drop-shadow(0 5px 9px #8e7ca02b);animation:garden-float 17s ease-in-out infinite;will-change:translate}
+.garden-gem .gem-face{fill:currentColor;fill-opacity:.82;stroke:#fff;stroke-opacity:.48;stroke-width:1}
+.garden-gem .gem-facet{fill:none;stroke:#fff;stroke-opacity:.58;stroke-width:1.15;stroke-linejoin:round}
+.garden-gem .gem-glint{fill:#fff;fill-opacity:.38}
+.gem-lavender{color:#b9a0df}
+.gem-pink{color:#e8a9c5}
+.gem-blue{color:#9fc6e8}
+.gem-peach{color:#efb99f}
+.garden-sparkle{width:15px;height:15px;fill:#fff;stroke:#987eae;stroke-width:1.3;stroke-linejoin:round;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 1px 3px #8c75a7a8);opacity:.82;animation:garden-twinkle 6.8s ease-in-out infinite;will-change:opacity,scale}
+.garden-confetti{position:absolute;width:5px;height:11px;border-radius:5px;opacity:.56;transform:rotate(28deg);animation:garden-float 19s ease-in-out infinite}
+.garden-confetti[data-tone="0"]{background:#e7b3ca}
+.garden-confetti[data-tone="1"]{background:#c5b4e2}
+.garden-confetti[data-tone="2"]{background:#a9cbe7}
+.garden-confetti[data-tone="3"]{background:#f0c2a6}
+@keyframes garden-float{0%,100%{translate:0 0}50%{translate:0 -13px}}
+@keyframes garden-twinkle{0%,100%{opacity:.48;scale:.78}50%{opacity:1;scale:1.2}}
 @media(max-width:800px){
-  .garden-gem-one{left:0}.garden-gem-three{left:-10px}.garden-gem-four{right:-8px}
-  .garden-gem-six,.garden-sparkle-four,.garden-sparkle-seven,.garden-confetti-three,.garden-confetti-seven{display:none}
-  .garden-sparkle{width:13px;height:13px}
+  .garden-gem[data-gem="3"],.garden-gem[data-gem="7"],.garden-gem[data-gem="10"],.garden-gem[data-gem="13"],.garden-gem[data-gem="15"],.garden-gem[data-gem="17"],.garden-gem[data-gem="19"],.garden-gem[data-gem="21"],.garden-sparkle:nth-of-type(n+12),.garden-confetti:nth-of-type(n+7){display:none}
+  .garden-gem{max-width:58px;max-height:58px}
 }
 @media(max-width:560px){
-  .garden-gem{opacity:.68}
-  .garden-gem-one{top:5%}.garden-gem-two{top:25%;right:-12px}
-  .garden-gem-three{top:53%;left:-16px}.garden-gem-four{top:76%;right:-15px}
-  .garden-gem-five{top:94%;left:2%}
-  .garden-sparkle-two,.garden-sparkle-five,.garden-sparkle-eight,.garden-confetti-two,.garden-confetti-five{display:none}
-  .garden-sparkle{width:10px;height:10px}
+  .garden-gem[data-gem="2"],.garden-gem[data-gem="4"],.garden-gem[data-gem="6"],.garden-gem[data-gem="8"],.garden-gem[data-gem="11"],.garden-gem[data-gem="14"],.garden-gem[data-gem="16"],.garden-gem[data-gem="18"],.garden-gem[data-gem="20"],.garden-gem[data-gem="22"],
+  .garden-sparkle:nth-of-type(n+7),.garden-confetti:nth-of-type(n+5){display:none}
+  .garden-gem{max-width:42px;max-height:42px}
+  .garden-sparkle{width:11px;height:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  .garden-gem,.garden-sparkle,.garden-confetti{animation:none!important}
+  .garden-gem,.garden-sparkle,.garden-confetti{animation:none!important;will-change:auto}
 }
