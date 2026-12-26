@@ -9,7 +9,27 @@ import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bday-ni-gem.vercel.app";
+const OG_TITLE = "You're invited to Gem's Birthday 💎";
+const OG_DESCRIPTION = "February 13, 2027 · 6:00 PM · Andok's. Tap to RSVP.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const imageUrl = new URL("/gem-birthday-og", SITE_URL).toString();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
+    alternates: { canonical: SITE_URL + "/" },
+    robots: { index: false, follow: false },
+    openGraph: {
+      type: "website", url: SITE_URL + "/", title: OG_TITLE, description: OG_DESCRIPTION,
+      siteName: "Gem's Birthday", locale: "en_PH",
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: "Gem's Birthday invitation — February 13, 2027" }]
+    },
+    twitter: { card: "summary_large_image", title: OG_TITLE, description: OG_DESCRIPTION, images: [imageUrl] }
+  };
+}
 
 type HomePageProps = {
   searchParams: Promise<{ invite?: string | string[] }>;
@@ -41,7 +61,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   }
   const { data: settings } = await supabase
     .from("rsvp_event_settings")
-    .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline")
+    .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline, dress_code, gift_preference, parking_landmark, host_contact_number")
     .eq("id", 1)
     .maybeSingle();
 
@@ -81,6 +101,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     { label: "Address", value: displayDetails.address, icon: "↗" },
     { label: "Please reply by", value: displayDetails.deadline, icon: "♡" }
   ];
+  const contactNumber = settings?.host_contact_number?.trim() || "";
+  const contactDigits = contactNumber.replace(/\D/g, "");
+  const contactHref = contactDigits.length >= 7 && contactDigits.length <= 15
+    ? "tel:" + contactNumber.replace(/[^\d+]/g, "")
+    : null;
+  const goodToKnowItems = [
+    { label: "Dress code", value: settings?.dress_code?.trim() || "" },
+    { label: "Gift preference", value: settings?.gift_preference?.trim() || "" },
+    { label: "Parking / landmark", value: settings?.parking_landmark?.trim() || "" },
+    { label: "Host contact", value: contactNumber, href: contactHref }
+  ].filter((item) => item.value);
   return (
     <main className="site-shell">
       <GemGarden />
@@ -148,6 +179,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <EventCountdown targetIso={countdownTarget} />
       </div>
 
+      {goodToKnowItems.length > 0 && (
+        <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
+          <div className="good-to-know-card">
+            <p className="eyebrow">A FEW HELPFUL NOTES</p>
+            <h2 id="good-to-know-heading">Good to know.</h2>
+            <div className="good-to-know-grid">
+              {goodToKnowItems.map((item) => (
+                <div className="good-to-know-item" key={item.label}>
+                  <span className="good-to-know-label">{item.label}</span>
+                  {item.href ? <a href={item.href}>{item.value}</a> : <p>{item.value}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-heading">
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
@@ -157,9 +205,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="rsvp-panel">
           <CardGemGarden variant="rsvp" />
           {invitationToken ? (
-            <RsvpForm invitationToken={invitationToken} invitation={invitation} invitationLookupFailed={invitationLookupFailed} closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
+            <RsvpForm invitationToken={invitationToken} invitation={invitation} invitationLookupFailed={invitationLookupFailed} closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
           ) : (
-            <PublicRsvpForm closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
+            <PublicRsvpForm closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
           )}
         </div>
       </section>
