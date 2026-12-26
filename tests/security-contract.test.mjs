@@ -453,3 +453,8 @@ test("desktop background gems remain small enough for the outer gutters", async 
   const css = await read("../app/globals.css");
   assert.match(css, /@media\(min-width:1201px\)\{\.gem-garden \.garden-gem\{width:24px;height:24px\}\}/);
 });
+
+test("desktop confetti is kept in the outer page gutters", async () => {
+  const garden = await read("../components/gem-garden.tsx");
+  assert.match(garden, /\[index % 2 \? "right" : "left"\]: "1%"/);
+});
