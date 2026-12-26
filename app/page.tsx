@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RsvpForm } from "@/components/rsvp-form";
 import { createClient } from "@/lib/supabase/server";
 import { EventCountdown } from "@/components/event-countdown";
+import { GemLogo } from "@/components/gem-logo";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
@@ -41,11 +42,10 @@ export default async function HomePage() {
   return (
     <main className="site-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="Birthday invitation home">
-          <span className="brand-mark" aria-hidden="true">b.</span>
-          <span>the birthday edit</span>
+        <a className="brand" href="#top" aria-label="Gem's Birthday home">
+          <GemLogo className="brand-gem" />
+          <span>Gem's Birthday</span>
         </a>
-        <Link className="top-link" href="#rsvp">RSVP <span aria-hidden="true">↗</span></Link>
       </header>
 
       <section className="hero" id="top" aria-labelledby="hero-title">
@@ -55,7 +55,7 @@ export default async function HomePage() {
           <p className="eyebrow"><span className="eyebrow-line" /> YOU'RE ON THE GUEST LIST <span className="eyebrow-line" /></p>
           <h1 id="hero-title">A little party.<br /><em>A lot of love.</em></h1>
           <p className="hero-subtitle">Come celebrate {displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.</p>
-          <a className="primary-link" href="#rsvp">Save your seat <span aria-hidden="true">↓</span></a>
+          <a className="primary-link" href="#rsvp">Save your seat</a>
           <p className="hero-note">A day to remember, shared with you.</p>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -110,7 +110,7 @@ export default async function HomePage() {
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
           <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
-          <p>Let us know if you can make it. You can update your response later using your private edit key.</p>
+          <p>Let us know if you can make it. Each guest can submit one response. Please contact the host if you need a correction.</p>
           <div className="rsvp-flower" aria-hidden="true">✿</div>
         </div>
         <div className="rsvp-panel">
@@ -119,7 +119,7 @@ export default async function HomePage() {
       </section>
 
       <footer className="footer">
-        <div><span className="footer-mark">b.</span><span>Made for moments worth celebrating.</span></div>
+        <div><GemLogo className="footer-gem" /><span>Made for moments worth celebrating.</span></div>
         <Link href="/admin/login">Host sign in</Link>
       </footer>
     </main>

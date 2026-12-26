@@ -181,3 +181,33 @@ test("admin dashboard labels the guest note as a celebrant message", async () =>
   assert.match(admin, /Message for celebrant/);
   assert.match(form, /A message for the celebrant/);
 });
+
+
+test("email and celebrant message are required in the form, API, and database", async () => {
+  const form = await read("../components/rsvp-form.tsx");
+  const api = await read("../app/api/rsvp/route.ts");
+  const sql = await read("../supabase/migrations/20261226124500_rsvp_required_guest_fields.sql");
+  assert.match(form, /Email <span className="required-mark">\*</span>/);
+  assert.match(form, /type="email"[^>]*required/);
+  assert.match(form, /A message for the celebrant <span className="required-mark">\*</span>/);
+  assert.match(form, /name="note"[^>]*required/);
+  assert.match(api, /if \(!email/);
+  assert.match(api, /if \(!note/);
+  assert.match(sql, /before insert on public\.rsvps/i);
+  assert.match(sql, /INVALID_EMAIL_REQUIRED/);
+  assert.match(sql, /INVALID_NOTE_REQUIRED/);
+});
+
+test("Gem's Birthday branding and button layout are consistent", async () => {
+  const home = await read("../app/page.tsx");
+  const admin = await read("../app/admin/page.tsx");
+  const login = await read("../app/admin/login/page.tsx");
+  const logo = await read("../components/gem-logo.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(home, /Gem's Birthday/);
+  assert.doesNotMatch(home, /className="top-link"/);
+  assert.match(admin, /Gem's Birthday/);
+  assert.match(login, /Gem's Birthday/);
+  assert.match(logo, /viewBox="0 0 40 40"/);
+  assert.match(css, /justify-content:center;gap:0;text-align:center/);
+});

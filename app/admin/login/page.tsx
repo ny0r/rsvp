@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { adminPasswordSignIn } from "@/app/admin/login/actions";
 import { isAuthorizedAdmin } from "@/lib/admin-auth";
 import { createClient } from "@/lib/supabase/server";
+import { GemLogo } from "@/components/gem-logo";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
@@ -21,8 +22,9 @@ export default async function AdminLoginPage({ searchParams }: Props) {
   return (
     <main className="auth-shell">
       <section className="auth-card">
-        <Link className="auth-back" href="/">← Back to invitation</Link>
-        <span className="auth-mark">b.</span>
+        <Link className="auth-back" href="/">Back to invitation</Link>
+        <GemLogo className="auth-gem" />
+        <p className="auth-brand">Gem's Birthday</p>
         <p className="eyebrow">HOST ACCESS</p>
         <h1>Welcome back.</h1>
         <p className="auth-description">Sign in with your host email and password to manage birthday responses.</p>
@@ -35,7 +37,7 @@ export default async function AdminLoginPage({ searchParams }: Props) {
           <input id="admin-email" name="email" type="email" autoComplete="username" maxLength={254} required placeholder="host@example.com" />
           <label htmlFor="admin-password">Password</label>
           <input id="admin-password" name="password" type="password" autoComplete="current-password" maxLength={1024} required placeholder="Enter your password" />
-          <button className="submit-button" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+          <button className="submit-button" type="submit">Sign in</button>
         </form>
         <p className="auth-footnote">Only confirmed Supabase accounts whose email addresses are on the host list can sign in. Public registration is disabled. Passwords are managed securely through Supabase Auth.</p>
       </section>

@@ -41,8 +41,8 @@ export async function POST(request: NextRequest) {
 
   if (name.length < 2 || name.length > 80) return jsonError("Please enter a name between 2 and 80 characters.", 400);
   if (typeof attending !== "boolean") return jsonError("Please choose whether you can attend.", 400);
-  if (email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return jsonError("Please enter a valid email address.", 400);
-  if (note.length > 500) return jsonError("Please keep your message under 500 characters.", 400);
+  if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return jsonError("Please enter a valid email address.", 400);
+  if (!note || note.length > 500) return jsonError("Please include a birthday message for the celebrant (up to 500 characters).", 400);
   if (!/^[A-Za-z0-9_-]{40,64}$/.test(submissionKey)) return jsonError("Please refresh the page and try again.", 400);
 
   try {
@@ -50,8 +50,8 @@ export async function POST(request: NextRequest) {
     const { error } = await supabase.rpc("save_guest_rsvp", {
       p_guest_name: name,
       p_attending: attending,
-      p_email: email || null,
-      p_note: note || null,
+      p_email: email,
+      p_note: note,
       p_edit_key: submissionKey,
       p_is_update: false
     });

@@ -1,6 +1,6 @@
 # Birthday RSVP
 
-Responsive birthday invitation and RSVP app, built with Next.js 16, React 19, TypeScript, Supabase Auth/Postgres/RLS, and Vercel.
+Gem's Birthday invitation and RSVP app, built with Next.js 16, React 19, TypeScript, Supabase Auth/Postgres/RLS, and Vercel.
 
 ## Production site
 
@@ -74,7 +74,7 @@ The database RLS test is in `supabase/tests/rsvp_rls.test.sql`. Run it with `npx
 
 - Guests submit without creating an account.
 - Each response receives a cryptographically random 256-bit submission credential. Postgres stores only its SHA-256 digest; the browser keeps a hidden local reference and a five-year HttpOnly cookie to prevent accidental repeat submissions.
-- The RSVP form locks after a successful submission. Guest-side edits are disabled; authorized hosts can still manage attendance. The one-time lock is browser-based, so clearing all browser site data or using another browser/device can bypass that browser lock. There is no public guest-list endpoint.
+- The RSVP form requires a valid email address and a birthday message for the celebrant, then locks after a successful submission. Guest-side edits are disabled; authorized hosts can still manage attendance. The one-time lock is browser-based, so clearing all browser site data or using another browser/device can bypass that browser lock. There is no public guest-list endpoint.
 - Hosts must have a confirmed Supabase Auth account and an email on the protected host allowlist.
 - Host routes verify the signed-in identity server-side. RLS independently restricts response reads, edits, deletions, and host-list management to authorized hosts.
 - No service-role key is used by the application.

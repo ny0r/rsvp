@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Birthday RSVP",
-  description: "Event details and RSVP for a birthday celebration."
+  title: "Gem's Birthday",
+  description: "Celebrate Gem's birthday. Event details and RSVP information."
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

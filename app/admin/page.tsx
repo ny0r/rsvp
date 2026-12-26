@@ -11,6 +11,7 @@ import {
 } from "@/app/admin/actions";
 import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
 import { DeleteRsvpForm } from "@/components/delete-rsvp-form";
+import { GemLogo } from "@/components/gem-logo";
 import { requireAdmin } from "@/lib/admin-auth";
 
 type Props = {
@@ -87,14 +88,14 @@ export default async function AdminPage({ searchParams }: Props) {
   return (
     <main className="admin-shell">
       <header className="admin-topbar">
-        <Link className="brand" href="/"><span className="brand-mark">b.</span><span>the birthday edit</span></Link>
+        <Link className="brand" href="/"><GemLogo className="brand-gem" /><span>Gem's Birthday</span></Link>
         <div className="admin-top-actions"><span className="admin-chip">HOST DASHBOARD</span><form action={adminSignOut}><button className="text-button" type="submit">Sign out</button></form></div>
       </header>
 
       <section className="admin-content">
         <div className="admin-heading-row">
           <div><p className="eyebrow">PRIVATE EVENT MANAGEMENT</p><h1>Guest responses</h1><p>Review replies and keep the guest list up to date.</p></div>
-          <Link className="secondary-link" href="/">View invitation ↗</Link>
+          <Link className="secondary-link" href="/">View invitation</Link>
         </div>
 
         {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
@@ -145,7 +146,7 @@ export default async function AdminPage({ searchParams }: Props) {
             </div>
             <div className="event-settings-actions">
               <p>Save your changes at any time. The countdown starts once both the event date and time are set.</p>
-              <button className="filter-button event-save-button" type="submit">Save event details <span aria-hidden="true">↗</span></button>
+              <button className="filter-button event-save-button" type="submit">Save event details</button>
             </div>
           </form>
         </section>
@@ -247,8 +248,8 @@ export default async function AdminPage({ searchParams }: Props) {
           <nav className="pagination" aria-label="Response pages">
             <span>Page {page} of {totalPages}</span>
             <div>
-              <Link aria-disabled={page <= 1} className={page <= 1 ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.max(1, page - 1)) })}`}>← Previous</Link>
-              <Link aria-disabled={page >= totalPages} className={page >= totalPages ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.min(totalPages, page + 1)) })}`}>Next →</Link>
+              <Link aria-disabled={page <= 1} className={page <= 1 ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.max(1, page - 1)) })}`}>Previous</Link>
+              <Link aria-disabled={page >= totalPages} className={page >= totalPages ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.min(totalPages, page + 1)) })}`}>Next</Link>
             </div>
           </nav>
         </section>

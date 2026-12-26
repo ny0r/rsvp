@@ -77,6 +77,16 @@ export function RsvpForm() {
       return;
     }
 
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!note.trim()) {
+      setError("Please write a birthday message for the celebrant.");
+      return;
+    }
+
     setLoading(true);
     try {
       const submissionKey = window.localStorage.getItem(STORAGE_KEY) || createSubmissionKey();
@@ -88,8 +98,8 @@ export function RsvpForm() {
         body: JSON.stringify({
           name: name.trim(),
           attending: attendance === "yes",
-          email: email.trim() || null,
-          note: note.trim() || null,
+          email: cleanEmail,
+          note: note.trim(),
           submissionKey,
           website: honeypot
         })
@@ -180,14 +190,14 @@ export function RsvpForm() {
           </fieldset>
 
           <div className="field-group">
-            <label htmlFor="guest-email">Email <span className="optional-mark">OPTIONAL</span></label>
-            <input id="guest-email" name="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
-            <span className="field-hint">Only the host can see this. It’s not required.</span>
+            <label htmlFor="guest-email">Email <span className="required-mark">*</span></label>
+            <input id="guest-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+            <span className="field-hint">Only the host can see this.</span>
           </div>
 
           <div className="field-group">
-            <label htmlFor="guest-note">A message for the celebrant <span className="optional-mark">OPTIONAL</span></label>
-            <textarea id="guest-note" name="note" rows={3} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
+            <label htmlFor="guest-note">A message for the celebrant <span className="required-mark">*</span></label>
+            <textarea id="guest-note" name="note" rows={3} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
           </div>
 
           <div className="honeypot" aria-hidden="true">
@@ -200,7 +210,6 @@ export function RsvpForm() {
 
           <button className="submit-button" type="submit" disabled={loading}>
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
-            <span aria-hidden="true">↗</span>
           </button>
 
           <p className="privacy-note">You can submit one RSVP from this browser. Please contact the host if you need to correct a submitted response.</p>
