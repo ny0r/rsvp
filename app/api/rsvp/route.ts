@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createGuestClient } from "@/lib/supabase/guest";
+import { consumeRsvpRateLimit, verifyTurnstileToken } from "@/lib/security/rsvp-protection";
 
 export const runtime = "nodejs";
 
@@ -31,6 +32,7 @@ export async function POST(request: NextRequest) {
   }
 
   const invitationToken = typeof data.invitationToken === "string" ? data.invitationToken : "";
+  const turnstileToken = typeof data.turnstileToken === "string" ? data.turnstileToken : "";
   const attending = data.attending;
   const email = typeof data.email === "string" ? data.email.trim() : "";
   const note = typeof data.note === "string" ? data.note.trim() : "";
@@ -50,6 +52,25 @@ export async function POST(request: NextRequest) {
   }
   if (!Number.isInteger(partySize) || partySize < 1 || partySize > 10) {
     return jsonError("Please choose a valid number of guests.", 400);
+  }
+
+
+  const ip = request.headers.get("x-real-ip")
+    ?? request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim()
+    ?? "unknown";
+  const rateLimit = await consumeRsvpRateLimit(ip, invitationToken);
+  if (!rateLimit.allowed) {
+    return jsonError(
+      rateLimit.reason === "ip" || rateLimit.reason === "invitation"
+        ? "Too many attempts. Please wait a little before trying again."
+        : "RSVP verification is temporarily unavailable. Please try again later.",
+      rateLimit.reason === "ip" || rateLimit.reason === "invitation" ? 429 : 503
+    );
+  }
+
+  const verified = await verifyTurnstileToken(turnstileToken, request.nextUrl.hostname);
+  if (!verified) {
+    return jsonError("Please complete the security check and try again.", 403);
   }
 
   try {
