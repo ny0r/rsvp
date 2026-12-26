@@ -360,3 +360,15 @@ test("RSVP heading stays anchored while the attendance form expands", async () =
   const css = await read("../app/globals.css");
   assert.match(css, /\.rsvp-section\{display:grid;grid-template-columns:\.85fr 1\.15fr;align-items:start;/);
 });
+
+
+test("birthday typography loads Fredoka for headings and Poppins for readable interface text", async () => {
+  const layout = await read("../app/layout.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(layout, /import \{ Fredoka, Poppins \} from "next\/font\/google"/);
+  assert.match(layout, /variable: "--font-fredoka"/);
+  assert.match(layout, /variable: "--font-poppins"/);
+  assert.match(layout, /fredoka\.variable.*poppins\.variable/);
+  assert.match(css, /body\{[^}]*font-family:var\(--font-poppins\),sans-serif/);
+  assert.match(css, /var\(--font-fredoka\),sans-serif/);
+});
