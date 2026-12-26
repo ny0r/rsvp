@@ -426,3 +426,16 @@ test("Details, countdown, and RSVP cards have clipped low-opacity corner decorat
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?animation:none!important/);
   assert.match(css, /body\{overflow-x:clip\}/);
 });
+
+
+test("RSVP card corner gems clear the step label and submission note at responsive widths", async () => {
+  const css = await read("../app/globals.css");
+  assert.match(css, /\.card-garden-rsvp \.card-gem-2\{top:3px;left:3px;width:16px;height:16px\}/);
+  assert.match(css, /\.card-garden-rsvp \.card-sparkle-2\{top:7px;left:7px;width:8px;height:8px\}/);
+  assert.match(css, /\.card-garden-rsvp \.card-gem-4\{bottom:3px;left:3px;width:16px;height:16px\}/);
+  assert.match(css, /\.card-garden-rsvp \.card-sparkle-4\{bottom:7px;left:7px;width:8px;height:8px\}/);
+  assert.match(css, /\.garden-gem\[data-gem="22"\]\{top:90%!important;right:1%!important\}/);
+  assert.match(css, /@media\(max-width:800px\)[\s\S]*?\.garden-gem\[data-gem="22"\]\{display:none\}/);
+  assert.match(css, /@media\(max-width:560px\)\{\s*\.rsvp-panel\{padding:26px 12px 28px\}/);
+  assert.match(css, /@media\(max-width:360px\)\{\s*\.rsvp-panel\{padding:24px 10px 26px\}/);
+});
