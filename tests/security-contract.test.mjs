@@ -549,3 +549,10 @@ test("mobile RSVP layout aligns cards and avoids Turnstile clipping and horizont
   assert.match(css, /\.gem-garden \.garden-gem[\s\S]*?display:none!important/);
   assert.match(css, /\.good-to-know-card/);
 });
+
+
+test("database email validation migrations use a literal-dot regex", async () => {
+  const migration = await read("../supabase/migrations/20261226160307_fix_rsvp_email_validation_escape.sql");
+  assert.ok(migration.includes(String.raw`]+\.[^[:space:]@]+$`));
+  assert.equal(migration.includes(String.raw`]+\\.[^[:space:]@]+$`), false);
+});
