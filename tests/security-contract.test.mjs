@@ -407,3 +407,22 @@ test("Pastel Gem Garden has a dense desktop jewel field with mobile reduction an
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?animation:none!important/);
   assert.match(css, /overflow-x:clip/);
 });
+
+
+test("Details, countdown, and RSVP cards have clipped low-opacity corner decorations", async () => {
+  const home = await read("../app/page.tsx");
+  const countdown = await read("../components/event-countdown.tsx");
+  const garden = await read("../components/gem-garden.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(home, /CardGemGarden variant="details"/);
+  assert.match(home, /CardGemGarden variant="rsvp"/);
+  assert.match(countdown, /CardGemGarden variant="countdown"/);
+  assert.match(garden, /card-garden/);
+  assert.match(garden, /card-sparkle/);
+  assert.match(css, /\.details-card,\.countdown-card,\.rsvp-panel\{position:relative;isolation:isolate;overflow:hidden\}/);
+  assert.match(css, /\.card-garden\{[^}]*pointer-events:none/);
+  assert.match(css, /\.card-gem\{[^}]*opacity:\.32/);
+  assert.match(css, /@media\(max-width:560px\)[\s\S]*?\.card-gem-2/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?animation:none!important/);
+  assert.match(css, /body\{overflow-x:clip\}/);
+});
