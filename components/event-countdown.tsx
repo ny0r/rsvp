@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CardGemGarden } from "@/components/gem-garden";
 
 type Remaining = {
   days: number;
@@ -56,6 +57,7 @@ export function EventCountdown({ targetIso }: { targetIso: string | null }) {
 
   return (
     <div className="countdown-card" aria-live="off">
+      <CardGemGarden variant="countdown" />
       <p className="eyebrow">THE BIG DAY</p>
       <h3>Let the countdown begin.</h3>
       {!targetIso ? (
