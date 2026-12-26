@@ -12,6 +12,7 @@ declare global {
         "expired-callback": () => void;
         "error-callback": () => void;
         theme?: "light" | "dark" | "auto";
+        size?: "normal" | "compact" | "flexible";
       }) => string;
       reset: (widgetId?: string) => void;
       remove: (widgetId: string) => void;
@@ -44,6 +45,7 @@ export function TurnstileChallenge({ siteKey, resetKey, onTokenChange }: Props) 
         sitekey: siteKey,
         action: "rsvp_submit",
         theme: "light",
+        size: "flexible",
         callback: (token) => callbackRef.current(token),
         "expired-callback": () => callbackRef.current(null),
         "error-callback": () => callbackRef.current(null)
@@ -86,5 +88,5 @@ export function TurnstileChallenge({ siteKey, resetKey, onTokenChange }: Props) 
     return <p className="turnstile-unavailable" role="alert">Verification is temporarily unavailable. Please contact the host.</p>;
   }
 
-  return <div className="turnstile-wrap"><div ref={containerRef} /></div>;
+  return <div className="turnstile-wrap"><div className="turnstile-widget" ref={containerRef} /></div>;
 }
