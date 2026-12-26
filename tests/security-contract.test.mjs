@@ -89,3 +89,8 @@ test("guests can paste a saved edit key on another device", async () => {
   assert.match(form, /existing-edit-key/);
   assert.match(form, /manualEditKey/);
 });
+
+test("host email creator foreign key is indexed", async () => {
+  const sql = await read("../supabase/migrations/20261226114244_rsvp_host_email_created_by_index.sql");
+  assert.match(sql, /create index if not exists rsvp_host_emails_created_by_idx/i);
+});

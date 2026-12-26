@@ -147,7 +147,7 @@ export default async function AdminPage({ searchParams }: Props) {
           </div>
 
           <p className="host-access-footnote">
-            To change your own sign-in email safely, add the replacement address, update the corresponding email in Supabase Auth, sign in with the new address, then remove the old one. The final host address cannot be removed.
+            When changing an existing host's address, update that person's email in Supabase Auth and then edit the matching allowlist entry. For your own address, add the replacement first, update Auth, sign in with the new address, then remove the old one. The final host address cannot be removed.
           </p>
         </section>
 
