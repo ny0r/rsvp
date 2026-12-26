@@ -61,7 +61,7 @@ export function GemGarden() {
           width={gem.size}
           height={gem.size}
           viewBox="0 0 48 48"
-          style={{ top: gem.top, [gem.side]: gem.offset, opacity: gem.opacity, animationDelay: gem.delay }}
+          style={{ top: gem.top, [gem.side]: "1%", opacity: gem.opacity, animationDelay: gem.delay }}
         >
           <GemShapeArtwork shape={gem.shape} />
         </svg>
@@ -71,7 +71,7 @@ export function GemGarden() {
           key={index}
           className={`garden-sparkle sparkle-${index + 1}`}
           viewBox="0 0 24 24"
-          style={{ top, [index % 2 === 0 ? "left" : "right"]: side, animationDelay: `-${(index * 1.37) % 12}s` }}
+          style={{ top, [index % 2 === 0 ? "left" : "right"]: "1%", animationDelay: `-${(index * 1.37) % 12}s` }}
         >
           <path d="M12 1 14.8 9.2 23 12 14.8 14.8 12 23 9.2 14.8 1 12 9.2 9.2Z" />
         </svg>
