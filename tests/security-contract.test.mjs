@@ -107,3 +107,19 @@ test("host email creator foreign key is indexed", async () => {
   const sql = await read("../supabase/migrations/20261226114244_rsvp_host_email_created_by_index.sql");
   assert.match(sql, /create index if not exists rsvp_host_emails_created_by_idx/i);
 });
+
+
+test("signed-in hosts return to the dashboard from the host sign-in page", async () => {
+  const page = await read("../app/admin/login/page.tsx");
+  assert.match(page, /createClient\(\)/);
+  assert.match(page, /isAuthorizedAdmin\(supabase\)/);
+  assert.match(page, /if \(await isAuthorizedAdmin\(supabase\)\) redirect\("\/admin"\)/);
+});
+
+test("Supabase session refresh also runs on the public invitation route", async () => {
+  const proxy = await read("../proxy.ts");
+  assert.match(proxy, /matcher:\s*\["\/", "\/admin\/:path\*", "\/auth\/:path\*"\]/);
+  const sessionProxy = await read("../lib/supabase/proxy.ts");
+  assert.match(sessionProxy, /await supabase\.auth\.getClaims\(\)/);
+  assert.match(sessionProxy, /supabaseResponse\.cookies\.set/);
+});
