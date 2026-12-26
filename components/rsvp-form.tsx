@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { TurnstileChallenge } from "@/components/turnstile-challenge";
 
 export type GuestInvitationSummary = {
   guest_name: string;
@@ -44,6 +45,9 @@ export function RsvpForm({
   const [submittedAttendance, setSubmittedAttendance] = useState<boolean | null>(null);
   const [submittedPartySize, setSubmittedPartySize] = useState<number | null>(null);
   const [isClosed, setIsClosed] = useState(closed);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,6 +68,10 @@ export function RsvpForm({
       setError("Please write a birthday message for the celebrant (up to 500 characters).");
       return;
     }
+    if (!turnstileSiteKey || !turnstileToken) {
+      setError("Please complete the security check before sending your RSVP.");
+      return;
+    }
     if (attendance === "yes" && (!Number.isInteger(partySize) || partySize < 1 || partySize > invitation.max_party_size)) {
       setError("Please choose a valid number of guests.");
       return;
@@ -80,7 +88,8 @@ export function RsvpForm({
           attending: attendance === "yes",
           email: cleanEmail,
           note: note.trim(),
-          partySize: attendance === "yes" ? partySize : 1
+          partySize: attendance === "yes" ? partySize : 1,
+          turnstileToken
         })
       });
       const result = await response.json() as {
@@ -105,6 +114,8 @@ export function RsvpForm({
       setSubmittedAttendance(result.attending ?? (attendance === "yes"));
       setSubmittedPartySize(result.partySize ?? (attendance === "yes" ? partySize : 1));
     } catch (submissionError) {
+      setTurnstileToken(null);
+      setTurnstileResetKey((value) => value + 1);
       setError(submissionError instanceof Error ? submissionError.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -229,8 +240,9 @@ export function RsvpForm({
             <textarea id="guest-note" name="note" rows={3} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
           </div>
 
+          <TurnstileChallenge siteKey={turnstileSiteKey} resetKey={turnstileResetKey} onTokenChange={setTurnstileToken} />
           {error && <p className="form-message error-message" role="alert">{error}</p>}
-          <button className="submit-button" type="submit" disabled={loading || !attendance}>
+          <button className="submit-button" type="submit" disabled={loading || !attendance || !turnstileSiteKey || !turnstileToken}>
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
           </button>
           <p className="privacy-note">This personal invitation is single-use and can be redeemed from any device.</p>
