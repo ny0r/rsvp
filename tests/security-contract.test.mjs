@@ -316,7 +316,12 @@ test("V1.3 RSVP endpoint requires server-verified Turnstile before redemption", 
   const helper = await read("../lib/security/rsvp-protection.ts");
   const form = await read("../components/rsvp-form.tsx");
   const widget = await read("../components/turnstile-challenge.tsx");
+  const publicApi = await read("../app/api/rsvp/public/route.ts");
+  const publicForm = await read("../components/public-rsvp-form.tsx");
   assert.match(api, /verifyTurnstileToken\(turnstileToken, request\.nextUrl\.hostname\)/);
+  assert.match(publicApi, /verifyTurnstileToken\(turnstileToken, request\.nextUrl\.hostname\)/);
+  assert.match(publicApi, /PUBLIC_RSVP_SUBMISSION_KEY/);
+  assert.match(publicForm, /TurnstileChallenge/);
   assert.match(helper, /process\.env\.TURNSTILE_SECRET/);
   assert.match(helper, /result\.success === true/);
   assert.match(helper, /result\.action === EXPECTED_ACTION/);
@@ -332,11 +337,15 @@ test("V1.3 RSVP endpoint requires server-verified Turnstile before redemption", 
 test("V1.3 rate limits are atomic, HMAC-keyed, and do not store raw guest identifiers", async () => {
   const api = await read("../app/api/rsvp/route.ts");
   const helper = await read("../lib/security/rsvp-protection.ts");
+  const publicApi = await read("../app/api/rsvp/public/route.ts");
+  const publicMigration = await read("../supabase/migrations/20261226152000_restore_public_guest_rsvp_form.sql");
   const sql = await read("../supabase/migrations/20261226150000_rsvp_rate_limits_and_abuse_monitoring.sql");
   assert.match(api, /consumeRsvpRateLimit\(ip, invitationToken\)/);
   assert.match(api, /status: 429|jsonError\([\s\S]*?429/);
   assert.match(helper, /createHmac\("sha256"/);
   assert.match(helper, /consume_rsvp_rate_limit/);
+  assert.match(publicApi, /consumeRsvpRateLimit\(ip, null\)/);
+  assert.match(publicMigration, /p_invitation_hash is not null/);
   assert.match(sql, /on conflict \(scope, key_hash\) do update/i);
   assert.match(sql, /interval '10 minutes'/i);
   assert.match(sql, /interval '30 minutes'/i);
