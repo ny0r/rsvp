@@ -117,6 +117,10 @@ export async function updateEventSettings(formData: FormData) {
   const venueName = optionalText(formData.get("venueName"), 120);
   const venueAddress = optionalText(formData.get("venueAddress"), 300);
   const rsvpDeadline = optionalDate(formData.get("rsvpDeadline"));
+  const dressCode = optionalText(formData.get("dressCode"), 160);
+  const giftPreference = optionalText(formData.get("giftPreference"), 160);
+  const parkingLandmark = optionalText(formData.get("parkingLandmark"), 240);
+  const hostContactNumber = optionalText(formData.get("hostContactNumber"), 40);
 
   if (
     celebrantName === undefined ||
@@ -124,7 +128,11 @@ export async function updateEventSettings(formData: FormData) {
     eventTime === undefined ||
     venueName === undefined ||
     venueAddress === undefined ||
-    rsvpDeadline === undefined
+    rsvpDeadline === undefined ||
+    dressCode === undefined ||
+    giftPreference === undefined ||
+    parkingLandmark === undefined ||
+    hostContactNumber === undefined
   ) {
     redirect("/admin?error=event-invalid#event-settings");
   }
@@ -142,6 +150,10 @@ export async function updateEventSettings(formData: FormData) {
     venue_name: venueName,
     venue_address: venueAddress,
     rsvp_deadline: rsvpDeadline,
+    dress_code: dressCode,
+    gift_preference: giftPreference,
+    parking_landmark: parkingLandmark,
+    host_contact_number: hostContactNumber,
     updated_at: new Date().toISOString()
   }, { onConflict: "id" });
 
@@ -167,7 +179,7 @@ export async function updateAttendance(formData: FormData) {
   const supabase = await requireAdmin();
   const { error } = await supabase
     .from("rsvps")
-    .update({ attending: attendingValue === "yes", party_size: partySize, updated_at: new Date().toISOString() })
+    .update({ attending: attendingValue === "yes", party_size: attendingValue === "yes" ? partySize : 0, updated_at: new Date().toISOString() })
     .eq("id", id);
 
   if (error) redirect("/admin?error=save");
@@ -190,7 +202,7 @@ export async function addGuest(formData: FormData) {
   const { error } = await supabase.rpc("admin_add_guest", {
     p_guest_name: name,
     p_attending: attendingValue === "yes",
-    p_party_size: partySize
+    p_party_size: attendingValue === "yes" ? partySize : 0
   });
 
   if (error) redirect("/admin?error=add");
