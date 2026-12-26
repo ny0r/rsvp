@@ -26,3 +26,10 @@
 .event-settings-actions p{margin:0;color:#9b929d;font-size:9px;line-height:1.6}
 .event-save-button{min-height:42px;white-space:nowrap}
 @media(max-width:560px){.countdown-card{padding:21px 13px}.countdown-card h3{font-size:21px}.countdown-units{gap:6px}.countdown-unit{padding:10px 4px}.countdown-unit span{font-size:7px;letter-spacing:.08em}.event-settings-grid{grid-template-columns:1fr}.event-settings-wide{grid-column:auto}.event-settings-actions{align-items:stretch;flex-direction:column}.event-save-button{justify-content:center}}
+
+.rsvp-complete{display:flex;flex-direction:column;align-items:center;gap:9px;padding:23px 18px;border:1px solid #e7e0e9;border-radius:14px;background:linear-gradient(145deg,#faf7fc,#f5f8f4);text-align:center}
+.rsvp-complete-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#edf5ee;color:#55755d;font-size:20px;font-weight:700}
+.rsvp-complete .form-step{margin:2px 0 0}
+.rsvp-complete h3{margin:0;font:400 25px Georgia,serif}
+.rsvp-complete p{max-width:390px;margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.rsvp-complete .rsvp-complete-note{margin-top:6px;padding-top:12px;border-top:1px solid #e9e3eb;color:#8e8492;font-size:9px}

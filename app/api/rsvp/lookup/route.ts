@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createGuestClient } from "@/lib/supabase/guest";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+const SUBMISSION_COOKIE = "birthday_rsvp_submitted";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 5;
+
+export async function POST(request: NextRequest) {
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > 2_000) {
     return NextResponse.json(
@@ -12,22 +15,29 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
+  let body: unknown = null;
   try {
     body = await request.json();
   } catch {
+    // A cookie-backed lookup can proceed without a JSON body.
+  }
+
+  const bodyKey = body && typeof body === "object"
+    ? (body as Record<string, unknown>).editKey
+    : null;
+  const editKey = request.cookies.get(SUBMISSION_COOKIE)?.value ||
+    (typeof bodyKey === "string" ? bodyKey : null);
+
+  if (!editKey) {
     return NextResponse.json(
-      { error: "Please provide your private edit key." },
-      { status: 400, headers: { "Cache-Control": "no-store" } }
+      { error: "No RSVP has been submitted from this browser." },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
     );
   }
 
-  const editKey = body && typeof body === "object"
-    ? (body as Record<string, unknown>).editKey
-    : null;
-  if (typeof editKey !== "string" || !/^[A-Za-z0-9_-]{40,64}$/.test(editKey)) {
+  if (!/^[A-Za-z0-9_-]{40,64}$/.test(editKey)) {
     return NextResponse.json(
-      { error: "That edit key is not valid." },
+      { error: "The saved RSVP reference is invalid." },
       { status: 400, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -44,13 +54,23 @@ export async function POST(request: Request) {
 
     const row = Array.isArray(data) ? data[0] : null;
     if (!row) {
-      return NextResponse.json(
-        { error: "No RSVP was found for that key." },
+      const response = NextResponse.json(
+        { error: "No RSVP was found for that saved reference." },
         { status: 404, headers: { "Cache-Control": "no-store" } }
       );
+      response.cookies.set(SUBMISSION_COOKIE, "", { httpOnly:true, secure: process.env.NODE_ENV === "production", sameSite:"lax", path:"/", maxAge:0 });
+      return response;
     }
 
-    return NextResponse.json(row, { headers: { "Cache-Control": "no-store" } });
+    const response = NextResponse.json(row, { headers: { "Cache-Control": "no-store" } });
+    response.cookies.set(SUBMISSION_COOKIE, editKey, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: COOKIE_MAX_AGE
+    });
+    return response;
   } catch {
     return NextResponse.json(
       { error: "RSVP service is not configured yet." },

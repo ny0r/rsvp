@@ -1,14 +1,16 @@
-import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createGuestClient } from "@/lib/supabase/guest";
 
 export const runtime = "nodejs";
+
+const SUBMISSION_COOKIE = "birthday_rsvp_submitted";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 5;
 
 function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > 12_000) return jsonError("Your response is too large.", 413);
 
@@ -23,20 +25,25 @@ export async function POST(request: Request) {
   const data = body as Record<string, unknown>;
   if (typeof data.website === "string" && data.website.trim()) return jsonError("Unable to accept this response.", 400);
 
+  if (request.cookies.get(SUBMISSION_COOKIE)?.value) {
+    return jsonError("An RSVP has already been submitted from this browser. Please contact the host if you need a correction.", 409);
+  }
+
+  if (typeof data.editKey === "string" && data.editKey) {
+    return jsonError("RSVPs can only be submitted once. Please contact the host for corrections.", 409);
+  }
+
   const name = typeof data.name === "string" ? data.name.trim() : "";
   const attending = data.attending;
   const email = typeof data.email === "string" ? data.email.trim() : "";
   const note = typeof data.note === "string" ? data.note.trim() : "";
-  const editKey = typeof data.editKey === "string" ? data.editKey : "";
+  const submissionKey = typeof data.submissionKey === "string" ? data.submissionKey : "";
 
   if (name.length < 2 || name.length > 80) return jsonError("Please enter a name between 2 and 80 characters.", 400);
   if (typeof attending !== "boolean") return jsonError("Please choose whether you can attend.", 400);
   if (email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return jsonError("Please enter a valid email address.", 400);
-  if (note.length > 500) return jsonError("Please keep your note under 500 characters.", 400);
-  if (editKey && !/^[A-Za-z0-9_-]{40,64}$/.test(editKey)) return jsonError("That edit key is not valid.", 400);
-
-  const isUpdate = Boolean(editKey);
-  const keyForSave = isUpdate ? editKey : randomBytes(32).toString("base64url");
+  if (note.length > 500) return jsonError("Please keep your message under 500 characters.", 400);
+  if (!/^[A-Za-z0-9_-]{40,64}$/.test(submissionKey)) return jsonError("Please refresh the page and try again.", 400);
 
   try {
     const supabase = createGuestClient();
@@ -45,20 +52,29 @@ export async function POST(request: Request) {
       p_attending: attending,
       p_email: email || null,
       p_note: note || null,
-      p_edit_key: keyForSave,
-      p_is_update: isUpdate
+      p_edit_key: submissionKey,
+      p_is_update: false
     });
 
     if (error) {
-      if (error.message.includes("RSVP_NOT_FOUND")) return jsonError("We couldn’t find an RSVP for that edit key. Check the key and try again.", 404);
+      if (error.code === "23505") return jsonError("This RSVP has already been submitted. Please contact the host if you need a correction.", 409);
+      if (error.message.includes("RSVP_ALREADY_SUBMITTED")) return jsonError("This RSVP has already been submitted. Please contact the host for corrections.", 409);
       if (error.message.includes("INVALID_")) return jsonError("Please check your details and try again.", 400);
       return jsonError("We couldn’t save your RSVP right now. Please try again.", 503);
     }
 
-    return NextResponse.json(
-      { ok: true, updated: isUpdate, editKey: keyForSave },
+    const response = NextResponse.json(
+      { ok: true, editKey: submissionKey },
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
+    response.cookies.set(SUBMISSION_COOKIE, submissionKey, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: COOKIE_MAX_AGE
+    });
+    return response;
   } catch {
     return jsonError("RSVP service is not configured yet. Please contact the host.", 503);
   }

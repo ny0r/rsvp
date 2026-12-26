@@ -73,8 +73,8 @@ The database RLS test is in `supabase/tests/rsvp_rls.test.sql`. Run it with `npx
 ## Guest RSVP privacy
 
 - Guests submit without creating an account.
-- Each response receives a cryptographically random 256-bit edit credential. It stays hidden in the current browser's local storage; Postgres stores only its SHA-256 digest.
-- Guests can update their saved response automatically on the same browser without seeing or copying a key. Clearing that browser's saved site data or switching devices removes self-service edit access; contact the host if a change is needed. There is no public guest-list endpoint.
+- Each response receives a cryptographically random 256-bit submission credential. Postgres stores only its SHA-256 digest; the browser keeps a hidden local reference and a five-year HttpOnly cookie to prevent accidental repeat submissions.
+- The RSVP form locks after a successful submission. Guest-side edits are disabled; authorized hosts can still manage attendance. The one-time lock is browser-based, so clearing all browser site data or using another browser/device can bypass that browser lock. There is no public guest-list endpoint.
 - Hosts must have a confirmed Supabase Auth account and an email on the protected host allowlist.
 - Host routes verify the signed-in identity server-side. RLS independently restricts response reads, edits, deletions, and host-list management to authorized hosts.
 - No service-role key is used by the application.

@@ -97,16 +97,27 @@ test("host routes are excluded from indexing and require the admin guard", async
   assert.match(robots, /disallow: \["\/admin", "\/api"\]/);
 });
 
-test("guest edit credentials stay hidden while same-device RSVP updates remain available", async () => {
+test("guests can submit only once and the celebrant message is saved", async () => {
   const form = await read("../components/rsvp-form.tsx");
   const api = await read("../app/api/rsvp/route.ts");
-  assert.match(form, /localStorage\.getItem\(STORAGE_KEY\)/);
-  assert.match(form, /localStorage\.setItem\(STORAGE_KEY, result\.editKey\)/);
-  assert.match(form, /setEditKey\(result\.editKey\)/);
-  assert.match(form, /clearSavedRsvp/);
-  assert.doesNotMatch(form, /PRIVATE EDIT KEY|edit-key-card|existing-edit-key|manualEditKey|copyEditKey|Copy key/);
-  assert.match(api, /randomBytes\(32\)\.toString\("base64url"\)/);
-  assert.match(api, /p_edit_key: keyForSave/);
+  const lookup = await read("../app/api/rsvp/lookup/route.ts");
+  assert.match(form, /A message for the celebrant/);
+  assert.match(form, /Share a birthday wish or a few kind words/);
+  assert.match(form, /status === "submitted"/);
+  assert.doesNotMatch(form, /clearSavedRsvp|Update my RSVP|existing-edit-key|PRIVATE EDIT KEY/);
+  assert.match(form, /submissionKey/);
+  assert.match(api, /birthday_rsvp_submitted/);
+  assert.match(api, /httpOnly: true/);
+  assert.match(api, /p_is_update: false/);
+  assert.match(api, /error\.code === "23505"/);
+  assert.match(lookup, /request\.cookies\.get\(SUBMISSION_COOKIE\)/);
+});
+
+test("database rejects guest-side RSVP changes but keeps host updates protected", async () => {
+  const sql = await read("../supabase/migrations/20261226122500_guest_rsvp_one_time_submission.sql");
+  assert.match(sql, /before update on public\.rsvps/i);
+  assert.match(sql, /private\.is_rsvp_admin\(\)/);
+  assert.match(sql, /RSVP_ALREADY_SUBMITTED/);
 });
 
 test("host email creator foreign key is indexed", async () => {

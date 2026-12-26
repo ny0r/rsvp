@@ -222,7 +222,7 @@ export default async function AdminPage({ searchParams }: Props) {
           ) : (
             <div className="table-wrap">
               <table className="responses-table">
-                <thead><tr><th scope="col">Guest</th><th scope="col">Attendance</th><th scope="col">Note</th><th scope="col">Last updated</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">Guest</th><th scope="col">Attendance</th><th scope="col">Message for celebrant</th><th scope="col">Last updated</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id}>
