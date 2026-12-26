@@ -104,7 +104,7 @@ test("guests can submit only once and the celebrant message is saved", async () 
   const form = await read("../components/rsvp-form.tsx");
   const api = await read("../app/api/rsvp/route.ts");
   const lookup = await read("../app/api/rsvp/lookup/route.ts");
-  assert.match(form, /A message for the celebrant/);
+  assert.ok(form.includes('A message for the celebrant <span className="required-mark">*</span>'));
   assert.match(form, /Share a birthday wish or a few kind words/);
   assert.match(form, /status === "submitted"/);
   assert.doesNotMatch(form, /clearSavedRsvp|Update my RSVP|existing-edit-key|PRIVATE EDIT KEY/);
@@ -179,7 +179,7 @@ test("admin dashboard labels the guest note as a celebrant message", async () =>
   const admin = await read("../app/admin/page.tsx");
   const form = await read("../components/rsvp-form.tsx");
   assert.match(admin, /Message for celebrant/);
-  assert.match(form, /A message for the celebrant/);
+  assert.ok(form.includes('A message for the celebrant <span className="required-mark">*</span>'));
 });
 
 
@@ -187,9 +187,9 @@ test("email and celebrant message are required in the form, API, and database", 
   const form = await read("../components/rsvp-form.tsx");
   const api = await read("../app/api/rsvp/route.ts");
   const sql = await read("../supabase/migrations/20261226123314_rsvp_required_guest_fields.sql");
-  assert.match(form, /Email <span className="required-mark">\*</span>/);
+  assert.ok(form.includes('Email <span className="required-mark">*</span>'));
   assert.match(form, /type="email"[^>]*required/);
-  assert.match(form, /A message for the celebrant <span className="required-mark">\*</span>/);
+  assert.ok(form.includes('A message for the celebrant <span className="required-mark">*</span>'));
   assert.match(form, /name="note"[^>]*required/);
   assert.match(api, /if \(!email/);
   assert.match(api, /if \(!note/);
