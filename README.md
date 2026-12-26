@@ -2,6 +2,11 @@
 
 Responsive birthday invitation and RSVP app, built with Next.js 16, React 19, TypeScript, Supabase Auth/Postgres/RLS, and Vercel.
 
+## Production site
+
+**Invitation:** https://bday-ni-gem.vercel.app  
+**Host login:** https://bday-ni-gem.vercel.app/admin/login
+
 ## Existing backend
 
 Supabase project: [rsvp dashboard](https://supabase.com/dashboard/project/uhzttzmgmkjgggetavbq)  
@@ -49,6 +54,7 @@ For an existing host's own email change, add the replacement address first, upda
 - Enable Email/password authentication, require confirmed email addresses, and keep public sign-ups disabled.
 - Set or change host passwords from Supabase → Authentication → Users. Do not share passwords between hosts.
 - Admin login uses password authentication directly and does not send magic links or sign-in emails. SMTP is not required for normal sign-in. Configure custom SMTP separately before adding any email-based password-recovery flow.
+- Set the Supabase Auth Site URL to `https://bday-ni-gem.vercel.app` and add the production callback URL only if you later enable email-based Auth flows that need redirects.
 
 ## Deploy on Vercel
 
