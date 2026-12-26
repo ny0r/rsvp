@@ -400,7 +400,7 @@ body{font-family:var(--font-poppins),sans-serif}
   .garden-sparkle{width:11px;height:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  .garden-gem,.garden-sparkle,.garden-confetti{animation:none!important;will-change:auto}
+  .garden-gem,.garden-sparkle,.garden-confetti,.card-gem,.card-sparkle{animation:none!important;will-change:auto}
 }
 
 
@@ -427,3 +427,6 @@ body{font-family:var(--font-poppins),sans-serif}
   .card-garden-rsvp .card-gem-1{top:8px;right:8px}
   .card-garden-details .card-gem-1{top:8px;left:8px}
 }
+
+.garden-gem[style*="left"],.garden-sparkle[style*="left"]{transform:translateX(-42%)}
+.garden-gem[style*="right"],.garden-sparkle[style*="right"]{transform:translateX(42%)}
