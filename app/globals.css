@@ -146,3 +146,9 @@ select option::checkmark{display:none}
 .countdown-row{padding:0 32px 56px}
 .countdown-row .countdown-card{max-width:none;margin:0}
 @media(max-width:900px){.countdown-row{padding:0 5px 48px}.top-grid{padding-bottom:18px}}
+
+/* Narrower side margins on the invitation */
+.site-shell{width:min(1600px,calc(100% - 64px))}
+@media(min-width:901px){.top-grid,.countdown-row{padding-left:8px;padding-right:8px}.rsvp-section,.footer{padding-left:8px;padding-right:8px}}
+@media(max-width:800px){.site-shell{width:calc(100% - 28px)}}
+@media(max-width:560px){.site-shell{width:calc(100% - 20px)}}
