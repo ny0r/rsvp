@@ -1,13 +1,15 @@
 # Birthday RSVP
 
-This repository was empty when the implementation began. The complete Next.js + Supabase source scaffold is included in **birthday-rsvp-source.zip**.
+The connected `ny0r/rsvp` repository was empty when inspected. Its initial commit currently contains this setup note; the complete working source scaffold is delivered separately as **birthday-rsvp-source.zip** in the assistant response.
 
-## Getting started
+## Add the source to this repository
 
-1. Download `birthday-rsvp-source.zip` from this repository.
+1. Download the supplied `birthday-rsvp-source.zip` archive.
 2. Extract its contents into the repository root (preserve the included folder structure).
-3. Follow the full setup guide in the extracted `README.md`.
+3. Review the extracted `README.md`, then commit and push the extracted project files to `main`.
 
-The implementation includes a public birthday invitation and RSVP flow, private edit keys for guests, a Supabase RLS migration, Supabase magic-link host authentication, a server-gated `/admin` dashboard, tests, and Vercel deployment instructions.
+The scaffold includes a responsive public birthday invitation and RSVP flow, private guest edit keys, Supabase Auth/Postgres/RLS migration, a server-gated `/admin` dashboard, security tests, and Vercel setup instructions.
 
-Event details remain bracketed placeholders until the organizer supplies the celebrant, date, time, venue, address, and RSVP deadline. No Supabase project credentials or secrets are included.
+## Event details
+
+The celebrant, event date/time, venue/address, and RSVP deadline are intentional placeholders. Replace them using the environment variables documented in the source README. No Supabase project credentials or secrets are included.
