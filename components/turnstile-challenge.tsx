@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+type WidgetSize = "compact" | "flexible";
+
 declare global {
   interface Window {
     turnstile?: {
@@ -24,69 +26,96 @@ type Props = {
   siteKey: string;
   resetKey: number;
   onTokenChange: (token: string | null) => void;
+  onVerificationError?: (message: string) => void;
 };
 
-export function TurnstileChallenge({ siteKey, resetKey, onTokenChange }: Props) {
+export function TurnstileChallenge({ siteKey, resetKey, onTokenChange, onVerificationError }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const callbackRef = useRef(onTokenChange);
+  const errorCallbackRef = useRef(onVerificationError);
+  useEffect(() => { callbackRef.current = onTokenChange; }, [onTokenChange]);
+  useEffect(() => { errorCallbackRef.current = onVerificationError; }, [onVerificationError]);
 
   useEffect(() => {
-    callbackRef.current = onTokenChange;
-  }, [onTokenChange]);
-
-  useEffect(() => {
-    if (!siteKey || !containerRef.current) return;
+    const container = containerRef.current;
+    if (!siteKey || !container) return;
     let disposed = false;
+    let renderedSize: WidgetSize | null = null;
+    let addedScript: HTMLScriptElement | null = null;
+    let activeScript: HTMLScriptElement | null = null;
 
-    const renderWidget = () => {
-      if (disposed || !window.turnstile || !containerRef.current || widgetIdRef.current) return;
-      widgetIdRef.current = window.turnstile.render(containerRef.current, {
-        sitekey: siteKey,
-        action: "rsvp_submit",
-        theme: "light",
-        size: "flexible",
-        callback: (token) => callbackRef.current(token),
-        "expired-callback": () => callbackRef.current(null),
-        "error-callback": () => callbackRef.current(null)
-      });
+    const reportError = (message: string) => {
+      callbackRef.current(null);
+      errorCallbackRef.current?.(message);
     };
+    const renderWidget = () => {
+      if (disposed || !window.turnstile || !containerRef.current) return;
+      const width = containerRef.current.getBoundingClientRect().width;
+      if (width <= 0) return;
+      const nextSize: WidgetSize = width < 300 ? "compact" : "flexible";
+      if (widgetIdRef.current && renderedSize === nextSize) return;
+      if (widgetIdRef.current) {
+        window.turnstile.remove(widgetIdRef.current);
+        widgetIdRef.current = null;
+        callbackRef.current(null);
+      }
+      try {
+        widgetIdRef.current = window.turnstile.render(containerRef.current, {
+          sitekey: siteKey,
+          action: "rsvp_submit",
+          theme: "light",
+          size: nextSize,
+          callback: (token) => {
+            errorCallbackRef.current?.("");
+            callbackRef.current(token);
+          },
+          "expired-callback": () => reportError("Verification expired. Please try again."),
+          "error-callback": () => reportError("Verification couldn't be completed. Please try again.")
+        });
+        renderedSize = nextSize;
+      } catch {
+        reportError("Verification couldn't be loaded. Please try again.");
+      }
+    };
+    const onScriptError = () => {
+      activeScript?.remove();
+      reportError("Verification couldn't be loaded. Please try again.");
+    };
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(renderWidget) : null;
+    observer?.observe(container);
 
     const existing = document.getElementById("cloudflare-turnstile-api") as HTMLScriptElement | null;
     if (window.turnstile) {
       renderWidget();
     } else if (existing) {
+      activeScript = existing;
       existing.addEventListener("load", renderWidget);
+      existing.addEventListener("error", onScriptError);
     } else {
-      const script = document.createElement("script");
-      script.id = "cloudflare-turnstile-api";
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async = true;
-      script.defer = true;
-      script.addEventListener("load", renderWidget);
-      document.head.appendChild(script);
+      addedScript = document.createElement("script");
+      addedScript.id = "cloudflare-turnstile-api";
+      addedScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      addedScript.async = true;
+      addedScript.defer = true;
+      activeScript = addedScript;
+      addedScript.addEventListener("load", renderWidget);
+      addedScript.addEventListener("error", onScriptError);
+      document.head.appendChild(addedScript);
     }
-
     return () => {
       disposed = true;
-      if (existing) existing.removeEventListener("load", renderWidget);
+      observer?.disconnect();
+      activeScript?.removeEventListener("load", renderWidget);
+      activeScript?.removeEventListener("error", onScriptError);
       if (widgetIdRef.current && window.turnstile) {
         window.turnstile.remove(widgetIdRef.current);
         widgetIdRef.current = null;
       }
+      if (addedScript && !window.turnstile) addedScript.remove();
     };
-  }, [siteKey]);
+  }, [siteKey, resetKey]);
 
-  useEffect(() => {
-    if (resetKey > 0 && widgetIdRef.current && window.turnstile) {
-      callbackRef.current(null);
-      window.turnstile.reset(widgetIdRef.current);
-    }
-  }, [resetKey]);
-
-  if (!siteKey) {
-    return <p className="turnstile-unavailable" role="alert">Verification is temporarily unavailable. Please contact the host.</p>;
-  }
-
+  if (!siteKey) return <p className="turnstile-unavailable" role="alert">Verification is temporarily unavailable. Please contact the host.</p>;
   return <div className="turnstile-wrap"><div className="turnstile-widget" ref={containerRef} /></div>;
 }
