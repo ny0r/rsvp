@@ -107,9 +107,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     ? "tel:" + contactNumber.replace(/[^\d+]/g, "")
     : null;
   const goodToKnowItems = [
-    { label: "Dress code", value: settings?.dress_code?.trim() || "" },
-    { label: "Gift preference", value: settings?.gift_preference?.trim() || "" },
-    { label: "Parking / landmark", value: settings?.parking_landmark?.trim() || "" },
+    { label: "Dress code", value: settings?.dress_code?.trim() || "", href: null },
+    { label: "Gift preference", value: settings?.gift_preference?.trim() || "", href: null },
+    { label: "Parking / landmark", value: settings?.parking_landmark?.trim() || "", href: null },
     { label: "Host contact", value: contactNumber, href: contactHref }
   ].filter((item) => item.value);
   return (
