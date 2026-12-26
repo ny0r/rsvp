@@ -198,3 +198,150 @@ select option::checkmark{display:none}
 .details-card .event-links{justify-content:center}
 
 .field-group select{width:100%;min-height:45px;padding:0 12px;border:1px solid #eae4ec;border-radius:10px;background:#fff;color:var(--ink);font-size:13px}
+
+/* Guest invitations: align the manager controls with the invitation's soft form language. */
+.invitation-manager{margin-top:22px}
+.invitation-manager .response-heading{margin-bottom:4px}
+.invitation-create-form{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(180px,.48fr) auto;
+  align-items:end;
+  gap:12px;
+  margin-top:18px;
+  padding:15px;
+  border:1px solid #f0eaf2;
+  border-radius:13px;
+  background:linear-gradient(135deg,#fcf9fd,#fffaf8);
+}
+.invitation-create-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.invitation-create-field label{color:#514a55;font-size:12.5px;font-weight:650}
+.invitation-create-field input,
+.invitation-create-field select{
+  width:100%;
+  min-height:42px;
+  padding:0 12px;
+  border:1px solid #e2d8e8;
+  border-radius:10px;
+  background-color:#fff;
+  color:var(--ink);
+  font-size:13px;
+}
+.invitation-create-field input::placeholder{color:#98909a}
+.invitation-create-field select{
+  appearance:none;
+  -webkit-appearance:none;
+  padding-right:34px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23827091' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  cursor:pointer;
+}
+.invitation-create-button{min-height:42px;min-width:148px;white-space:nowrap}
+.invitation-create-button:disabled,.invitation-revoke-button:disabled{opacity:.58;cursor:wait}
+.invitation-manager .form-message{margin-top:12px}
+.generated-invitation{
+  margin-top:14px;
+  padding:15px;
+  border:1px solid #e8e0ed;
+  border-radius:12px;
+  background:linear-gradient(135deg,#faf7fc,#fff9f6);
+}
+.generated-invitation strong{font-size:13px}
+.generated-invitation p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.generated-invitation-link{display:flex;gap:8px;margin-top:12px}
+.generated-invitation-link input{
+  flex:1;
+  min-width:0;
+  min-height:40px;
+  padding:0 11px;
+  border:1px solid #e2d8e8;
+  border-radius:9px;
+  background:#fff;
+  color:var(--ink);
+  font-size:12px;
+}
+.invitation-list-heading{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:17px;
+  color:#514a55;
+  font-size:12.5px;
+}
+.invitation-list-heading span{color:#777079}
+.invitation-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.invitation-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 13px;
+  border:1px solid #eee8f0;
+  border-radius:11px;
+  background:#fff;
+}
+.invitation-item-main{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.invitation-item-main strong{color:#514a55;font-size:13px}
+.invitation-item-main span{color:#777079;font-size:11.5px;line-height:1.5}
+.invitation-status{
+  flex:0 0 auto;
+  padding:6px 9px;
+  border-radius:99px;
+  font-size:10.5px;
+  font-weight:750;
+  letter-spacing:.03em;
+}
+.invitation-status-unused{background:#f0edf5;color:#756281}
+.invitation-status-used{background:#edf4ee;color:#58745e}
+.invitation-status-revoked{background:#fbefee;color:#93646a}
+.invitation-revoke-button{
+  flex:0 0 auto;
+  min-height:32px;
+  padding:0 11px;
+  border:1px solid #efdcdc;
+  border-radius:9px;
+  background:#fff;
+  color:#8d5e65;
+  font-size:11.5px;
+  font-weight:700;
+}
+.invitation-revoke-button:hover{background:#fbefee}
+.invitation-empty{padding:42px 15px}
+.invitation-manager-note{
+  margin:16px 0 0;
+  padding-top:12px;
+  border-top:1px solid #f2eef3;
+  color:#6d676e;
+  font-size:12px;
+  line-height:1.65;
+}
+@supports (appearance:base-select){
+  .invitation-create-field select,
+  .invitation-create-field select::picker(select){appearance:base-select}
+  .invitation-create-field select{display:flex;align-items:center;padding-right:32px}
+  select::picker(select){
+    margin-top:6px;
+    padding:6px;
+    border:1px solid #e9e0ee;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 14px 36px #44304c26;
+  }
+  select option{display:flex;gap:8px;padding:9px 12px;border-radius:9px}
+  select option:hover,select option:focus-visible{background:#f4eff7}
+  select option:checked{background:#eee8f6;color:#6f5a7e;font-weight:700}
+  select option::checkmark{display:none}
+}
+@media(max-width:700px){
+  .invitation-create-form{grid-template-columns:minmax(0,1fr) minmax(0,.72fr)}
+  .invitation-create-field:first-child{grid-column:1/-1}
+  .invitation-create-button{min-width:0;width:100%}
+}
+@media(max-width:560px){
+  .invitation-create-form{grid-template-columns:1fr;padding:12px}
+  .invitation-create-field:first-child{grid-column:auto}
+  .generated-invitation-link{align-items:stretch;flex-direction:column}
+  .generated-invitation-link .secondary-link{min-height:40px}
+  .invitation-item{align-items:flex-start;flex-wrap:wrap}
+  .invitation-item-main{flex-basis:100%}
+  .invitation-status{margin-right:auto}
+}
