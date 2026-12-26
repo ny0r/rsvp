@@ -193,6 +193,8 @@ test("email and celebrant message are required in the form, API, and database", 
   assert.match(form, /name="note"[^>]*required/);
   assert.match(api, /if \(!email/);
   assert.match(api, /if \(!note/);
+  assert.ok(form.includes(String.raw`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`));
+  assert.ok(api.includes(String.raw`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`));
   assert.match(sql, /before insert on public\.rsvps/i);
   assert.match(sql, /INVALID_EMAIL_REQUIRED/);
   assert.match(sql, /INVALID_NOTE_REQUIRED/);
