@@ -236,12 +236,13 @@ test("admin date validation and activity timestamps use Philippine time", async 
 
 
 
-test("public RSVP submissions require a unique, one-time invitation token", async () => {
+test("individual invitation links remain unique and single-use", async () => {
   const form = await read("../components/rsvp-form.tsx");
   const api = await read("../app/api/rsvp/route.ts");
   const home = await read("../app/page.tsx");
   const migration = await read("../supabase/migrations/20261226141953_individual_guest_invitations.sql");
   assert.match(home, /lookup_guest_invitation/);
+  assert.match(home, /<PublicRsvpForm/);
   assert.match(form, /invitationToken/);
   assert.match(form, /invitation\.is_redeemed/);
   assert.match(api, /rpc\("redeem_guest_invitation"/);
@@ -272,18 +273,43 @@ test("guest invitations are private, host-managed, and store only token hashes",
   assert.match(migration, /token_hash text not null unique/i);
 });
 
-test("invitation redemption is atomic and does not permit generic guest submission", async () => {
+test("invitation redemption stays atomic and the public RSVP path is separately gated", async () => {
   const migration = await read("../supabase/migrations/20261226141953_individual_guest_invitations.sql");
   const api = await read("../app/api/rsvp/route.ts");
+  const publicApi = await read("../app/api/rsvp/public/route.ts");
   const form = await read("../components/rsvp-form.tsx");
+  const publicForm = await read("../components/public-rsvp-form.tsx");
+  const publicMigration = await read("../supabase/migrations/20261226152000_restore_public_guest_rsvp_form.sql");
   assert.match(migration, /select i\.\*[\s\S]*?for update/i);
   assert.match(migration, /insert into public\.rsvps/);
   assert.match(migration, /update public\.rsvp_invitations[\s\S]*?redeemed_at = pg_catalog\.now\(\)/i);
   assert.match(api, /INVITATION_ALREADY_REDEEMED/);
   assert.match(form, /This personal invitation is single-use/);
   assert.match(form, /personal invitation link/);
+  assert.match(publicForm, /Count me in\./);
+  assert.match(publicApi, /PUBLIC_RSVP_SUBMISSION_KEY/);
+  assert.match(publicApi, /verifyTurnstileToken/);
+  assert.match(publicApi, /consumeRsvpRateLimit\(ip, null\)/);
+  assert.match(publicMigration, /PUBLIC_RSVP_NOT_AUTHORIZED/);
+  assert.match(publicMigration, /security definer/i);
+  assert.match(publicMigration, /security invoker/i);
 });
 
+
+
+test("homepage shows the original public RSVP form without the personal-invitation notice", async () => {
+  const home = await read("../app/page.tsx");
+  const form = await read("../components/public-rsvp-form.tsx");
+  assert.match(home, /invitationToken \? \(/);
+  assert.match(home, /<PublicRsvpForm/);
+  assert.match(form, /Your name/);
+  assert.match(form, /Joyfully accept/);
+  assert.match(form, /Regretfully decline/);
+  assert.match(form, /How many are coming, including you\?/);
+  assert.match(form, /A message for the celebrant/);
+  assert.match(form, /TurnstileChallenge/);
+  assert.doesNotMatch(form, /Your invitation is waiting/);
+});
 
 test("V1.3 RSVP endpoint requires server-verified Turnstile before redemption", async () => {
   const api = await read("../app/api/rsvp/route.ts");
