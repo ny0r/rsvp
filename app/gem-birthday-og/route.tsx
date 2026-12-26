@@ -56,3 +56,4 @@ export async function GET() {
     </div>,
     { width: 1200, height: 630 }
   );
+}
