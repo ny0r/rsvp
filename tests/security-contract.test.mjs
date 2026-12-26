@@ -439,3 +439,12 @@ test("RSVP card corner gems clear the step label and submission note at responsi
   assert.match(css, /@media\(max-width:560px\)\{\s*\.rsvp-panel\{padding:26px 12px 28px\}/);
   assert.match(css, /@media\(max-width:360px\)\{\s*\.rsvp-panel\{padding:24px 10px 26px\}/);
 });
+
+
+test("full-page garden decorations stay in outer gutters and are suppressed at tablet/mobile widths", async () => {
+  const garden = await read("../components/gem-garden.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(garden, /\[gem\.side\]: "1%"/);
+  assert.match(garden, /\[index % 2 === 0 \? "left" : "right"\]: "1%"/);
+  assert.match(css, /@media\(max-width:1200px\)[\s\S]*?\.gem-garden \.garden-gem,\.gem-garden \.garden-sparkle,\.gem-garden \.garden-confetti\{display:none!important\}/);
+});
