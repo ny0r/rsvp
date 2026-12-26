@@ -354,3 +354,9 @@ test("V1.3 rate limits are atomic, HMAC-keyed, and do not store raw guest identi
   assert.match(sql, /revoke all on function public\.consume_rsvp_rate_limit/i);
   assert.doesNotMatch(sql, /email text|invitation_token text|ip_address text/i);
 });
+
+
+test("RSVP heading stays anchored while the attendance form expands", async () => {
+  const css = await read("../app/globals.css");
+  assert.match(css, /\.rsvp-section\{display:grid;grid-template-columns:\.85fr 1\.15fr;align-items:start;/);
+});
