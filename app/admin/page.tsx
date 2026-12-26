@@ -33,7 +33,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 const PAGE_SIZE = 25;
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" }).format(new Date(value));
 }
 
 function hostErrorMessage(error?: string) {
@@ -182,6 +182,7 @@ export default async function AdminPage({ searchParams }: Props) {
             <span className="fold-arrow" aria-hidden="true" />
           </summary>
           {params.error === "event-invalid" && <p className="form-message error-message" role="alert">Please check the event details. Text may be too long, or a date or time may be invalid.</p>}
+          {params.error === "event-deadline" && <p className="form-message error-message" role="alert">The RSVP deadline must be on or before the event date.</p>}
           {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
           {params.success === "event-saved" && <p className="form-message success-message" role="status">Event details saved. The public invitation has been updated.</p>}
           {eventSettingsResult.error && <p className="form-message error-message" role="alert">Event details could not be loaded. Check the event settings migration and public read policy.</p>}

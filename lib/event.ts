@@ -67,3 +67,20 @@ export function daysLeftToReply(deadline: string | null | undefined, now = new D
   if (days < 0) return "Closed";
   return days === 0 ? "Last day" : days;
 }
+
+
+// Guests may reply through the full deadline day, but never after the event begins.
+// All calendar/date comparisons use Philippine local time.
+export function isRsvpClosed(
+  deadline: string | null | undefined,
+  eventStartsAtIso: string | null | undefined,
+  now = new Date()
+) {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Manila"
+  }).format(now);
+  const deadlinePassed = Boolean(deadline && deadline < today);
+  const eventStart = eventStartsAtIso ? Date.parse(eventStartsAtIso) : Number.NaN;
+  const eventStarted = Number.isFinite(eventStart) && eventStart <= now.getTime();
+  return deadlinePassed || eventStarted;
+}

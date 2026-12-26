@@ -128,6 +128,10 @@ export async function updateEventSettings(formData: FormData) {
     redirect("/admin?error=event-invalid#event-settings");
   }
 
+  if (eventDate && rsvpDeadline && rsvpDeadline > eventDate) {
+    redirect("/admin?error=event-deadline#event-settings");
+  }
+
   const supabase = await requireAdmin();
   const { error } = await supabase.from("rsvp_event_settings").upsert({
     id: 1,

@@ -3,7 +3,7 @@ import { RsvpForm } from "@/components/rsvp-form";
 import { createClient } from "@/lib/supabase/server";
 import { EventCountdown } from "@/components/event-countdown";
 import { GemLogo } from "@/components/gem-logo";
-import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso } from "@/lib/event";
+import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,7 @@ export default async function HomePage() {
     deadline: formatEventDate(settings?.rsvp_deadline) || eventPlaceholders.deadline
   };
   const countdownTarget = getEventStartsAtIso(settings?.event_date, settings?.event_time);
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
-  const rsvpClosed = Boolean(settings?.rsvp_deadline && settings.rsvp_deadline < today);
+  const rsvpClosed = isRsvpClosed(settings?.rsvp_deadline, countdownTarget);
   const place = [settings?.venue_name, settings?.venue_address].map((part) => part?.trim()).filter(Boolean).join(", ");
   const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(settings?.venue_address?.trim() || place) : null;
   const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, "");

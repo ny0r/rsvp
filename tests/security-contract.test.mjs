@@ -224,3 +224,43 @@ test("invitation vertical spacing follows the marked reference rhythm", async ()
   assert.match(css, /--countdown-rsvp-gap:\s*98px/);
   assert.match(css, /@media\(max-width:560px\)/);
 });
+
+
+test("RSVP closes at the reply deadline or the event start in Philippine time", async () => {
+  const event = await read("../lib/event.ts");
+  const home = await read("../app/page.tsx");
+  const migration = await read("../supabase/migrations/20261226141048_rsvp_event_start_cutoff_and_rpc_hardening.sql");
+  assert.match(event, /export function isRsvpClosed/);
+  assert.match(event, /timeZone: "Asia\\/Manila"/);
+  assert.match(event, /eventStarted = Number\\.isFinite\\(eventStart\\) && eventStart <= now\\.getTime\\(\\)/);
+  assert.match(home, /isRsvpClosed\\(settings\\?\\.rsvp_deadline, countdownTarget\\)/);
+  assert.match(migration, /s\\.rsvp_deadline < v_now::date/);
+  assert.match(migration, /s\\.event_date < v_now::date/);
+  assert.match(migration, /s\\.event_time <= v_now::time/);
+});
+
+test("guest write RPC validates contact fields and revokes the obsolete save overload", async () => {
+  const migration = await read("../supabase/migrations/20261226141048_rsvp_event_start_cutoff_and_rpc_hardening.sql");
+  assert.ok(migration.includes("new.email !~"));
+  assert.match(migration, /INVALID_EMAIL_REQUIRED/);
+  assert.match(migration, /INVALID_NOTE_REQUIRED/);
+  assert.match(migration, /revoke all on function public\\.save_guest_rsvp\\(text, boolean, text, text, text, boolean\\)/i);
+});
+
+test("admin date validation and activity timestamps use Philippine time", async () => {
+  const page = await read("../app/admin/page.tsx");
+  const actions = await read("../app/admin/actions.ts");
+  assert.match(page, /timeZone: "Asia\\/Manila"/);
+  assert.match(actions, /eventDate && rsvpDeadline && rsvpDeadline > eventDate/);
+  assert.match(page, /event-deadline/);
+});
+
+test("RSVP verification can be retried and remains usable without localStorage", async () => {
+  const form = await read("../components/rsvp-form.tsx");
+  assert.match(form, /const verifySavedRsvp = useCallback/);
+  assert.match(form, /function getSavedSubmissionKey\\(\\)/);
+  assert.match(form, /HttpOnly cookie/);
+  assert.match(form, /onClick=\\{\\(\\) => void verifySavedRsvp\\(\\)\\}/);
+  assert.match(form, /pendingSubmissionKey \\|\\| getSavedSubmissionKey\\(\\) \\|\\| createSubmissionKey\\(\\)/);
+  assert.match(form, /setIsClosed\\(true\\)/);
+});

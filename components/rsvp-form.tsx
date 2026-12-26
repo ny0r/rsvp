@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type SavedRsvp = {
   guest_name: string;
@@ -17,6 +17,31 @@ function createSubmissionKey() {
   return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
+function getSavedSubmissionKey() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // The HttpOnly cookie is still available to the server-side lookup.
+    return null;
+  }
+}
+
+function saveSubmissionKey(key: string) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, key);
+  } catch {
+    // Keep the key in component state for retries; the server also sets an HttpOnly cookie.
+  }
+}
+
+function clearSavedSubmissionKey() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // No local key to clear; the API also clears an invalid submission cookie.
+  }
+}
+
 export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calendarUrl = null, contactUrl = null }: { closed?: boolean; deadline?: string | null; mapUrl?: string | null; calendarUrl?: string | null; contactUrl?: string | null }) {
   const [partySize, setPartySize] = useState(1);
   const [name, setName] = useState("");
@@ -28,40 +53,49 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<"checking" | "new" | "submitted" | "unavailable">("checking");
   const [honeypot, setHoneypot] = useState("");
+  const [isClosed, setIsClosed] = useState(closed);
+  const [pendingSubmissionKey, setPendingSubmissionKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    const savedKey = window.localStorage.getItem(STORAGE_KEY);
-    const controller = new AbortController();
+  const verifySavedRsvp = useCallback(async (signal?: AbortSignal) => {
+    setStatus("checking");
+    setError("");
+    const savedKey = getSavedSubmissionKey();
 
-    fetch("/api/rsvp/lookup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(savedKey ? { editKey: savedKey } : {}),
-      cache: "no-store",
-      signal: controller.signal
-    })
-      .then(async (response) => {
-        if (response.status === 404) {
-          window.localStorage.removeItem(STORAGE_KEY);
-          setStatus("new");
-          return null;
-        }
-        if (!response.ok) throw new Error("We couldn’t verify this browser’s RSVP.");
-        return (await response.json()) as SavedRsvp;
-      })
-      .then((saved) => {
-        if (!saved) return;
-        setName(saved.guest_name);
-        setAttendance(saved.attending ? "yes" : "no");
-        setStatus("submitted");
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setStatus("unavailable");
+    try {
+      const response = await fetch("/api/rsvp/lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(savedKey ? { editKey: savedKey } : {}),
+        cache: "no-store",
+        signal
       });
 
-    return () => controller.abort();
+      if (signal?.aborted) return;
+      if (response.status === 404) {
+        clearSavedSubmissionKey();
+        setPendingSubmissionKey(null);
+        setStatus("new");
+        return;
+      }
+      if (!response.ok) throw new Error("We couldn’t verify this browser’s RSVP.");
+
+      const saved = (await response.json()) as SavedRsvp;
+      if (signal?.aborted) return;
+      setName(saved.guest_name);
+      setAttendance(saved.attending ? "yes" : "no");
+      setStatus("submitted");
+    } catch (verificationError) {
+      if (signal?.aborted) return;
+      setError(verificationError instanceof Error ? verificationError.message : "We couldn’t verify this browser’s RSVP.");
+      setStatus("unavailable");
+    }
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void verifySavedRsvp(controller.signal);
+    return () => controller.abort();
+  }, [verifySavedRsvp]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,8 +124,9 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
 
     setLoading(true);
     try {
-      const submissionKey = window.localStorage.getItem(STORAGE_KEY) || createSubmissionKey();
-      window.localStorage.setItem(STORAGE_KEY, submissionKey);
+      const submissionKey = pendingSubmissionKey || getSavedSubmissionKey() || createSubmissionKey();
+      setPendingSubmissionKey(submissionKey);
+      saveSubmissionKey(submissionKey);
 
       const response = await fetch("/api/rsvp", {
         method: "POST",
@@ -109,6 +144,11 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
 
       const result = (await response.json()) as { error?: string; editKey?: string };
       if (!response.ok || !result.editKey) {
+        if (response.status === 403) {
+          setIsClosed(true);
+          setError("");
+          return;
+        }
         if (response.status === 409) {
           const lookup = await fetch("/api/rsvp/lookup", {
             method: "POST",
@@ -127,7 +167,8 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
         throw new Error(result.error || "We couldn’t save your response. Please try again.");
       }
 
-      window.localStorage.setItem(STORAGE_KEY, result.editKey);
+      setPendingSubmissionKey(result.editKey);
+      saveSubmissionKey(result.editKey);
       setStatus("submitted");
       setMessage("Your RSVP has been received. Thank you!");
     } catch (submissionError) {
@@ -145,7 +186,7 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
         <span className="form-step">01 / YOUR RSVP</span>
         <h3>Count me in.</h3>
         <p>Just a few details and you’re all set.</p>
-        {deadline && !closed && status === "new" && <p className="reply-by">Please reply by {deadline}.</p>}
+        {deadline && !isClosed && status === "new" && <p className="reply-by">Please reply by {deadline}.</p>}
       </div>
 
       {status === "checking" && (
@@ -157,7 +198,8 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
           <span className="rsvp-complete-mark" aria-hidden="true">!</span>
           <p className="form-step">RSVP STATUS</p>
           <h3>We can’t verify your response right now.</h3>
-          <p>Please refresh this page before trying again. We’ve paused new submissions to avoid duplicate responses.</p>
+          <p>{error || "Please try verifying again. New submissions stay paused until we can confirm this browser’s RSVP status."}</p>
+          <button className="secondary-link" type="button" onClick={() => void verifySavedRsvp()}>Try again</button>
         </div>
       )}
 
@@ -179,14 +221,14 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
         </div>
       )}
 
-      {status === "new" && closed && (
+      {status === "new" && isClosed && (
         <>
           <p className="saved-indicator" role="status">RSVPs are now closed. Please contact the host.</p>
           {contactButton}
         </>
       )}
 
-      {status === "new" && !closed && (
+      {status === "new" && !isClosed && (
         <>
           <div className="field-group">
             <label htmlFor="guest-name">Your name <span className="required-mark">*</span></label>
