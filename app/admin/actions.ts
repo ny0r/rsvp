@@ -170,6 +170,29 @@ export async function updateAttendance(formData: FormData) {
   redirect("/admin?success=updated");
 }
 
+export async function addGuest(formData: FormData) {
+  const name = String(formData.get("guestName") ?? "").trim();
+  const attendingValue = String(formData.get("attending"));
+  const partySize = Number(formData.get("partySize"));
+  if (
+    name.length < 2 || name.length > 80 || !["yes", "no"].includes(attendingValue) ||
+    !Number.isInteger(partySize) || partySize < 1 || partySize > 10
+  ) {
+    redirect("/admin?error=invalid");
+  }
+
+  const supabase = await requireAdmin();
+  const { error } = await supabase.rpc("admin_add_guest", {
+    p_guest_name: name,
+    p_attending: attendingValue === "yes",
+    p_party_size: partySize
+  });
+
+  if (error) redirect("/admin?error=add");
+  revalidatePath("/admin");
+  redirect("/admin?success=added");
+}
+
 export async function deleteRsvp(formData: FormData) {
   const id = formData.get("id");
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin?error=invalid");

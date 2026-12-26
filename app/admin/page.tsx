@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
+  addGuest,
   addHostEmail,
   adminSignOut,
   deleteRsvp,
@@ -105,8 +106,9 @@ export default async function AdminPage({ searchParams }: Props) {
           <div className="admin-top-actions admin-heading-actions"><CopyInviteButton /><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
         </div>
 
-        {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
+        {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "add" ? "That guest could not be added. Check that the add-guest migration has been run in Supabase." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
         {params.success === "updated" && <p className="form-message success-message" role="status">Response updated.</p>}
+        {params.success === "added" && <p className="form-message success-message" role="status">Guest added.</p>}
         {params.success === "deleted" && <p className="form-message success-message" role="status">RSVP deleted.</p>}
         {rowsResult.error && <p className="form-message error-message" role="alert">Guest responses could not be loaded. Check the Supabase connection and admin policy.</p>}
 
@@ -117,6 +119,17 @@ export default async function AdminPage({ searchParams }: Props) {
 
         <section className="response-section" aria-labelledby="response-heading">
           <div className="response-heading"><div><h2 id="response-heading">All responses</h2><p>{matchCount} matching {matchCount === 1 ? "guest" : "guests"}</p></div></div>
+          <details className="add-guest">
+            <summary className="secondary-link">＋ Add guest</summary>
+            <form action={addGuest} className="add-guest-form">
+              <input name="guestName" required minLength={2} maxLength={80} placeholder="Guest name" aria-label="Guest name" />
+              <label className="filter-select"><span className="sr-only">Attendance</span><select name="attending" defaultValue="yes"><option value="yes">Attending</option><option value="no">Not attending</option></select></label>
+              <label className="filter-select"><span className="sr-only">Number of guests</span><select name="partySize" defaultValue="1">
+                {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} {n === 1 ? "guest" : "guests"}</option>)}
+              </select></label>
+              <button className="filter-button" type="submit">Add</button>
+            </form>
+          </details>
           <form className="filter-bar" action="/admin" method="get">
             <label className="search-field"><span className="sr-only">Search guests by name</span><span aria-hidden="true">⌕</span><input type="search" name="q" defaultValue={search} maxLength={80} placeholder="Search by guest name" /></label>
             <label className="filter-select"><span className="sr-only">Filter by attendance</span><select name="status" defaultValue={status}><option value="all">All responses</option><option value="yes">Attending</option><option value="no">Not attending</option></select></label>

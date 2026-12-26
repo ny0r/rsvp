@@ -121,3 +121,11 @@ select option::checkmark{display:none}
 .hero-when{margin:0 0 18px;color:#5f4f6b;font-size:14px;font-weight:700;line-height:1.6}
 .reply-by{margin-top:6px!important;font-weight:700;color:#756281!important}
 .art-sticker{right:max(0px,calc(50% - 165px))}
+
+/* Host adds a guest */
+.add-guest{margin-top:14px}
+.add-guest>summary{display:inline-flex;cursor:pointer;list-style:none}
+.add-guest>summary::-webkit-details-marker{display:none}
+.add-guest-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.add-guest-form input{flex:1;min-width:180px;min-height:42px;padding:0 11px;border:1px solid #e2d8e8;border-radius:10px;background:#fff;color:var(--ink);font-size:13px}
+.add-guest-form .filter-button{min-height:42px}
