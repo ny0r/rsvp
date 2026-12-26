@@ -192,3 +192,7 @@ select option::checkmark{display:none}
   .countdown-row .countdown-card{padding:var(--countdown-inner-space) 13px}
   .rsvp-section{padding-top:50px}
 }
+
+
+/* Center the map and calendar actions within THE DETAILS card. */
+.details-card .event-links{justify-content:center}
