@@ -115,7 +115,7 @@ begin
   if p_email is null
      or pg_catalog.char_length(pg_catalog.btrim(p_email)) < 6
      or pg_catalog.char_length(pg_catalog.btrim(p_email)) > 254
-     or pg_catalog.btrim(p_email) !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$' then
+     or pg_catalog.btrim(p_email) !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then
     raise exception 'INVALID_EMAIL' using errcode = '22023';
   end if;
   if p_note is null
