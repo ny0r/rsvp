@@ -399,3 +399,26 @@ test("Pastel Gem Garden stays decorative, behind content, responsive, and motion
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.garden-gem,.garden-sparkle,.garden-confetti\{animation:none!important\}/);
   assert.match(css, /overflow-x:clip/);
 });
+
+
+test("Pastel Gem Garden has a dense desktop jewel field with mobile reduction and motion safety", async () => {
+  const home = await read("../app/page.tsx");
+  const garden = await read("../components/gem-garden.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(home, /<GemGarden \/>/);
+  assert.match(garden, /aria-hidden="true"/);
+  assert.match(garden, /shape: "diamond"/);
+  assert.match(garden, /shape: "hexagon"/);
+  assert.match(garden, /shape: "teardrop"/);
+  assert.equal((garden.match(/id: \d+, size:/g) || []).length, 22);
+  assert.equal((garden.match(/\["\d+%","\d+%"\]/g) || []).length, 46);
+  assert.match(css, /\.gem-lavender\{color:/);
+  assert.match(css, /\.gem-pink\{color:/);
+  assert.match(css, /\.gem-blue\{color:/);
+  assert.match(css, /\.gem-peach\{color:/);
+  assert.match(css, /\.gem-garden\{[^}]*pointer-events:none/);
+  assert.match(css, /\.site-shell>:not\(\.gem-garden\)\{position:relative;z-index:1\}/);
+  assert.match(css, /@media\(max-width:560px\)[\s\S]*?garden-sparkle:nth-of-type\(n\+7\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?animation:none!important/);
+  assert.match(css, /overflow-x:clip/);
+});
