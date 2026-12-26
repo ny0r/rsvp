@@ -430,3 +430,5 @@ body{font-family:var(--font-poppins),sans-serif}
 
 .garden-gem[style*="left"],.garden-sparkle[style*="left"]{transform:translateX(-42%)}
 .garden-gem[style*="right"],.garden-sparkle[style*="right"]{transform:translateX(42%)}
+
+@media(prefers-reduced-motion:reduce){.card-gem,.card-sparkle{animation:none!important;will-change:auto}}
