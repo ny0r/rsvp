@@ -58,3 +58,12 @@ export function getEventStartsAtIso(
   const timestamp = Date.parse(iso);
   return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
 }
+
+// Guests can still reply on the deadline day itself (Philippine time).
+export function daysLeftToReply(deadline: string | null | undefined, now = new Date()) {
+  if (!deadline) return "Not set";
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(now);
+  const days = Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000);
+  if (days < 0) return "Closed";
+  return days === 0 ? "Last day" : days;
+}

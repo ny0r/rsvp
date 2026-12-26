@@ -10,9 +10,11 @@ import {
   updateHostEmail
 } from "@/app/admin/actions";
 import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
+import { CopyInviteButton } from "@/components/copy-invite-button";
 import { DeleteRsvpForm } from "@/components/delete-rsvp-form";
 import { GemLogo } from "@/components/gem-logo";
 import { requireAdmin } from "@/lib/admin-auth";
+import { daysLeftToReply } from "@/lib/event";
 
 type Props = {
   searchParams: Promise<{
@@ -85,7 +87,8 @@ export default async function AdminPage({ searchParams }: Props) {
     { label: "Total responses", value: totalResult.count ?? 0, tone: "neutral" },
     { label: "Joyfully accepting", value: yesResult.count ?? 0, tone: "lavender" },
     { label: "Expected guests", value: headcount, tone: "neutral" },
-    { label: "Regretfully declining", value: noResult.count ?? 0, tone: "rose" }
+    { label: "Regretfully declining", value: noResult.count ?? 0, tone: "rose" },
+    { label: "Days left to reply", value: daysLeftToReply(eventSettings?.rsvp_deadline), tone: "neutral" }
   ];
 
   return (
@@ -98,23 +101,70 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="admin-content">
         <div className="admin-heading-row">
           <div><p className="eyebrow">PRIVATE EVENT MANAGEMENT</p><h1>Guest responses</h1><p>Review replies and keep the guest list up to date.</p></div>
-          <div className="admin-top-actions"><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
+          <div className="admin-top-actions admin-heading-actions"><CopyInviteButton /><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
         </div>
 
         {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
-        {params.success === "updated" && <p className="form-message success-message" role="status">Attendance updated.</p>}
+        {params.success === "updated" && <p className="form-message success-message" role="status">Response updated.</p>}
         {params.success === "deleted" && <p className="form-message success-message" role="status">RSVP deleted.</p>}
         {rowsResult.error && <p className="form-message error-message" role="alert">Guest responses could not be loaded. Check the Supabase connection and admin policy.</p>}
 
 
-        <section className="response-section event-settings-section" id="event-settings" aria-labelledby="event-settings-heading">
-          <div className="response-heading">
-            <div>
-              <p className="eyebrow">INVITATION MANAGEMENT</p>
-              <h2 id="event-settings-heading">Event details</h2>
-              <p>Add or update the information guests see on the invitation.</p>
+        <div className="stats-grid">
+          {stats.map((item) => <article className={`stat-card stat-${item.tone}`} key={item.label}><span>{item.label}</span><strong>{item.value}</strong></article>)}
+        </div>
+
+        <section className="response-section" aria-labelledby="response-heading">
+          <div className="response-heading"><div><h2 id="response-heading">All responses</h2><p>{matchCount} matching {matchCount === 1 ? "guest" : "guests"}</p></div></div>
+          <form className="filter-bar" action="/admin" method="get">
+            <label className="search-field"><span className="sr-only">Search guests by name</span><span aria-hidden="true">⌕</span><input type="search" name="q" defaultValue={search} maxLength={80} placeholder="Search by guest name" /></label>
+            <label className="filter-select"><span className="sr-only">Filter by attendance</span><select name="status" defaultValue={status}><option value="all">All responses</option><option value="yes">Attending</option><option value="no">Not attending</option></select></label>
+            <button className="filter-button" type="submit">Filter</button>
+          </form>
+
+          {rows.length === 0 ? (
+            <div className="empty-state"><span aria-hidden="true">♡</span><h3>No responses yet</h3><p>New guest replies will appear here.</p></div>
+          ) : (
+            <div className="table-wrap">
+              <table className="responses-table">
+                <thead><tr><th scope="col">Guest</th><th scope="col">Attendance</th><th scope="col">Message for celebrant</th><th scope="col">Last updated</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id}>
+                      <td><div className="guest-cell"><strong>{row.guest_name}</strong>{row.attending && <span>{row.party_size} {row.party_size === 1 ? "guest" : "guests"}</span>}{row.email && <a href={`mailto:${row.email}`}>{row.email}</a>}</div></td>
+                      <td data-label="Attendance">
+                        <form action={updateAttendance} className="attendance-admin-form">
+                          <input type="hidden" name="id" value={row.id} />
+                          <select name="attending" defaultValue={row.attending ? "yes" : "no"} aria-label={`Attendance for ${row.guest_name}`}><option value="yes">Attending</option><option value="no">Not attending</option></select>
+                          <select name="partySize" defaultValue={String(row.party_size)} aria-label={`Number of guests for ${row.guest_name}`}>
+                            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} {n === 1 ? "guest" : "guests"}</option>)}
+                          </select>
+                          <button className="mini-save" type="submit">Save</button>
+                        </form>
+                      </td>
+                      <td className="note-cell" data-label="Message">{row.note || <span className="muted-dash">—</span>}</td>
+                      <td className="date-cell" data-label="Updated">{formatDate(row.updated_at)}</td>
+                      <td><DeleteRsvpForm id={row.id} action={deleteRsvp}>Delete</DeleteRsvpForm></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
+          )}
+
+          <nav className="pagination" aria-label="Response pages">
+            <span>Page {page} of {totalPages}</span>
+            <div>
+              <Link aria-disabled={page <= 1} className={page <= 1 ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.max(1, page - 1)) })}`}>Previous</Link>
+              <Link aria-disabled={page >= totalPages} className={page >= totalPages ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.min(totalPages, page + 1)) })}`}>Next</Link>
+            </div>
+          </nav>
+        </section>
+        <details className="response-section event-settings-section admin-fold" id="event-settings" open={Boolean(params.error?.startsWith("event-") || params.success === "event-saved" || eventSettingsResult.error)}>
+          <summary>
+            <div><h2 id="event-settings-heading">Event details</h2><span className="fold-note">What guests see on the invitation</span></div>
+            <span className="fold-arrow" aria-hidden="true">⌄</span>
+          </summary>
           {params.error === "event-invalid" && <p className="form-message error-message" role="alert">Please check the event details. Text may be too long, or a date or time may be invalid.</p>}
           {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
           {params.success === "event-saved" && <p className="form-message success-message" role="status">Event details saved. The public invitation has been updated.</p>}
@@ -152,17 +202,13 @@ export default async function AdminPage({ searchParams }: Props) {
               <button className="filter-button event-save-button" type="submit">Save event details</button>
             </div>
           </form>
-        </section>
+        </details>
 
-        <section className="response-section host-access-section" id="host-access" aria-labelledby="host-access-heading">
-          <div className="response-heading host-access-heading">
-            <div>
-              <p className="eyebrow">ACCESS MANAGEMENT</p>
-              <h2 id="host-access-heading">Host email addresses</h2>
-              <p>{hostEmails.length} authorized {hostEmails.length === 1 ? "address" : "addresses"}</p>
-            </div>
-            <span className="host-access-icon" aria-hidden="true">✉</span>
-          </div>
+        <details className="response-section host-access-section admin-fold" id="host-access" open={Boolean(params.error?.startsWith("host-") || params.success?.startsWith("host-") || hostEmailsResult.error)}>
+          <summary>
+            <div><h2 id="host-access-heading">Host email addresses</h2><span className="fold-note">{hostEmails.length} authorized {hostEmails.length === 1 ? "address" : "addresses"}</span></div>
+            <span className="fold-arrow" aria-hidden="true">⌄</span>
+          </summary>
 
           {hostErrorMessage(params.error) && <p className="form-message error-message" role="alert">{hostErrorMessage(params.error)}</p>}
           {params.success === "host-added" && <p className="form-message success-message" role="status">Host email added.</p>}
@@ -207,55 +253,8 @@ export default async function AdminPage({ searchParams }: Props) {
           <p className="host-access-footnote">
             When changing an existing host's address, update that person's email in Supabase Auth and then edit the matching allowlist entry. For your own address, add the replacement first, update Auth, sign in with the new address, then remove the old one. The final host address cannot be removed.
           </p>
-        </section>
+        </details>
 
-        <div className="stats-grid">
-          {stats.map((item) => <article className={`stat-card stat-${item.tone}`} key={item.label}><span>{item.label}</span><strong>{item.value}</strong></article>)}
-        </div>
-
-        <section className="response-section" aria-labelledby="response-heading">
-          <div className="response-heading"><div><h2 id="response-heading">All responses</h2><p>{matchCount} matching {matchCount === 1 ? "guest" : "guests"}</p></div></div>
-          <form className="filter-bar" action="/admin" method="get">
-            <label className="search-field"><span className="sr-only">Search guests by name</span><span aria-hidden="true">⌕</span><input type="search" name="q" defaultValue={search} maxLength={80} placeholder="Search by guest name" /></label>
-            <label className="filter-select"><span className="sr-only">Filter by attendance</span><select name="status" defaultValue={status}><option value="all">All responses</option><option value="yes">Attending</option><option value="no">Not attending</option></select></label>
-            <button className="filter-button" type="submit">Filter</button>
-          </form>
-
-          {rows.length === 0 ? (
-            <div className="empty-state"><span aria-hidden="true">♡</span><h3>No responses yet</h3><p>New guest replies will appear here.</p></div>
-          ) : (
-            <div className="table-wrap">
-              <table className="responses-table">
-                <thead><tr><th scope="col">Guest</th><th scope="col">Attendance</th><th scope="col">Message for celebrant</th><th scope="col">Last updated</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.id}>
-                      <td><div className="guest-cell"><strong>{row.guest_name}</strong>{row.attending && <span>{row.party_size} {row.party_size === 1 ? "guest" : "guests"}</span>}{row.email && <a href={`mailto:${row.email}`}>{row.email}</a>}</div></td>
-                      <td>
-                        <form action={updateAttendance} className="attendance-admin-form">
-                          <input type="hidden" name="id" value={row.id} />
-                          <select name="attending" defaultValue={row.attending ? "yes" : "no"} aria-label={`Attendance for ${row.guest_name}`}><option value="yes">Attending</option><option value="no">Not attending</option></select>
-                          <button className="mini-save" type="submit">Save</button>
-                        </form>
-                      </td>
-                      <td className="note-cell">{row.note || <span className="muted-dash">—</span>}</td>
-                      <td className="date-cell">{formatDate(row.updated_at)}</td>
-                      <td><DeleteRsvpForm id={row.id} action={deleteRsvp}>Delete</DeleteRsvpForm></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          <nav className="pagination" aria-label="Response pages">
-            <span>Page {page} of {totalPages}</span>
-            <div>
-              <Link aria-disabled={page <= 1} className={page <= 1 ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.max(1, page - 1)) })}`}>Previous</Link>
-              <Link aria-disabled={page >= totalPages} className={page >= totalPages ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.min(totalPages, page + 1)) })}`}>Next</Link>
-            </div>
-          </nav>
-        </section>
         <p className="admin-privacy-note">This dashboard is restricted to authorized host accounts. Guest contact details are visible only here.</p>
       </section>
     </main>

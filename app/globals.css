@@ -48,18 +48,26 @@ button{text-align:center}
 body{min-height:100vh;background:linear-gradient(135deg, #e6d8f8 0%, #fbdce8 35%, #fde8d7 65%, #d9ecfb 100%)}
 .admin-shell,.auth-shell{background:transparent}
 
-/* Dropdowns */
-.rsvp-form select,.filter-select select,.attendance-admin-form select{appearance:none;-webkit-appearance:none;border:1px solid #e2d8e8;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23827091' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;padding:0 32px 0 12px;color:var(--ink);cursor:pointer}
-.attendance-admin-form select{min-width:128px;max-width:150px;min-height:34px}
-select option{background:#fff;color:#342e38}
-/* Style the open list too, in browsers that allow it */
-@supports (appearance:base-select){
-.rsvp-form select,.filter-select select,.attendance-admin-form select,.rsvp-form select::picker(select),.filter-select select::picker(select),.attendance-admin-form select::picker(select){appearance:base-select}
-.rsvp-form select,.filter-select select,.attendance-admin-form select{display:flex;align-items:center;padding-right:32px}
-select::picker-icon{display:none}
-select::picker(select){margin-top:6px;padding:6px;border:1px solid #e9e0ee;border-radius:14px;background:#fff;box-shadow:0 14px 36px #44304c26}
-select option{display:flex;gap:8px;padding:9px 12px;border-radius:9px}
-select option:hover,select option:focus-visible{background:#f4eff7}
-select option:checked{background:#eee8f6;color:#6f5a7e;font-weight:700}
-select option::checkmark{display:none}
+/* Host dashboard: collapsible settings and phone card view */
+.stats-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.admin-heading-actions{flex-wrap:wrap;justify-content:flex-start}
+.admin-fold{margin:22px 0 0}
+.admin-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none}
+.admin-fold>summary::-webkit-details-marker{display:none}
+.admin-fold>summary h2{margin:0 0 4px;font:400 23px Georgia,serif}
+.fold-note{color:#6d676e;font-size:12.5px}
+.fold-arrow{font-size:20px;color:#73637f;transition:transform .2s}
+.admin-fold[open] .fold-arrow{transform:rotate(180deg)}
+.admin-fold[open]>summary{margin-bottom:17px}
+.attendance-admin-form{flex-wrap:wrap}
+.attendance-admin-form select{min-height:30px;border:1px solid #ece6ee;border-radius:7px;background:#fff;font-size:12px}
+@media(max-width:700px){
+.responses-table,.responses-table tbody,.responses-table tr,.responses-table td{display:block;min-width:0;width:100%}
+.responses-table thead{display:none}
+.responses-table tr{margin-bottom:12px;padding:12px;border:1px solid var(--line);border-radius:13px}
+.responses-table td{padding:6px 0;border:0}
+.responses-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:4px;color:#6d6670;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.note-cell{max-width:none}
+.attendance-admin-form select{max-width:none;min-height:40px;flex:1}
+.attendance-admin-form .mini-save{min-height:40px;padding:0 14px}
 }

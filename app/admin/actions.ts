@@ -150,14 +150,19 @@ export async function updateEventSettings(formData: FormData) {
 export async function updateAttendance(formData: FormData) {
   const id = formData.get("id");
   const attendingValue = formData.get("attending");
-  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) || !["yes", "no"].includes(String(attendingValue))) {
+  const partySize = Number(formData.get("partySize"));
+  if (
+    typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) ||
+    !["yes", "no"].includes(String(attendingValue)) ||
+    !Number.isInteger(partySize) || partySize < 1 || partySize > 10
+  ) {
     redirect("/admin?error=invalid");
   }
 
   const supabase = await requireAdmin();
   const { error } = await supabase
     .from("rsvps")
-    .update({ attending: attendingValue === "yes", updated_at: new Date().toISOString() })
+    .update({ attending: attendingValue === "yes", party_size: partySize, updated_at: new Date().toISOString() })
     .eq("id", id);
 
   if (error) redirect("/admin?error=save");
