@@ -5,7 +5,7 @@ import { PublicRsvpForm } from "@/components/public-rsvp-form";
 import { createClient } from "@/lib/supabase/server";
 import { EventCountdown } from "@/components/event-countdown";
 import { GemLogo } from "@/components/gem-logo";
-import { GemGarden } from "@/components/gem-garden";
+import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
@@ -111,6 +111,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         <section className="event-section" aria-labelledby="event-heading">
           <div className="details-card">
+            <CardGemGarden variant="details" />
             <div className="section-heading">
               <p className="eyebrow">THE DETAILS</p>
               <h2 id="event-heading">Mark your calendar.</h2>
@@ -154,6 +155,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           
         </div>
         <div className="rsvp-panel">
+          <CardGemGarden variant="rsvp" />
           {invitationToken ? (
             <RsvpForm invitationToken={invitationToken} invitation={invitation} invitationLookupFailed={invitationLookupFailed} closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
           ) : (
