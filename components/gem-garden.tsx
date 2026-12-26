@@ -82,3 +82,14 @@ export function GemGarden() {
     </div>
   );
 }
+
+
+type CardGardenVariant = "details" | "countdown" | "rsvp";
+export function CardGemGarden({ variant }: { variant: CardGardenVariant }) {
+  const shapes: GemShape[] = ["diamond", "hexagon", "teardrop", "diamond"];
+  const tones = ["lavender", "pink", "blue", "peach"] as const;
+  return <div className={`card-garden card-garden-${variant}`} aria-hidden="true">
+    {shapes.map((shape, index) => <svg key={index} className={`card-gem card-gem-${index + 1} gem-${tones[index]}`} viewBox="0 0 48 48"><GemShapeArtwork shape={shape} /></svg>)}
+    {[0, 1, 2, 3].map((index) => <svg key={index} className={`card-sparkle card-sparkle-${index + 1}`} viewBox="0 0 24 24"><path d="M12 1 14.8 9.2 23 12 14.8 14.8 12 23 9.2 14.8 1 12 9.2 9.2Z" /></svg>)}
+  </div>;
+}
