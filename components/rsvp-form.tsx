@@ -22,6 +22,9 @@ type Props = {
   mapUrl?: string | null;
   calendarUrl?: string | null;
   contactUrl?: string | null;
+  eventDate?: string | null;
+  eventTime?: string | null;
+  venue?: string | null;
 };
 
 export function RsvpForm({
@@ -32,7 +35,10 @@ export function RsvpForm({
   deadline = null,
   mapUrl = null,
   calendarUrl = null,
-  contactUrl = null
+  contactUrl = null,
+  eventDate = null,
+  eventTime = null,
+  venue = null
 }: Props) {
   const router = useRouter();
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
@@ -47,6 +53,7 @@ export function RsvpForm({
   const [isClosed, setIsClosed] = useState(closed);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [verificationError, setVerificationError] = useState("");
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -88,7 +95,7 @@ export function RsvpForm({
           attending: attendance === "yes",
           email: cleanEmail,
           note: note.trim(),
-          partySize: attendance === "yes" ? partySize : 1,
+          partySize: attendance === "yes" ? partySize : 0,
           turnstileToken
         })
       });
@@ -97,6 +104,7 @@ export function RsvpForm({
         guestName?: string;
         attending?: boolean;
         partySize?: number;
+        code?: string;
         ok?: boolean;
       };
 
@@ -106,10 +114,20 @@ export function RsvpForm({
           setError("This invitation has already been used. Refreshing its latest status…");
           return;
         }
-        if (response.status === 403) setIsClosed(true);
+        if (result.code === "RSVP_CLOSED") {
+          setIsClosed(true);
+          return;
+        }
+        if (result.code === "TURNSTILE_FAILED") {
+          setTurnstileToken(null);
+          setTurnstileResetKey((value) => value + 1);
+          setVerificationError("Verification failed. Please try again.");
+          return;
+        }
         throw new Error(result.error || "We couldn’t save your response. Please try again.");
       }
 
+      setVerificationError("");
       setSubmitted(true);
       setSubmittedAttendance(result.attending ?? (attendance === "yes"));
       setSubmittedPartySize(result.partySize ?? (attendance === "yes" ? partySize : 1));
@@ -126,25 +144,28 @@ export function RsvpForm({
     <a className="secondary-link" href={contactUrl} target="_blank" rel="noreferrer">Message the host</a>
   );
 
+  const retryVerification = () => {
+    setVerificationError("");
+    setTurnstileToken(null);
+    setTurnstileResetKey((value) => value + 1);
+  };
+
   const completion = (attending: boolean | null, guests: number | null) => (
     <div className="rsvp-complete" role="status" aria-live="polite">
       <span className="rsvp-complete-mark" aria-hidden="true">✓</span>
       <p className="form-step">RSVP RECEIVED</p>
-      <h3>Thank you, {invitation?.guest_name || "guest"}!</h3>
-      <p>{attending === true
-        ? "We’re looking forward to celebrating with you."
-        : attending === false
-          ? "Thank you for letting us know. You’ll be missed."
-          : "Your invitation has already been used to submit an RSVP."}</p>
-      {attending === true && guests && guests > 1 && <p>{guests} guests are included in your response.</p>}
-      {attending === true && (mapUrl || calendarUrl) && (
-        <div className="rsvp-links">
-          {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Google Calendar</a>}
-          {calendarUrl && <a className="secondary-link" href="/calendar">Apple / Outlook calendar</a>}
-          {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
-        </div>
+      <h3>{attending === true ? "Yay, see you there!" : "We'll miss you! Thanks for letting us know."}</h3>
+      {attending === true && (
+        <>
+          <p>Your RSVP is confirmed for {guests ?? 1} {guests === 1 ? "guest" : "guests"}.</p>
+          {(eventDate || eventTime) && <p>{[eventDate, eventTime].filter(Boolean).join(" · ")}</p>}
+          {venue && <p>{venue}</p>}
+          <div className="rsvp-links">
+            {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+            {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+          </div>
+        </>
       )}
-      <p className="rsvp-complete-note">This invitation link can only be used once. Please contact the host if you need a correction.</p>
       {contactButton}
     </div>
   );
@@ -217,15 +238,18 @@ export function RsvpForm({
             </div>
           </fieldset>
 
+          {attendance === "yes" && invitation.max_party_size === 1 && (
+            <p className="guest-allowance-note">This invitation is for you (1 guest).</p>
+          )}
           {attendance === "yes" && invitation.max_party_size > 1 && (
             <div className="field-group">
-              <label htmlFor="party-size">Number of guests attending <span className="required-mark">*</span></label>
-              <select id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
+              <label htmlFor="party-size">How many are coming, including you?</label>
+              <select className="guest-count-select" id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
                 {Array.from({ length: invitation.max_party_size }, (_, index) => index + 1).map((count) => (
                   <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>
                 ))}
               </select>
-              <span className="field-hint">This invitation allows up to {invitation.max_party_size} {invitation.max_party_size === 1 ? "guest" : "guests"}.</span>
+              <span className="field-hint">This invitation is for up to {invitation.max_party_size} guests.</span>
             </div>
           )}
 
@@ -240,7 +264,21 @@ export function RsvpForm({
             <textarea id="guest-note" name="note" rows={3} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
           </div>
 
-          <TurnstileChallenge siteKey={turnstileSiteKey} resetKey={turnstileResetKey} onTokenChange={setTurnstileToken} />
+          <TurnstileChallenge
+            siteKey={turnstileSiteKey}
+            resetKey={turnstileResetKey}
+            onTokenChange={(token) => {
+              setTurnstileToken(token);
+              if (token) setVerificationError("");
+            }}
+            onVerificationError={setVerificationError}
+          />
+          {verificationError && (
+            <div className="form-message error-message verification-feedback" role="alert">
+              <span>{verificationError}</span>
+              <button className="retry-verification" type="button" onClick={retryVerification}>Retry verification</button>
+            </div>
+          )}
           {error && <p className="form-message error-message" role="alert">{error}</p>}
           <button className="submit-button" type="submit" disabled={loading || !attendance || !turnstileSiteKey || !turnstileToken}>
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
