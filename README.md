@@ -1,6 +1,6 @@
 # Birthday RSVP
 
-Responsive birthday invitation and guest RSVP app, built with Next.js 16, React 19, TypeScript, Supabase Auth/Postgres/RLS, and Vercel.
+Responsive birthday invitation and RSVP app, built with Next.js 16, React 19, TypeScript, Supabase Auth/Postgres/RLS, and Vercel.
 
 ## Existing backend
 
@@ -8,7 +8,7 @@ Supabase project: [rsvp dashboard](https://supabase.com/dashboard/project/uhzttz
 Project reference: `uhzttzmgmkjgggetavbq` · Region: Seoul (`ap-northeast-2`)  
 API URL: `https://uhzttzmgmkjgggetavbq.supabase.co`
 
-The initial migration `20261226111256_rsvp_initial_schema` is already applied to this project. It creates `rsvps`, `rsvp_admins`, RLS policies, and narrowly scoped guest edit-key RPCs. Guests cannot select or enumerate the RSVP table. Admin reads and changes require an allowlisted Supabase Auth user.
+The initial migration creates private response storage, guest edit-key RPCs, and database-level host authorization. The host email allowlist is managed from the protected admin dashboard.
 
 ## Local setup
 
@@ -25,23 +25,34 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-## Supabase host setup
+## Initial host bootstrap — one time
 
-- Enable Email authentication, turn off public sign-ups, and configure SMTP for reliable magic-link delivery.
-- Set the Supabase Site URL and add `http://localhost:3000/auth/callback` plus the production callback URL to the allowed redirect URLs.
-- Create the host user under Authentication → Users. Add its UUID to `public.rsvp_admins`:
+The first host must be provisioned once by the Supabase project owner. This avoids a public first-user-wins admin setup.
+
+1. Create the first host as a **confirmed user** in Supabase → Authentication → Users.
+2. Open the Supabase SQL Editor and insert that exact Auth email:
 
 ```sql
-insert into public.rsvp_admins (user_id)
-values ('YOUR_AUTH_USER_UUID')
-on conflict (user_id) do nothing;
+insert into public.rsvp_host_emails (email)
+values (lower('owner@example.com'))
+on conflict (email) do nothing;
 ```
 
-The application uses only the publishable key. Never expose a service-role/secret key or database password in client code.
+3. The host can now sign in at `/admin/login` using the email magic link.
+
+After the first host is authorized, email addresses can be added, edited, and removed under **Host email addresses** in the admin dashboard. Each address must match a confirmed user under Supabase Authentication → Users. Public sign-up remains disabled; the host email list is the application access allowlist.
+
+For an existing host's own email change, add the replacement address first, update the email on the matching Supabase Auth user, sign in with the new address, then remove the old allowlist entry. The database prevents removing the final host email.
+
+## Supabase Auth configuration
+
+- Enable Email authentication and keep public sign-ups disabled.
+- Set the Site URL to the production site and add the local and production `/auth/callback` URLs to allowed redirect URLs.
+- Configure SMTP for reliable magic-link delivery.
 
 ## Deploy on Vercel
 
-Import this repository as a Next.js project (root directory `.`). Add the variables in `.env.example` to Production, Preview, and Development. Set `NEXT_PUBLIC_SITE_URL` to the final Vercel production origin and add that origin's `/auth/callback` URL in Supabase Auth. Pushes to `main` deploy through Git integration.
+Import this repository as a Next.js project (root directory `.`). Add the variables in `.env.example` to Production, Preview, and Development. Set `NEXT_PUBLIC_SITE_URL` to the final production origin and add that origin's `/auth/callback` URL in Supabase Auth. Pushes to `main` deploy through Git integration.
 
 ## Checks
 
@@ -51,6 +62,16 @@ npm run typecheck
 npm run build
 ```
 
-The database RLS contract test is in `supabase/tests/rsvp_rls.test.sql`. Run it with `npx supabase test db` after linking and starting a local Supabase stack.
+The database RLS test is in `supabase/tests/rsvp_rls.test.sql`. Run it with `npx supabase test db` after linking and starting a local Supabase stack.
 
-Event values remain explicit placeholders until supplied. Guest edit keys are shown to the guest and stored only as SHA-256 hashes in Postgres. The key cannot be recovered by the host if a guest loses it; the host can correct the record from the admin dashboard. A honeypot is included, but production may additionally use Turnstile or an edge rate limiter.
+## Guest RSVP privacy
+
+- Guests submit without creating an account.
+- Each response receives a cryptographically random 256-bit edit key. The browser stores it locally; Postgres stores only its SHA-256 digest.
+- Guests can retrieve/update only the response matching their private key. There is no public guest-list endpoint.
+- Hosts must have a confirmed Supabase Auth account and an email on the protected host allowlist.
+- Host routes verify the signed-in identity server-side. RLS independently restricts response reads, edits, deletions, and host-list management to authorized hosts.
+- No service-role key is used by the application.
+- A basic honeypot is included; CAPTCHA/Turnstile and edge rate limiting can be added for stronger spam resistance.
+
+Event details remain placeholders until supplied by the organizer.

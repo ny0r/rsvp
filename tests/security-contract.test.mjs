@@ -14,7 +14,17 @@ test("response tables are protected by explicit RLS and grants", async () => {
   assert.match(sql, /only admins can delete responses/i);
 });
 
-test("privileged database functions are private, pinned, and narrowly granted", async () => {
+test("host email allowlist has RLS, verified-email authorization, and last-host protection", async () => {
+  const sql = await read("../supabase/migrations/20261226113920_rsvp_host_email_management.sql");
+  assert.match(sql, /alter table public\.rsvp_host_emails enable row level security/i);
+  assert.match(sql, /auth_user\.email_confirmed_at is not null/i);
+  assert.match(sql, /authorized hosts can add host emails/i);
+  assert.match(sql, /authorized hosts can update host emails/i);
+  assert.match(sql, /authorized hosts can remove host emails/i);
+  assert.match(sql, /LAST_HOST_EMAIL/i);
+});
+
+test("privileged guest database functions are private and pinned", async () => {
   const sql = await read("../supabase/migrations/20261226111256_rsvp_initial_schema.sql");
   assert.match(sql, /create or replace function private\.save_guest_rsvp/i);
   assert.match(sql, /create or replace function private\.lookup_guest_rsvp/i);
@@ -23,11 +33,31 @@ test("privileged database functions are private, pinned, and narrowly granted", 
   assert.match(sql, /revoke all on function public\.save_guest_rsvp[\s\S]*?from public, anon, authenticated/i);
 });
 
-test("server-side admin guard validates a signed-in identity and allowlist row", async () => {
+test("server-side admin guard checks current email allowlist and retains legacy support", async () => {
   const source = await read("../lib/admin-auth.ts");
   assert.match(source, /auth\.getClaims\(\)/);
+  assert.match(source, /from\("rsvp_host_emails"\)/);
   assert.match(source, /from\("rsvp_admins"\)/);
   assert.match(source, /redirect\("\/admin\/login/);
+});
+
+test("host management actions validate and normalize email addresses", async () => {
+  const source = await read("../app/admin/actions.ts");
+  assert.match(source, /export async function addHostEmail/);
+  assert.match(source, /export async function updateHostEmail/);
+  assert.match(source, /export async function removeHostEmail/);
+  assert.match(source, /toLowerCase\(\)/);
+  assert.match(source, /LAST_HOST_EMAIL/);
+});
+
+test("host dashboard exposes add, edit, and remove controls", async () => {
+  const page = await read("../app/admin/page.tsx");
+  const deleteForm = await read("../components/delete-host-email-form.tsx");
+  assert.match(page, /Host email addresses/);
+  assert.match(page, /action=\{addHostEmail\}/);
+  assert.match(page, /action=\{updateHostEmail\}/);
+  assert.match(page, /DeleteHostEmailForm/);
+  assert.match(deleteForm, /confirmRemove/);
 });
 
 test("guest API uses one-time edit keys and does not expose direct table access", async () => {

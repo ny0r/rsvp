@@ -25,7 +25,7 @@ export default async function AdminLoginPage({ searchParams }: Props) {
           <input id="admin-email" name="email" type="email" autoComplete="email" maxLength={254} required placeholder="host@example.com" />
           <button className="submit-button" type="submit">Send sign-in link <span aria-hidden="true">↗</span></button>
         </form>
-        <p className="auth-footnote">Host accounts are added by the database owner. Public sign-up is not available.</p>
+        <p className="auth-footnote">Your address must be on the host list and belong to a confirmed Supabase Auth user. An existing host can manage the list from the dashboard.</p>
       </section>
     </main>
   );

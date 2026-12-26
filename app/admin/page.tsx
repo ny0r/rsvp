@@ -1,10 +1,26 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { adminSignOut, deleteRsvp, updateAttendance } from "@/app/admin/actions";
+import {
+  addHostEmail,
+  adminSignOut,
+  deleteRsvp,
+  removeHostEmail,
+  updateAttendance,
+  updateHostEmail
+} from "@/app/admin/actions";
+import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
 import { DeleteRsvpForm } from "@/components/delete-rsvp-form";
 import { requireAdmin } from "@/lib/admin-auth";
 
-type Props = { searchParams: Promise<{ q?: string; status?: string; page?: string; error?: string; success?: string }> };
+type Props = {
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    page?: string;
+    error?: string;
+    success?: string;
+  }>
+};
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -12,6 +28,21 @@ const PAGE_SIZE = 25;
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+function hostErrorMessage(error?: string) {
+  switch (error) {
+    case "host-email-invalid": return "Enter a valid email address.";
+    case "host-email-duplicate": return "That email address is already on the host list.";
+    case "host-email-add": return "That host email could not be added.";
+    case "host-email-edit": return "That host email could not be updated.";
+    case "host-email-unchanged": return "Enter a different email address.";
+    case "host-email-not-found": return "That host email is no longer on the list.";
+    case "host-email-remove": return "That host email could not be removed.";
+    case "host-last": return "You cannot remove the final host address. Add another host first.";
+    case "host-own-email": return "For your own sign-in address, add the replacement first, update your Supabase Auth email, sign in with the new address, then remove the old address.";
+    default: return null;
+  }
 }
 
 export default async function AdminPage({ searchParams }: Props) {
@@ -29,14 +60,16 @@ export default async function AdminPage({ searchParams }: Props) {
     return query;
   };
 
-  const [rowsResult, totalResult, yesResult, noResult] = await Promise.all([
+  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult] = await Promise.all([
     makeQuery().order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     supabase.from("rsvps").select("id", { count: "exact", head: true }),
     supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", true),
-    supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", false)
+    supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", false),
+    supabase.from("rsvp_host_emails").select("email, created_at").order("email", { ascending: true })
   ]);
 
   const rows = rowsResult.data ?? [];
+  const hostEmails = hostEmailsResult.data ?? [];
   const matchCount = rowsResult.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(matchCount / PAGE_SIZE));
   const stats = [
@@ -58,10 +91,65 @@ export default async function AdminPage({ searchParams }: Props) {
           <Link className="secondary-link" href="/">View invitation ↗</Link>
         </div>
 
-        {params.error && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
+        {params.error && !params.error.startsWith("host-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
         {params.success === "updated" && <p className="form-message success-message" role="status">Attendance updated.</p>}
         {params.success === "deleted" && <p className="form-message success-message" role="status">RSVP deleted.</p>}
         {rowsResult.error && <p className="form-message error-message" role="alert">Guest responses could not be loaded. Check the Supabase connection and admin policy.</p>}
+
+        <section className="response-section host-access-section" id="host-access" aria-labelledby="host-access-heading">
+          <div className="response-heading host-access-heading">
+            <div>
+              <p className="eyebrow">ACCESS MANAGEMENT</p>
+              <h2 id="host-access-heading">Host email addresses</h2>
+              <p>{hostEmails.length} authorized {hostEmails.length === 1 ? "address" : "addresses"}</p>
+            </div>
+            <span className="host-access-icon" aria-hidden="true">✉</span>
+          </div>
+
+          {hostErrorMessage(params.error) && <p className="form-message error-message" role="alert">{hostErrorMessage(params.error)}</p>}
+          {params.success === "host-added" && <p className="form-message success-message" role="status">Host email added.</p>}
+          {params.success === "host-updated" && <p className="form-message success-message" role="status">Host email updated.</p>}
+          {params.success === "host-removed" && <p className="form-message success-message" role="status">Host access removed.</p>}
+          {hostEmailsResult.error && <p className="form-message error-message" role="alert">Host addresses could not be loaded. Check the host-email migration and access policies.</p>}
+
+          <form action={addHostEmail} className="host-email-add">
+            <div className="host-email-field">
+              <label htmlFor="new-host-email">Add a host email</label>
+              <input id="new-host-email" name="email" type="email" maxLength={254} autoComplete="email" placeholder="host@example.com" required />
+            </div>
+            <button className="filter-button host-add-button" type="submit">Add host <span aria-hidden="true">＋</span></button>
+          </form>
+
+          <p className="host-access-hint">
+            Only addresses on this list can access the host dashboard. Each address must also have a confirmed user account under Supabase Authentication → Users. Public sign-up remains disabled.
+          </p>
+
+          <div className="host-email-list">
+            {hostEmails.length === 0 ? (
+              <div className="host-empty-state">No additional host addresses have been added yet.</div>
+            ) : hostEmails.map((host) => (
+              <article className="host-email-item" key={host.email}>
+                <details>
+                  <summary>
+                    <span className="host-email-address">{host.email}</span>
+                    <span className="host-edit-label">Edit address <span aria-hidden="true">⌄</span></span>
+                  </summary>
+                  <form action={updateHostEmail} className="host-email-edit">
+                    <input type="hidden" name="oldEmail" value={host.email} />
+                    <label htmlFor={`edit-host-${host.email}`}>New email address</label>
+                    <input id={`edit-host-${host.email}`} name="newEmail" type="email" maxLength={254} defaultValue={host.email} required />
+                    <button className="mini-save host-save-button" type="submit">Save address</button>
+                  </form>
+                </details>
+                <DeleteHostEmailForm email={host.email} action={removeHostEmail} />
+              </article>
+            ))}
+          </div>
+
+          <p className="host-access-footnote">
+            To change your own sign-in email safely, add the replacement address, update the corresponding email in Supabase Auth, sign in with the new address, then remove the old one. The final host address cannot be removed.
+          </p>
+        </section>
 
         <div className="stats-grid">
           {stats.map((item) => <article className={`stat-card stat-${item.tone}`} key={item.label}><span>{item.label}</span><strong>{item.value}</strong></article>)}
