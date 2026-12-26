@@ -156,3 +156,39 @@ select option::checkmark{display:none}
 @media(min-width:901px){.top-grid,.countdown-row{padding-left:8px;padding-right:8px}.rsvp-section,.footer{padding-left:8px;padding-right:8px}}
 @media(max-width:800px){.site-shell{width:calc(100% - 28px)}}
 @media(max-width:560px){.site-shell{width:calc(100% - 20px)}}
+
+
+/* Match the invitation's vertical rhythm to the red spacing guides:
+   details → countdown: 56px; countdown → RSVP panel: 116px. */
+:root{
+  --details-countdown-gap:56px;
+  --countdown-rsvp-gap:116px;
+  --countdown-inner-space:20px;
+}
+.top-grid{padding-bottom:var(--details-countdown-gap)}
+.countdown-row{padding-bottom:calc(var(--countdown-rsvp-gap) - 60px)}
+.countdown-row .countdown-card{padding:var(--countdown-inner-space) 28px}
+.rsvp-section{padding-top:60px}
+
+@media(max-width:900px){
+  :root{
+    --details-countdown-gap:18px;
+    --countdown-rsvp-gap:98px;
+    --countdown-inner-space:22px;
+  }
+  .top-grid{padding-bottom:var(--details-countdown-gap)}
+  .countdown-row{padding-bottom:calc(var(--countdown-rsvp-gap) - 50px)}
+  .countdown-row .countdown-card{padding:var(--countdown-inner-space) 20px}
+  .rsvp-section{padding-top:50px}
+}
+@media(max-width:560px){
+  :root{
+    --details-countdown-gap:14px;
+    --countdown-rsvp-gap:82px;
+    --countdown-inner-space:20px;
+  }
+  .top-grid{padding-bottom:var(--details-countdown-gap)}
+  .countdown-row{padding-bottom:calc(var(--countdown-rsvp-gap) - 50px)}
+  .countdown-row .countdown-card{padding:var(--countdown-inner-space) 13px}
+  .rsvp-section{padding-top:50px}
+}

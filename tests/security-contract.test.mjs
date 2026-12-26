@@ -213,3 +213,14 @@ test("Gem's Birthday branding and button layout are consistent", async () => {
   assert.match(logo, /viewBox="0 0 40 40"/);
   assert.match(css, /justify-content:center;gap:0;text-align:center/);
 });
+
+
+test("invitation vertical spacing follows the marked reference rhythm", async () => {
+  const css = await read("../app/globals.css");
+  assert.match(css, /--details-countdown-gap:\s*56px/);
+  assert.match(css, /--countdown-rsvp-gap:\s*116px/);
+  assert.match(css, /--countdown-inner-space:\s*20px/);
+  assert.match(css, /--details-countdown-gap:\s*18px/);
+  assert.match(css, /--countdown-rsvp-gap:\s*98px/);
+  assert.match(css, /@media\(max-width:560px\)/);
+});
