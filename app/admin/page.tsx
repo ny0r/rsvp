@@ -74,7 +74,7 @@ export default async function AdminPage({ searchParams }: Props) {
     supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", false),
     supabase.from("rsvp_host_emails").select("email, created_at").order("email", { ascending: true }),
     supabase.from("rsvp_event_settings")
-      .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline")
+      .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline, dress_code, gift_preference, parking_landmark, host_contact_number")
       .eq("id", 1)
       .maybeSingle(),
     supabase.from("rsvps").select("party_size").eq("attending", true),
@@ -217,6 +217,22 @@ export default async function AdminPage({ searchParams }: Props) {
               <div className="event-settings-field event-settings-wide">
                 <label htmlFor="event-venue-address">Full venue address</label>
                 <textarea id="event-venue-address" name="venueAddress" rows={2} maxLength={300} defaultValue={eventSettings?.venue_address ?? ""} placeholder="Enter the complete address" />
+              </div>
+              <div className="event-settings-field">
+                <label htmlFor="event-dress-code">Dress code</label>
+                <input id="event-dress-code" name="dressCode" type="text" maxLength={160} defaultValue={eventSettings?.dress_code ?? ""} />
+              </div>
+              <div className="event-settings-field">
+                <label htmlFor="event-gift-preference">Gift preference</label>
+                <input id="event-gift-preference" name="giftPreference" type="text" maxLength={160} defaultValue={eventSettings?.gift_preference ?? ""} />
+              </div>
+              <div className="event-settings-field event-settings-wide">
+                <label htmlFor="event-parking-landmark">Parking / landmark</label>
+                <textarea id="event-parking-landmark" name="parkingLandmark" rows={2} maxLength={240} defaultValue={eventSettings?.parking_landmark ?? ""} />
+              </div>
+              <div className="event-settings-field">
+                <label htmlFor="event-host-contact-number">Host contact number</label>
+                <input id="event-host-contact-number" name="hostContactNumber" type="tel" maxLength={40} autoComplete="tel" defaultValue={eventSettings?.host_contact_number ?? ""} />
               </div>
               <div className="event-settings-field">
                 <label htmlFor="event-rsvp-deadline">Please reply by</label>
