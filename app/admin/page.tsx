@@ -6,6 +6,7 @@ import {
   deleteRsvp,
   removeHostEmail,
   updateAttendance,
+  updateEventSettings,
   updateHostEmail
 } from "@/app/admin/actions";
 import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
@@ -60,16 +61,21 @@ export default async function AdminPage({ searchParams }: Props) {
     return query;
   };
 
-  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult] = await Promise.all([
+  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult, eventSettingsResult] = await Promise.all([
     makeQuery().order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     supabase.from("rsvps").select("id", { count: "exact", head: true }),
     supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", true),
     supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", false),
-    supabase.from("rsvp_host_emails").select("email, created_at").order("email", { ascending: true })
+    supabase.from("rsvp_host_emails").select("email, created_at").order("email", { ascending: true }),
+    supabase.from("rsvp_event_settings")
+      .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline")
+      .eq("id", 1)
+      .maybeSingle()
   ]);
 
   const rows = rowsResult.data ?? [];
   const hostEmails = hostEmailsResult.data ?? [];
+  const eventSettings = eventSettingsResult.data;
   const matchCount = rowsResult.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(matchCount / PAGE_SIZE));
   const stats = [
@@ -91,10 +97,58 @@ export default async function AdminPage({ searchParams }: Props) {
           <Link className="secondary-link" href="/">View invitation ↗</Link>
         </div>
 
-        {params.error && !params.error.startsWith("host-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
+        {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
         {params.success === "updated" && <p className="form-message success-message" role="status">Attendance updated.</p>}
         {params.success === "deleted" && <p className="form-message success-message" role="status">RSVP deleted.</p>}
         {rowsResult.error && <p className="form-message error-message" role="alert">Guest responses could not be loaded. Check the Supabase connection and admin policy.</p>}
+
+
+        <section className="response-section event-settings-section" id="event-settings" aria-labelledby="event-settings-heading">
+          <div className="response-heading">
+            <div>
+              <p className="eyebrow">INVITATION MANAGEMENT</p>
+              <h2 id="event-settings-heading">Event details</h2>
+              <p>Add or update the information guests see on the invitation.</p>
+            </div>
+          </div>
+          {params.error === "event-invalid" && <p className="form-message error-message" role="alert">Please check the event details. Text may be too long, or a date or time may be invalid.</p>}
+          {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
+          {params.success === "event-saved" && <p className="form-message success-message" role="status">Event details saved. The public invitation has been updated.</p>}
+          {eventSettingsResult.error && <p className="form-message error-message" role="alert">Event details could not be loaded. Check the event settings migration and public read policy.</p>}
+          <form action={updateEventSettings} className="event-settings-form">
+            <div className="event-settings-grid">
+              <div className="event-settings-field">
+                <label htmlFor="event-celebrant-name">Birthday celebrant’s name</label>
+                <input id="event-celebrant-name" name="celebrantName" type="text" maxLength={100} defaultValue={eventSettings?.celebrant_name ?? ""} placeholder="e.g. Alex" />
+              </div>
+              <div className="event-settings-field">
+                <label htmlFor="event-date">Event date</label>
+                <input id="event-date" name="eventDate" type="date" defaultValue={eventSettings?.event_date ?? ""} />
+              </div>
+              <div className="event-settings-field">
+                <label htmlFor="event-time">Event time</label>
+                <input id="event-time" name="eventTime" type="time" defaultValue={(eventSettings?.event_time ?? "").slice(0, 5)} />
+                <span className="event-settings-help">Philippine time (PHT).</span>
+              </div>
+              <div className="event-settings-field">
+                <label htmlFor="event-venue-name">Venue name</label>
+                <input id="event-venue-name" name="venueName" type="text" maxLength={120} defaultValue={eventSettings?.venue_name ?? ""} placeholder="Enter the venue name" />
+              </div>
+              <div className="event-settings-field event-settings-wide">
+                <label htmlFor="event-venue-address">Full venue address</label>
+                <textarea id="event-venue-address" name="venueAddress" rows={2} maxLength={300} defaultValue={eventSettings?.venue_address ?? ""} placeholder="Enter the complete address" />
+              </div>
+              <div className="event-settings-field">
+                <label htmlFor="event-rsvp-deadline">Please reply by</label>
+                <input id="event-rsvp-deadline" name="rsvpDeadline" type="date" defaultValue={eventSettings?.rsvp_deadline ?? ""} />
+              </div>
+            </div>
+            <div className="event-settings-actions">
+              <p>Save your changes at any time. The countdown starts once both the event date and time are set.</p>
+              <button className="filter-button event-save-button" type="submit">Save event details <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        </section>
 
         <section className="response-section host-access-section" id="host-access" aria-labelledby="host-access-heading">
           <div className="response-heading host-access-heading">

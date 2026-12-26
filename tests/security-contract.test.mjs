@@ -123,3 +123,34 @@ test("Supabase session refresh also runs on the public invitation route", async 
   assert.match(sessionProxy, /await supabase\.auth\.getClaims\(\)/);
   assert.match(sessionProxy, /supabaseResponse\.cookies\.set/);
 });
+
+
+test("event settings are public-readable but writable only by authorized hosts", async () => {
+  const sql = await read("../supabase/migrations/20261226121249_event_settings_management.sql");
+  assert.match(sql, /alter table public\.rsvp_event_settings enable row level security/i);
+  assert.match(sql, /grant select on table public\.rsvp_event_settings to anon, authenticated/i);
+  assert.match(sql, /grant insert, update on table public\.rsvp_event_settings to authenticated/i);
+  assert.match(sql, /anyone can view event settings[\s\S]*?to anon, authenticated[\s\S]*?using \(true\)/i);
+  assert.match(sql, /authorized hosts can update event settings[\s\S]*?private\.is_rsvp_admin\(\)/i);
+});
+
+test("hosts can edit invitation content and the public countdown follows the saved event time", async () => {
+  const admin = await read("../app/admin/page.tsx");
+  const actions = await read("../app/admin/actions.ts");
+  const home = await read("../app/page.tsx");
+  const countdown = await read("../components/event-countdown.tsx");
+  assert.match(admin, /action=\{updateEventSettings\}/);
+  assert.match(admin, /name="celebrantName"/);
+  assert.match(admin, /name="eventDate"/);
+  assert.match(admin, /name="eventTime"/);
+  assert.match(admin, /name="venueName"/);
+  assert.match(admin, /name="venueAddress"/);
+  assert.match(admin, /name="rsvpDeadline"/);
+  assert.match(actions, /export async function updateEventSettings/);
+  assert.match(actions, /requireAdmin\(\)/);
+  assert.match(actions, /from\("rsvp_event_settings"\)\.upsert/);
+  assert.match(home, /from\("rsvp_event_settings"\)/);
+  assert.match(home, /<EventCountdown targetIso=\{countdownTarget\}/);
+  assert.match(countdown, /setInterval\(update, 1000\)/);
+  assert.match(countdown, /Philippine time/);
+});

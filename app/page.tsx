@@ -1,16 +1,43 @@
 import Link from "next/link";
 import { RsvpForm } from "@/components/rsvp-form";
-import { eventDetails } from "@/lib/event";
+import { createClient } from "@/lib/supabase/server";
+import { EventCountdown } from "@/components/event-countdown";
+import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso } from "@/lib/event";
 
-const details = [
-  { label: "Date", value: eventDetails.date, icon: "✳" },
-  { label: "Time", value: eventDetails.time, icon: "◷" },
-  { label: "Venue", value: eventDetails.venue, icon: "⌖" },
-  { label: "Address", value: eventDetails.address, icon: "↗" },
-  { label: "Please reply by", value: eventDetails.deadline, icon: "♡" }
-];
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const supabase = await createClient();
+  const { data: settings } = await supabase
+    .from("rsvp_event_settings")
+    .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline")
+    .eq("id", 1)
+    .maybeSingle();
+
+  const displayDetails = {
+    title: settings?.celebrant_name?.trim() || eventPlaceholders.title,
+    date: formatEventDate(settings?.event_date) || eventPlaceholders.date,
+    time: formatEventTime(settings?.event_time) || eventPlaceholders.time,
+    venue: settings?.venue_name?.trim() || eventPlaceholders.venue,
+    address: settings?.venue_address?.trim() || eventPlaceholders.address,
+    deadline: formatEventDate(settings?.rsvp_deadline) || eventPlaceholders.deadline
+  };
+  const countdownTarget = getEventStartsAtIso(settings?.event_date, settings?.event_time);
+  const isComplete = Boolean(
+    settings?.celebrant_name?.trim() &&
+    settings?.event_date &&
+    settings?.event_time &&
+    settings?.venue_name?.trim() &&
+    settings?.venue_address?.trim() &&
+    settings?.rsvp_deadline
+  );
+  const details = [
+    { label: "Date", value: displayDetails.date, icon: "✳" },
+    { label: "Time", value: displayDetails.time, icon: "◷" },
+    { label: "Venue", value: displayDetails.venue, icon: "⌖" },
+    { label: "Address", value: displayDetails.address, icon: "↗" },
+    { label: "Please reply by", value: displayDetails.deadline, icon: "♡" }
+  ];
   return (
     <main className="site-shell">
       <header className="topbar">
@@ -27,7 +54,7 @@ export default function HomePage() {
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-line" /> YOU'RE ON THE GUEST LIST <span className="eyebrow-line" /></p>
           <h1 id="hero-title">A little party.<br /><em>A lot of love.</em></h1>
-          <p className="hero-subtitle">Come celebrate {eventDetails.title.startsWith("[") ? "a very special birthday" : eventDetails.title} with good people, good food, and a little bit of magic.</p>
+          <p className="hero-subtitle">Come celebrate {displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.</p>
           <a className="primary-link" href="#rsvp">Save your seat <span aria-hidden="true">↓</span></a>
           <p className="hero-note">A day to remember, shared with you.</p>
         </div>
@@ -62,7 +89,7 @@ export default function HomePage() {
             <span className="details-stamp" aria-hidden="true">♡</span>
             <div>
               <p className="eyebrow">THE INVITATION</p>
-              <h3>{eventDetails.title}</h3>
+              <h3>{displayDetails.title}</h3>
               <p>We’d love to celebrate this special day with you.</p>
             </div>
           </div>
@@ -74,8 +101,9 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-          <p className="placeholder-note">Details in [square brackets] are placeholders and should be replaced before sharing the invitation.</p>
+          {!isComplete && <p className="placeholder-note">Some details are still missing. The host can complete them from the admin dashboard.</p>}
         </div>
+        <EventCountdown targetIso={countdownTarget} />
       </section>
 
       <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-heading">

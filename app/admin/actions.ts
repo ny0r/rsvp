@@ -79,6 +79,74 @@ export async function removeHostEmail(formData: FormData) {
   redirect(adminUrl("success=host-removed"));
 }
 
+
+function optionalText(value: FormDataEntryValue | null, maxLength: number): string | null | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.trim();
+  if (cleaned.length > maxLength) return undefined;
+  return cleaned || null;
+}
+
+function optionalDate(value: FormDataEntryValue | null): string | null | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.trim();
+  if (!cleaned) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(cleaned);
+  if (!match) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day
+    ? cleaned
+    : undefined;
+}
+
+function optionalTime(value: FormDataEntryValue | null): string | null | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.trim();
+  if (!cleaned) return null;
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(cleaned) ? cleaned : undefined;
+}
+
+export async function updateEventSettings(formData: FormData) {
+  const celebrantName = optionalText(formData.get("celebrantName"), 100);
+  const eventDate = optionalDate(formData.get("eventDate"));
+  const eventTime = optionalTime(formData.get("eventTime"));
+  const venueName = optionalText(formData.get("venueName"), 120);
+  const venueAddress = optionalText(formData.get("venueAddress"), 300);
+  const rsvpDeadline = optionalDate(formData.get("rsvpDeadline"));
+
+  if (
+    celebrantName === undefined ||
+    eventDate === undefined ||
+    eventTime === undefined ||
+    venueName === undefined ||
+    venueAddress === undefined ||
+    rsvpDeadline === undefined
+  ) {
+    redirect("/admin?error=event-invalid#event-settings");
+  }
+
+  const supabase = await requireAdmin();
+  const { error } = await supabase.from("rsvp_event_settings").upsert({
+    id: 1,
+    celebrant_name: celebrantName,
+    event_date: eventDate,
+    event_time: eventTime,
+    venue_name: venueName,
+    venue_address: venueAddress,
+    rsvp_deadline: rsvpDeadline,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "id" });
+
+  if (error) redirect("/admin?error=event-save#event-settings");
+
+  revalidatePath("/", "page");
+  revalidatePath("/admin");
+  redirect("/admin?success=event-saved#event-settings");
+}
+
 export async function updateAttendance(formData: FormData) {
   const id = formData.get("id");
   const attendingValue = formData.get("attending");

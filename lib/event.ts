@@ -1,8 +1,60 @@
-export const eventDetails = {
-  title: process.env.EVENT_TITLE?.trim() || "[Add the birthday celebrant's name]",
-  date: process.env.EVENT_DATE?.trim() || "[Add the event date]",
-  time: process.env.EVENT_TIME?.trim() || "[Add the event time]",
-  venue: process.env.EVENT_VENUE?.trim() || "[Add the venue name]",
-  address: process.env.EVENT_ADDRESS?.trim() || "[Add the full venue address]",
-  deadline: process.env.EVENT_RSVP_DEADLINE?.trim() || "[Add the RSVP deadline]"
+export type EventSettings = {
+  celebrant_name: string | null;
+  event_date: string | null;
+  event_time: string | null;
+  venue_name: string | null;
+  venue_address: string | null;
+  rsvp_deadline: string | null;
 };
+
+export const eventPlaceholders = {
+  title: "[Add the birthday celebrant's name]",
+  date: "[Add the event date]",
+  time: "[Add the event time]",
+  venue: "[Add the venue name]",
+  address: "[Add the full venue address]",
+  deadline: "[Add the RSVP deadline]"
+};
+
+export function formatEventDate(value: string | null | undefined) {
+  if (!value) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return new Intl.DateTimeFormat("en-PH", {
+    dateStyle: "long",
+    timeZone: "UTC"
+  }).format(date);
+}
+
+export function formatEventTime(value: string | null | undefined) {
+  if (!value) return null;
+  const match = /^(\d{2}):(\d{2})/.exec(value);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  return new Intl.DateTimeFormat("en-PH", {
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h12",
+    timeZone: "UTC"
+  }).format(new Date(Date.UTC(2000, 0, 1, hours, minutes)));
+}
+
+// Birthday events use Philippine local time (UTC+8), which has no daylight
+// saving transition. Build an explicit offset so every visitor sees one target.
+export function getEventStartsAtIso(
+  date: string | null | undefined,
+  time: string | null | undefined
+) {
+  if (!date || !time) return null;
+  const match = /^(\d{2}):(\d{2})/.exec(time);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  const iso = date + "T" + match[1] + ":" + match[2] + ":00+08:00";
+  const timestamp = Date.parse(iso);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
+}

@@ -20,7 +20,7 @@ The initial migration creates private response storage, guest edit-key RPCs, and
 1. Install Node.js 22 or later.
 2. Copy `.env.example` to `.env.local`.
 3. Add the project's publishable key from Supabase → Project Settings → API Keys.
-4. Replace the event placeholders with the birthday name, date, time, venue, address, and RSVP deadline.
+4. Run the app and sign in with an authorized host account. Set the birthday name, date, time, venue, address, and RSVP deadline in **Admin → Event details**. These values are saved in Supabase and displayed on the public invitation.
 5. Run:
 
 ```bash
@@ -80,4 +80,4 @@ The database RLS test is in `supabase/tests/rsvp_rls.test.sql`. Run it with `npx
 - No service-role key is used by the application.
 - A basic honeypot is included; CAPTCHA/Turnstile and edge rate limiting can be added for stronger spam resistance.
 
-Event details remain placeholders until supplied by the organizer.
+Event details are stored in the single-row `public.rsvp_event_settings` table. Visitors can read the invitation details, while only authorized hosts can add or edit them. The live countdown uses the saved event date and time in Philippine time (PHT); it stays in a setup state until both are supplied.
