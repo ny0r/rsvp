@@ -16,12 +16,12 @@ export function hashRateLimitKey(value: string, secret: string): string {
   return createHmac("sha256", secret).update(value).digest("hex");
 }
 
-export async function consumeRsvpRateLimit(ip: string, invitationToken: string) {
+export async function consumeRsvpRateLimit(ip: string, invitationToken: string | null) {
   const secret = process.env.TURNSTILE_SECRET;
   if (!secret) return { allowed: false, reason: "configuration" as const };
 
   const ipHash = hashRateLimitKey(ip || "unknown", secret);
-  const invitationHash = hashRateLimitKey(invitationToken, secret);
+  const invitationHash = invitationToken ? hashRateLimitKey(invitationToken, secret) : null;
   try {
     const supabase = createGuestClient();
     const { data, error } = await supabase.rpc("consume_rsvp_rate_limit", {
