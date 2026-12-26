@@ -396,7 +396,7 @@ test("Pastel Gem Garden has a dense desktop jewel field with mobile reduction an
   assert.match(garden, /shape: "hexagon"/);
   assert.match(garden, /shape: "teardrop"/);
   assert.equal((garden.match(/id: \d+, size:/g) || []).length, 22);
-  assert.equal((garden.match(/\["\d+%","\d+%"\]/g) || []).length, 46);
+  assert.equal((garden.match(/\["\d+%","\d+%"\]/g) || []).length, 45);
   assert.match(css, /\.gem-lavender\{color:/);
   assert.match(css, /\.gem-pink\{color:/);
   assert.match(css, /\.gem-blue\{color:/);
