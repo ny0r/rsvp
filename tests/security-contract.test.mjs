@@ -73,10 +73,13 @@ test("host dashboard exposes add, edit, and remove controls", async () => {
   assert.match(deleteForm, /confirmRemove/);
 });
 
-test("guest API uses one-time edit keys and does not expose direct table access", async () => {
+test("guest API uses a one-time client token and does not expose direct table access", async () => {
   const source = await read("../app/api/rsvp/route.ts");
-  assert.match(source, /randomBytes\(32\)\.toString\("base64url"\)/);
+  const form = await read("../components/rsvp-form.tsx");
+  assert.match(form, /window\.crypto\.getRandomValues/);
   assert.match(source, /rpc\("save_guest_rsvp"/);
+  assert.match(source, /p_is_update: false/);
+  assert.match(source, /birthday_rsvp_submitted/);
   assert.match(source, /Cache-Control/);
 });
 
@@ -170,4 +173,11 @@ test("hosts can edit invitation content and the public countdown follows the sav
   assert.match(home, /<EventCountdown targetIso=\{countdownTarget\}/);
   assert.match(countdown, /setInterval\(update, 1000\)/);
   assert.match(countdown, /Philippine time/);
+});
+
+test("admin dashboard labels the guest note as a celebrant message", async () => {
+  const admin = await read("../app/admin/page.tsx");
+  const form = await read("../components/rsvp-form.tsx");
+  assert.match(admin, /Message for celebrant/);
+  assert.match(form, /A message for the celebrant/);
 });
