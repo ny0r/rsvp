@@ -448,3 +448,8 @@ test("full-page garden decorations stay in outer gutters and are suppressed at t
   assert.match(garden, /\[index % 2 === 0 \? "left" : "right"\]: "1%"/);
   assert.match(css, /@media\(max-width:1200px\)[\s\S]*?\.gem-garden \.garden-gem,\.gem-garden \.garden-sparkle,\.gem-garden \.garden-confetti\{display:none!important\}/);
 });
+
+test("desktop background gems remain small enough for the outer gutters", async () => {
+  const css = await read("../app/globals.css");
+  assert.match(css, /@media\(min-width:1201px\)\{\.gem-garden \.garden-gem\{width:24px;height:24px\}\}/);
+});
