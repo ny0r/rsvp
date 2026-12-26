@@ -141,3 +141,8 @@ select option::checkmark{display:none}
 .top-grid .details-card{padding:24px 24px 16px}
 .top-grid .countdown-card{padding:20px}
 @media(max-width:900px){.top-grid{grid-template-columns:minmax(0,1fr);gap:44px;padding:40px 5px 48px}}
+
+/* Countdown in its own row */
+.countdown-row{padding:0 32px 56px}
+.countdown-row .countdown-card{max-width:none;margin:0}
+@media(max-width:900px){.countdown-row{padding:0 5px 48px}.top-grid{padding-bottom:18px}}

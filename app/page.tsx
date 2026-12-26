@@ -110,8 +110,11 @@ export default async function HomePage() {
             )}
             {!isComplete && <p className="placeholder-note">Some details are still missing. The host can complete them from the admin dashboard.</p>}
           </div>
-          <EventCountdown targetIso={countdownTarget} />
         </section>
+      </div>
+
+      <div className="countdown-row">
+        <EventCountdown targetIso={countdownTarget} />
       </div>
 
       <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-heading">
