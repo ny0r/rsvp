@@ -121,7 +121,7 @@ export default async function HomePage() {
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
           <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
-          <div className="rsvp-flower" aria-hidden="true">✿</div>
+          
         </div>
         <div className="rsvp-panel">
           <RsvpForm closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
