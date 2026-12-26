@@ -97,10 +97,16 @@ test("host routes are excluded from indexing and require the admin guard", async
   assert.match(robots, /disallow: \["\/admin", "\/api"\]/);
 });
 
-test("guests can paste a saved edit key on another device", async () => {
+test("guest edit credentials stay hidden while same-device RSVP updates remain available", async () => {
   const form = await read("../components/rsvp-form.tsx");
-  assert.match(form, /existing-edit-key/);
-  assert.match(form, /manualEditKey/);
+  const api = await read("../app/api/rsvp/route.ts");
+  assert.match(form, /localStorage\.getItem\(STORAGE_KEY\)/);
+  assert.match(form, /localStorage\.setItem\(STORAGE_KEY, result\.editKey\)/);
+  assert.match(form, /setEditKey\(result\.editKey\)/);
+  assert.match(form, /clearSavedRsvp/);
+  assert.doesNotMatch(form, /PRIVATE EDIT KEY|edit-key-card|existing-edit-key|manualEditKey|copyEditKey|Copy key/);
+  assert.match(api, /randomBytes\(32\)\.toString\("base64url"\)/);
+  assert.match(api, /p_edit_key: keyForSave/);
 });
 
 test("host email creator foreign key is indexed", async () => {

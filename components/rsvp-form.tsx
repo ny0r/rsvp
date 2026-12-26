@@ -17,7 +17,6 @@ export function RsvpForm() {
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   const [editKey, setEditKey] = useState("");
-  const [manualEditKey, setManualEditKey] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -69,7 +68,7 @@ export function RsvpForm() {
       return;
     }
 
-    const keyToUse = editKey || manualEditKey.trim();
+    const keyToUse = editKey;
     if (keyToUse && !/^[A-Za-z0-9_-]{40,64}$/.test(keyToUse)) {
       setError("Please check your private edit key. It should be 40–64 characters.");
       return;
@@ -105,25 +104,15 @@ export function RsvpForm() {
     }
   }
 
-  async function copyEditKey() {
-    try {
-      await navigator.clipboard.writeText(editKey);
-      setMessage("Your private edit key has been copied.");
-    } catch {
-      setMessage("Copy wasn’t available. Select and copy the key shown below.");
-    }
-  }
-
-  function forgetOnThisDevice() {
+  function clearSavedRsvp() {
     window.localStorage.removeItem(STORAGE_KEY);
     setName("");
     setAttendance("");
     setEmail("");
     setNote("");
     setEditKey("");
-    setManualEditKey("");
     setLoaded(false);
-    setMessage("The saved key was removed from this browser. Your existing RSVP remains saved.");
+    setMessage("");
     setError("");
   }
 
@@ -135,7 +124,12 @@ export function RsvpForm() {
         <p>Just a few details and you’re all set.</p>
       </div>
 
-      {loaded && <p className="saved-indicator"><span aria-hidden="true">✓</span> Saved RSVP found on this device</p>}
+      {loaded && (
+        <div className="saved-indicator">
+          <span><span aria-hidden="true">✓</span> Saved RSVP found on this device</span>
+          <button type="button" onClick={clearSavedRsvp}>Not you? Clear saved RSVP</button>
+        </div>
+      )}
 
       <div className="field-group">
         <label htmlFor="guest-name">Your name <span className="required-mark">*</span></label>
@@ -158,13 +152,7 @@ export function RsvpForm() {
         </div>
       </fieldset>
 
-      {!editKey && !loaded && (
-        <div className="field-group">
-          <label htmlFor="existing-edit-key">Have an edit key? <span className="optional-mark">OPTIONAL</span></label>
-          <input id="existing-edit-key" name="editKey" autoComplete="off" spellCheck={false} value={manualEditKey} onChange={(event) => setManualEditKey(event.target.value)} placeholder="Paste your private key to update an RSVP" />
-          <span className="field-hint">Use this to update a response from another device.</span>
-        </div>
-      )}
+
 
       <div className="field-group">
         <label htmlFor="guest-email">Email <span className="optional-mark">OPTIONAL</span></label>
@@ -190,16 +178,9 @@ export function RsvpForm() {
         <span aria-hidden="true">↗</span>
       </button>
 
-      {editKey && (
-        <div className="edit-key-card">
-          <div><span className="edit-key-label">YOUR PRIVATE EDIT KEY</span><p>Keep this key to update your RSVP from another device. It is shown only to you.</p></div>
-          <code>{editKey}</code>
-          <button className="copy-button" type="button" onClick={copyEditKey}>Copy key</button>
-          <button className="forget-button" type="button" onClick={forgetOnThisDevice}>Forget this device</button>
-        </div>
-      )}
 
-      <p className="privacy-note">Your response is private. Guests cannot view the guest list or other people’s answers.</p>
+
+      <p className="privacy-note">Your response is private. You can update it from this device; guests cannot view the guest list or other people’s answers.</p>
     </form>
   );
 }
