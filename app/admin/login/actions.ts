@@ -3,18 +3,22 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+// Admin sign-in must finish on the deployed site. A local development server
+// may be stopped before the host opens the email, so localhost is never a
+// safe default for a magic-link destination.
+const ADMIN_AUTH_SITE_URL = "https://rsvp-meow-7e9e.vercel.app";
+
 export async function requestAdminSignIn(formData: FormData) {
   const rawEmail = formData.get("email");
   const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
     redirect("/admin/login?error=invalid");
   }
 
   let failed = false;
   try {
     const supabase = await createClient();
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-    const emailRedirectTo = new URL("/auth/callback?next=/admin", siteUrl).toString();
+    const emailRedirectTo = new URL("/auth/callback?next=/admin", ADMIN_AUTH_SITE_URL).toString();
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: { emailRedirectTo, shouldCreateUser: false }
