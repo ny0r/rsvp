@@ -1,112 +1,55 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 
-type SavedRsvp = {
+export type GuestInvitationSummary = {
   guest_name: string;
-  attending: boolean;
+  max_party_size: number;
+  is_redeemed: boolean;
+  is_revoked: boolean;
+  attending: boolean | null;
+  party_size: number | null;
 };
 
-const STORAGE_KEY = "birthday-rsvp-edit-key";
+type Props = {
+  invitationToken: string | null;
+  invitation: GuestInvitationSummary | null;
+  invitationLookupFailed: boolean;
+  closed?: boolean;
+  deadline?: string | null;
+  mapUrl?: string | null;
+  calendarUrl?: string | null;
+  contactUrl?: string | null;
+};
 
-function createSubmissionKey() {
-  const bytes = new Uint8Array(32);
-  window.crypto.getRandomValues(bytes);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-function getSavedSubmissionKey() {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    // The HttpOnly cookie is still available to the server-side lookup.
-    return null;
-  }
-}
-
-function saveSubmissionKey(key: string) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, key);
-  } catch {
-    // Keep the key in component state for retries; the server also sets an HttpOnly cookie.
-  }
-}
-
-function clearSavedSubmissionKey() {
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // No local key to clear; the API also clears an invalid submission cookie.
-  }
-}
-
-export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calendarUrl = null, contactUrl = null }: { closed?: boolean; deadline?: string | null; mapUrl?: string | null; calendarUrl?: string | null; contactUrl?: string | null }) {
-  const [partySize, setPartySize] = useState(1);
-  const [name, setName] = useState("");
+export function RsvpForm({
+  invitationToken,
+  invitation,
+  invitationLookupFailed,
+  closed = false,
+  deadline = null,
+  mapUrl = null,
+  calendarUrl = null,
+  contactUrl = null
+}: Props) {
+  const router = useRouter();
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
+  const [partySize, setPartySize] = useState(1);
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<"checking" | "new" | "submitted" | "unavailable">("checking");
-  const [honeypot, setHoneypot] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [submittedAttendance, setSubmittedAttendance] = useState<boolean | null>(null);
+  const [submittedPartySize, setSubmittedPartySize] = useState<number | null>(null);
   const [isClosed, setIsClosed] = useState(closed);
-  const [pendingSubmissionKey, setPendingSubmissionKey] = useState<string | null>(null);
-
-  const verifySavedRsvp = useCallback(async (signal?: AbortSignal) => {
-    setStatus("checking");
-    setError("");
-    const savedKey = getSavedSubmissionKey();
-
-    try {
-      const response = await fetch("/api/rsvp/lookup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(savedKey ? { editKey: savedKey } : {}),
-        cache: "no-store",
-        signal
-      });
-
-      if (signal?.aborted) return;
-      if (response.status === 404) {
-        clearSavedSubmissionKey();
-        setPendingSubmissionKey(null);
-        setStatus("new");
-        return;
-      }
-      if (!response.ok) throw new Error("We couldn’t verify this browser’s RSVP.");
-
-      const saved = (await response.json()) as SavedRsvp;
-      if (signal?.aborted) return;
-      setName(saved.guest_name);
-      setAttendance(saved.attending ? "yes" : "no");
-      setStatus("submitted");
-    } catch (verificationError) {
-      if (signal?.aborted) return;
-      setError(verificationError instanceof Error ? verificationError.message : "We couldn’t verify this browser’s RSVP.");
-      setStatus("unavailable");
-    }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void verifySavedRsvp(controller.signal);
-    return () => controller.abort();
-  }, [verifySavedRsvp]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status !== "new" || loading) return;
-    setError("");
-    setMessage("");
+    if (loading || !invitationToken || !invitation || invitation.is_redeemed || invitation.is_revoked || isClosed) return;
 
-    if (name.trim().length < 2) {
-      setError("Please enter your name (at least 2 characters).");
-      return;
-    }
+    setError("");
     if (!attendance) {
       setError("Please let us know whether you can attend.");
       return;
@@ -117,60 +60,50 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
       setError("Please enter a valid email address.");
       return;
     }
-    if (!note.trim()) {
-      setError("Please write a birthday message for the celebrant.");
+    if (!note.trim() || note.trim().length > 500) {
+      setError("Please write a birthday message for the celebrant (up to 500 characters).");
+      return;
+    }
+    if (attendance === "yes" && (!Number.isInteger(partySize) || partySize < 1 || partySize > invitation.max_party_size)) {
+      setError("Please choose a valid number of guests.");
       return;
     }
 
     setLoading(true);
     try {
-      const submissionKey = pendingSubmissionKey || getSavedSubmissionKey() || createSubmissionKey();
-      setPendingSubmissionKey(submissionKey);
-      saveSubmissionKey(submissionKey);
-
       const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        cache: "no-store",
         body: JSON.stringify({
-          name: name.trim(),
+          invitationToken,
           attending: attendance === "yes",
           email: cleanEmail,
           note: note.trim(),
-          submissionKey,
-          partySize,
-          website: honeypot
+          partySize: attendance === "yes" ? partySize : 1
         })
       });
+      const result = await response.json() as {
+        error?: string;
+        guestName?: string;
+        attending?: boolean;
+        partySize?: number;
+        ok?: boolean;
+      };
 
-      const result = (await response.json()) as { error?: string; editKey?: string };
-      if (!response.ok || !result.editKey) {
-        if (response.status === 403) {
-          setIsClosed(true);
-          setError("");
+      if (!response.ok || !result.ok) {
+        if (response.status === 409) {
+          router.refresh();
+          setError("This invitation has already been used. Refreshing its latest status…");
           return;
         }
-        if (response.status === 409) {
-          const lookup = await fetch("/api/rsvp/lookup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ editKey: submissionKey }),
-            cache: "no-store"
-          });
-          if (lookup.ok) {
-            const saved = (await lookup.json()) as SavedRsvp;
-            setName(saved.guest_name);
-            setAttendance(saved.attending ? "yes" : "no");
-            setStatus("submitted");
-            return;
-          }
-        }
+        if (response.status === 403) setIsClosed(true);
         throw new Error(result.error || "We couldn’t save your response. Please try again.");
       }
 
-      setPendingSubmissionKey(result.editKey);
-      saveSubmissionKey(result.editKey);
-      setStatus("submitted");
-      setMessage("Your RSVP has been received. Thank you!");
+      setSubmitted(true);
+      setSubmittedAttendance(result.attending ?? (attendance === "yes"));
+      setSubmittedPartySize(result.partySize ?? (attendance === "yes" ? partySize : 1));
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Something went wrong. Please try again.");
     } finally {
@@ -178,85 +111,110 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
     }
   }
 
-  const contactButton = contactUrl && <a className="secondary-link" href={contactUrl} target="_blank" rel="noreferrer">Message the host</a>;
+  const contactButton = contactUrl && (
+    <a className="secondary-link" href={contactUrl} target="_blank" rel="noreferrer">Message the host</a>
+  );
+
+  const completion = (attending: boolean | null, guests: number | null) => (
+    <div className="rsvp-complete" role="status" aria-live="polite">
+      <span className="rsvp-complete-mark" aria-hidden="true">✓</span>
+      <p className="form-step">RSVP RECEIVED</p>
+      <h3>Thank you, {invitation?.guest_name || "guest"}!</h3>
+      <p>{attending === true
+        ? "We’re looking forward to celebrating with you."
+        : attending === false
+          ? "Thank you for letting us know. You’ll be missed."
+          : "Your invitation has already been used to submit an RSVP."}</p>
+      {attending === true && guests && guests > 1 && <p>{guests} guests are included in your response.</p>}
+      {attending === true && (mapUrl || calendarUrl) && (
+        <div className="rsvp-links">
+          {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Google Calendar</a>}
+          {calendarUrl && <a className="secondary-link" href="/calendar">Apple / Outlook calendar</a>}
+          {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+        </div>
+      )}
+      <p className="rsvp-complete-note">This invitation link can only be used once. Please contact the host if you need a correction.</p>
+      {contactButton}
+    </div>
+  );
 
   return (
     <form className="rsvp-form" onSubmit={handleSubmit} noValidate>
-      <div className="form-heading">
-        <span className="form-step">01 / YOUR RSVP</span>
-        <h3>Count me in.</h3>
-        <p>Just a few details and you’re all set.</p>
-        {deadline && !isClosed && status === "new" && <p className="reply-by">Please reply by {deadline}.</p>}
-      </div>
-
-      {status === "checking" && (
-        <p className="saved-indicator" role="status">Checking whether an RSVP has already been submitted…</p>
-      )}
-
-      {status === "unavailable" && (
+      {!invitationToken ? (
+        <div className="rsvp-complete" role="status">
+          <p className="form-step">PERSONAL INVITATION</p>
+          <h3>Your invitation is waiting.</h3>
+          <p>Please open the personal invitation link shared by the host to submit your RSVP. Each guest has a unique link.</p>
+          {contactButton}
+        </div>
+      ) : invitationLookupFailed ? (
         <div className="rsvp-complete" role="alert">
           <span className="rsvp-complete-mark" aria-hidden="true">!</span>
-          <p className="form-step">RSVP STATUS</p>
-          <h3>We can’t verify your response right now.</h3>
-          <p>{error || "Please try verifying again. New submissions stay paused until we can confirm this browser’s RSVP status."}</p>
-          <button className="secondary-link" type="button" onClick={() => void verifySavedRsvp()}>Try again</button>
-        </div>
-      )}
-
-      {status === "submitted" && (
-        <div className="rsvp-complete" role="status" aria-live="polite">
-          <span className="rsvp-complete-mark" aria-hidden="true">✓</span>
-          <p className="form-step">RSVP RECEIVED</p>
-          <h3>{"Thank you" + (name ? ", " + name : "") + "!"}</h3>
-          <p>{attendance === "yes" ? "We’re looking forward to celebrating with you." : attendance === "no" ? "Thank you for letting us know. You’ll be missed." : "Your response has been saved."}</p>
-          {attendance === "yes" && (mapUrl || calendarUrl) && (
-            <div className="rsvp-links">
-              {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Google Calendar</a>}
-              {calendarUrl && <a className="secondary-link" href="/calendar">Apple / Outlook calendar</a>}
-              {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
-            </div>
-          )}
-          <p className="rsvp-complete-note">Your RSVP has been recorded. Each guest can submit once. Please contact the host if you need a correction.</p>
+          <p className="form-step">INVITATION STATUS</p>
+          <h3>We couldn’t verify this invitation.</h3>
+          <p>Please check your connection and try again. Your invitation remains unused until the database confirms a submission.</p>
+          <button className="secondary-link" type="button" onClick={() => router.refresh()}>Try again</button>
           {contactButton}
         </div>
-      )}
-
-      {status === "new" && isClosed && (
-        <>
-          <p className="saved-indicator" role="status">RSVPs are now closed. Please contact the host.</p>
+      ) : !invitation || invitation.is_revoked ? (
+        <div className="rsvp-complete" role="alert">
+          <span className="rsvp-complete-mark" aria-hidden="true">!</span>
+          <p className="form-step">INVITATION STATUS</p>
+          <h3>This invitation link is not valid.</h3>
+          <p>Please contact the host and ask for a new personal invitation link.</p>
           {contactButton}
-        </>
-      )}
-
-      {status === "new" && !isClosed && (
+        </div>
+      ) : invitation.is_redeemed ? (
+        completion(invitation.attending, invitation.party_size)
+      ) : submitted ? (
+        completion(submittedAttendance, submittedPartySize)
+      ) : isClosed ? (
+        <div className="rsvp-complete" role="status">
+          <p className="form-step">RSVP CLOSED</p>
+          <h3>Thank you for your invitation.</h3>
+          <p>RSVPs are now closed. Please contact the host if you need assistance.</p>
+          {contactButton}
+        </div>
+      ) : (
         <>
+          <div className="form-heading">
+            <span className="form-step">01 / YOUR RSVP</span>
+            <h3>You're invited, {invitation.guest_name}.</h3>
+            <p>Just a few details and you’re all set.</p>
+            {deadline && <p className="reply-by">Please reply by {deadline}.</p>}
+          </div>
+
           <div className="field-group">
-            <label htmlFor="guest-name">Your name <span className="required-mark">*</span></label>
-            <input id="guest-name" name="name" autoComplete="name" required minLength={2} maxLength={80} value={name} onChange={(event) => setName(event.target.value)} placeholder="First and last name" />
+            <label htmlFor="guest-name">Invited guest</label>
+            <input id="guest-name" name="name" value={invitation.guest_name} readOnly aria-readonly="true" />
+            <span className="field-hint">This invitation is addressed to this guest.</span>
           </div>
 
           <fieldset className="field-group attendance-fieldset">
             <legend>Will you be joining us? <span className="required-mark">*</span></legend>
             <div className="attendance-options">
               <label className={"attendance-option" + (attendance === "yes" ? " selected" : "")}>
-                <input type="radio" name="attendance" value="yes" checked={attendance === "yes"} onChange={() => setAttendance("yes")} />
+                <input type="radio" name="attendance" value="yes" checked={attendance === "yes"} onChange={() => setAttendance("yes")} required />
                 <span className="radio-dot" aria-hidden="true" />
-                <span><strong>Joyfully accept</strong><small>Can’t wait!</small></span>
+                <span><strong>Joyfully accepting</strong><small>I'll be there!</small></span>
               </label>
               <label className={"attendance-option" + (attendance === "no" ? " selected" : "")}>
                 <input type="radio" name="attendance" value="no" checked={attendance === "no"} onChange={() => setAttendance("no")} />
                 <span className="radio-dot" aria-hidden="true" />
-                <span><strong>Regretfully decline</strong><small>Will miss you!</small></span>
+                <span><strong>Regretfully declining</strong><small>Sorry, I can't make it.</small></span>
               </label>
             </div>
           </fieldset>
 
-          {attendance === "yes" && (
+          {attendance === "yes" && invitation.max_party_size > 1 && (
             <div className="field-group">
-              <label htmlFor="party-size">How many are coming, including you?</label>
+              <label htmlFor="party-size">Number of guests attending <span className="required-mark">*</span></label>
               <select id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => <option key={count} value={count}>{count}</option>)}
+                {Array.from({ length: invitation.max_party_size }, (_, index) => index + 1).map((count) => (
+                  <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>
+                ))}
               </select>
+              <span className="field-hint">This invitation allows up to {invitation.max_party_size} {invitation.max_party_size === 1 ? "guest" : "guests"}.</span>
             </div>
           )}
 
@@ -271,19 +229,11 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
             <textarea id="guest-note" name="note" rows={3} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
           </div>
 
-          <div className="honeypot" aria-hidden="true">
-            <label htmlFor="website">Leave this field empty</label>
-            <input id="website" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
-          </div>
-
           {error && <p className="form-message error-message" role="alert">{error}</p>}
-          {message && <p className="form-message success-message" role="status" aria-live="polite">{message}</p>}
-
-          <button className="submit-button" type="submit" disabled={loading}>
+          <button className="submit-button" type="submit" disabled={loading || !attendance}>
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
           </button>
-
-          <p className="privacy-note">You can submit one RSVP from this browser. Please contact the host if you need to correct a submitted response.</p>
+          <p className="privacy-note">This personal invitation is single-use and can be redeemed from any device.</p>
         </>
       )}
     </form>

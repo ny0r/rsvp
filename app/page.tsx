@@ -1,14 +1,42 @@
 import Link from "next/link";
-import { RsvpForm } from "@/components/rsvp-form";
+import type { Metadata } from "next";
+import { RsvpForm, type GuestInvitationSummary } from "@/components/rsvp-form";
 import { createClient } from "@/lib/supabase/server";
 import { EventCountdown } from "@/components/event-countdown";
 import { GemLogo } from "@/components/gem-logo";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function HomePage() {
+type HomePageProps = {
+  searchParams: Promise<{ invite?: string | string[] }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const params = await searchParams;
+  const invitationToken = typeof params.invite === "string" ? params.invite : null;
   const supabase = await createClient();
+
+  let invitation: GuestInvitationSummary | null = null;
+  let invitationLookupFailed = false;
+  if (invitationToken) {
+    if (/^[A-Za-z0-9_-]{43}$/.test(invitationToken)) {
+      try {
+        const { data, error } = await supabase.rpc("lookup_guest_invitation", {
+          p_token: invitationToken
+        });
+        if (error) {
+          invitationLookupFailed = true;
+        } else {
+          const rows = Array.isArray(data) ? data : [];
+          invitation = (rows[0] as GuestInvitationSummary | undefined) ?? null;
+        }
+      } catch {
+        invitationLookupFailed = true;
+      }
+    }
+  }
   const { data: settings } = await supabase
     .from("rsvp_event_settings")
     .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline")
@@ -123,7 +151,7 @@ export default async function HomePage() {
           
         </div>
         <div className="rsvp-panel">
-          <RsvpForm closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
+          <RsvpForm invitationToken={invitationToken} invitation={invitation} invitationLookupFailed={invitationLookupFailed} closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
         </div>
       </section>
 

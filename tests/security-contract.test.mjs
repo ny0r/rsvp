@@ -73,15 +73,7 @@ test("host dashboard exposes add, edit, and remove controls", async () => {
   assert.match(deleteForm, /confirmRemove/);
 });
 
-test("guest API uses a one-time client token and does not expose direct table access", async () => {
-  const source = await read("../app/api/rsvp/route.ts");
-  const form = await read("../components/rsvp-form.tsx");
-  assert.match(form, /window\.crypto\.getRandomValues/);
-  assert.match(source, /rpc\("save_guest_rsvp"/);
-  assert.match(source, /p_is_update: false/);
-  assert.match(source, /birthday_rsvp_submitted/);
-  assert.match(source, /Cache-Control/);
-});
+
 
 test("private server helpers are not exposed through client components", async () => {
   const guest = await read("../lib/supabase/guest.ts");
@@ -100,21 +92,7 @@ test("host routes are excluded from indexing and require the admin guard", async
   assert.match(robots, /disallow: \["\/admin", "\/api"\]/);
 });
 
-test("guests can submit only once and the celebrant message is saved", async () => {
-  const form = await read("../components/rsvp-form.tsx");
-  const api = await read("../app/api/rsvp/route.ts");
-  const lookup = await read("../app/api/rsvp/lookup/route.ts");
-  assert.ok(form.includes('A message for the celebrant <span className="required-mark">*</span>'));
-  assert.match(form, /Share a birthday wish or a few kind words/);
-  assert.match(form, /status === "submitted"/);
-  assert.doesNotMatch(form, /clearSavedRsvp|Update my RSVP|existing-edit-key|PRIVATE EDIT KEY/);
-  assert.match(form, /submissionKey/);
-  assert.match(api, /birthday_rsvp_submitted/);
-  assert.match(api, /httpOnly: true/);
-  assert.match(api, /p_is_update: false/);
-  assert.match(api, /error\.code === "23505"/);
-  assert.match(lookup, /request\.cookies\.get\(SUBMISSION_COOKIE\)/);
-});
+
 
 test("database rejects guest-side RSVP changes but keeps host updates protected", async () => {
   const sql = await read("../supabase/migrations/20261226122500_guest_rsvp_one_time_submission.sql");
@@ -255,12 +233,53 @@ test("admin date validation and activity timestamps use Philippine time", async 
   assert.ok(page.includes("event-deadline"));
 });
 
-test("RSVP verification can be retried and remains usable without localStorage", async () => {
+
+
+
+test("public RSVP submissions require a unique, one-time invitation token", async () => {
   const form = await read("../components/rsvp-form.tsx");
-  assert.ok(form.includes("const verifySavedRsvp = useCallback"));
-  assert.ok(form.includes("function getSavedSubmissionKey()"));
-  assert.ok(form.includes("HttpOnly cookie"));
-  assert.ok(form.includes("onClick={() => void verifySavedRsvp()}"));
-  assert.ok(form.includes("pendingSubmissionKey || getSavedSubmissionKey() || createSubmissionKey()"));
-  assert.ok(form.includes("setIsClosed(true)"));
+  const api = await read("../app/api/rsvp/route.ts");
+  const home = await read("../app/page.tsx");
+  const migration = await read("../supabase/migrations/20261226141953_individual_guest_invitations.sql");
+  assert.match(home, /lookup_guest_invitation/);
+  assert.match(form, /invitationToken/);
+  assert.match(form, /invitation\.is_redeemed/);
+  assert.match(api, /rpc\("redeem_guest_invitation"/);
+  assert.doesNotMatch(api, /rpc\("save_guest_rsvp"/);
+  assert.match(migration, /token_hash text not null unique/i);
+  assert.match(migration, /for update/i);
+  assert.match(migration, /INVITATION_ALREADY_REDEEMED/);
+  assert.match(migration, /revoke all on function public\.save_guest_rsvp/i);
+});
+
+test("guest invitations are private, host-managed, and store only token hashes", async () => {
+  const admin = await read("../app/admin/page.tsx");
+  const actions = await read("../app/admin/actions.ts");
+  const manager = await read("../components/invitation-manager.tsx");
+  const migration = await read("../supabase/migrations/20261226141953_individual_guest_invitations.sql");
+  assert.match(admin, /InvitationManager invitations=\{invitations\}/);
+  assert.match(admin, /from\("rsvp_invitations"\)/);
+  assert.match(actions, /export async function createGuestInvitation/);
+  assert.match(actions, /export async function revokeGuestInvitation/);
+  assert.match(actions, /randomBytes\(32\)/);
+  assert.match(actions, /createHash\("sha256"\)/);
+  assert.match(manager, /Copy link/);
+  assert.match(manager, /Revoke/);
+  assert.match(migration, /alter table public\.rsvp_invitations enable row level security/i);
+  assert.match(migration, /authorized hosts can view invitations/i);
+  assert.match(migration, /authorized hosts can create invitations/i);
+  assert.match(migration, /authorized hosts can revoke unused invitations/i);
+  assert.match(migration, /token_hash text not null unique/i);
+});
+
+test("invitation redemption is atomic and does not permit generic guest submission", async () => {
+  const migration = await read("../supabase/migrations/20261226141953_individual_guest_invitations.sql");
+  const api = await read("../app/api/rsvp/route.ts");
+  const form = await read("../components/rsvp-form.tsx");
+  assert.match(migration, /select i\.\*[\s\S]*?for update/i);
+  assert.match(migration, /insert into public\.rsvps/);
+  assert.match(migration, /update public\.rsvp_invitations[\s\S]*?redeemed_at = pg_catalog\.now\(\)/i);
+  assert.match(api, /INVITATION_ALREADY_REDEEMED/);
+  assert.match(form, /This personal invitation is single-use/);
+  assert.match(form, /personal invitation link/);
 });

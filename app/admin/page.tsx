@@ -14,6 +14,7 @@ import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
 import { CopyInviteButton } from "@/components/copy-invite-button";
 import { DeleteRsvpForm } from "@/components/delete-rsvp-form";
 import { GemLogo } from "@/components/gem-logo";
+import { InvitationManager, type ManagedGuestInvitation } from "@/components/invitation-manager";
 import { DatePicker, TimePicker } from "@/components/picker";
 import { requireAdmin } from "@/lib/admin-auth";
 import { daysLeftToReply } from "@/lib/event";
@@ -66,7 +67,7 @@ export default async function AdminPage({ searchParams }: Props) {
     return query;
   };
 
-  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult, eventSettingsResult, headcountResult] = await Promise.all([
+  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult, eventSettingsResult, headcountResult, invitationsResult] = await Promise.all([
     makeQuery().order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     supabase.from("rsvps").select("id", { count: "exact", head: true }),
     supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", true),
@@ -76,12 +77,17 @@ export default async function AdminPage({ searchParams }: Props) {
       .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline")
       .eq("id", 1)
       .maybeSingle(),
-    supabase.from("rsvps").select("party_size").eq("attending", true)
+    supabase.from("rsvps").select("party_size").eq("attending", true),
+    supabase.from("rsvp_invitations")
+      .select("id, guest_name, max_party_size, created_at, redeemed_at, revoked_at")
+      .order("created_at", { ascending: false })
+      .limit(100)
   ]);
   const headcount = (headcountResult.data ?? []).reduce((sum, row) => sum + row.party_size, 0);
 
   const rows = rowsResult.data ?? [];
   const hostEmails = hostEmailsResult.data ?? [];
+  const invitations = (invitationsResult.data ?? []) as ManagedGuestInvitation[];
   const eventSettings = eventSettingsResult.data;
   const matchCount = rowsResult.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(matchCount / PAGE_SIZE));
@@ -111,6 +117,7 @@ export default async function AdminPage({ searchParams }: Props) {
         {params.success === "added" && <p className="form-message success-message" role="status">Guest added.</p>}
         {params.success === "deleted" && <p className="form-message success-message" role="status">RSVP deleted.</p>}
         {rowsResult.error && <p className="form-message error-message" role="alert">Guest responses could not be loaded. Check the Supabase connection and admin policy.</p>}
+        {invitationsResult.error && <p className="form-message error-message" role="alert">Guest invitations could not be loaded. Check the individual invitation migration and host access policy.</p>}
 
 
         <div className="stats-grid">
@@ -176,6 +183,8 @@ export default async function AdminPage({ searchParams }: Props) {
             </nav>
           )}
         </section>
+        <InvitationManager invitations={invitations} />
+
         <details className="response-section event-settings-section admin-fold" id="event-settings" open={Boolean(params.error?.startsWith("event-") || params.success === "event-saved" || eventSettingsResult.error)}>
           <summary>
             <div><h2 id="event-settings-heading">Event details</h2><span className="fold-note">What guests see on the invitation</span></div>

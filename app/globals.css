@@ -196,3 +196,5 @@ select option::checkmark{display:none}
 
 /* Center the map and calendar actions within THE DETAILS card. */
 .details-card .event-links{justify-content:center}
+
+.field-group select{width:100%;min-height:45px;padding:0 12px;border:1px solid #eae4ec;border-radius:10px;background:#fff;color:var(--ink);font-size:13px}

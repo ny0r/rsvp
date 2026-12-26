@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -212,4 +213,86 @@ export async function adminSignOut() {
   const supabase = await requireAdmin();
   await supabase.auth.signOut();
   redirect("/admin/login");
+}
+
+
+export type CreateGuestInvitationResult =
+  | { ok: true; guestName: string; invitationUrl: string }
+  | { ok: false; message: string };
+
+export async function createGuestInvitation(formData: FormData): Promise<CreateGuestInvitationResult> {
+  const guestNameValue = formData.get("guestName");
+  const maxPartySizeValue = Number(formData.get("maxPartySize"));
+  const guestName = typeof guestNameValue === "string" ? guestNameValue.trim() : "";
+
+  if (guestName.length < 2 || guestName.length > 80) {
+    return { ok: false, message: "Enter a guest name between 2 and 80 characters." };
+  }
+  if (!Number.isInteger(maxPartySizeValue) || maxPartySizeValue < 1 || maxPartySizeValue > 10) {
+    return { ok: false, message: "Choose an invitation limit between 1 and 10 guests." };
+  }
+
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://bday-ni-gem.vercel.app";
+  let siteOrigin: string;
+  try {
+    const parsed = new URL(configuredSiteUrl);
+    if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") {
+      throw new Error("The production invitation URL must use HTTPS.");
+    }
+    siteOrigin = parsed.origin;
+  } catch {
+    return { ok: false, message: "The site URL is not configured correctly. No invitation was created." };
+  }
+
+  const supabase = await requireAdmin();
+  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
+  const createdBy = claims?.claims?.sub;
+  if (claimsError || typeof createdBy !== "string") {
+    return { ok: false, message: "Your host session could not be verified. Please sign in again." };
+  }
+
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const { error } = await supabase.from("rsvp_invitations").insert({
+    guest_name: guestName,
+    token_hash: tokenHash,
+    max_party_size: maxPartySizeValue,
+    created_by: createdBy
+  });
+
+  if (error) {
+    return { ok: false, message: "The invitation could not be created. Please try again." };
+  }
+
+  revalidatePath("/admin");
+  return {
+    ok: true,
+    guestName,
+    invitationUrl: siteOrigin + "/?invite=" + encodeURIComponent(token)
+  };
+}
+
+export type RevokeGuestInvitationResult = { ok: true } | { ok: false; message: string };
+
+export async function revokeGuestInvitation(invitationId: string): Promise<RevokeGuestInvitationResult> {
+  if (!/^[0-9a-f-]{36}$/i.test(invitationId)) {
+    return { ok: false, message: "That invitation could not be identified." };
+  }
+
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase
+    .from("rsvp_invitations")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", invitationId)
+    .is("redeemed_at", null)
+    .is("revoked_at", null)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, message: "This invitation could not be revoked. It may already have been used or revoked." };
+  }
+
+  revalidatePath("/admin");
+  return { ok: true };
 }
