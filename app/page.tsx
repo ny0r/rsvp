@@ -5,6 +5,7 @@ import { PublicRsvpForm } from "@/components/public-rsvp-form";
 import { createClient } from "@/lib/supabase/server";
 import { EventCountdown } from "@/components/event-countdown";
 import { GemLogo } from "@/components/gem-logo";
+import { GemGarden } from "@/components/gem-garden";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
@@ -82,6 +83,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   ];
   return (
     <main className="site-shell">
+      <GemGarden />
       <header className="topbar">
         <a className="brand" href="#top" aria-label="Gem's Birthday home">
           <GemLogo className="brand-gem" />
