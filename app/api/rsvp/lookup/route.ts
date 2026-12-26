@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     }
 
     const response = NextResponse.json(
-      { guest_name: row.guest_name, attending: row.attending },
+      { guest_name: row.guest_name, attending: row.attending, party_size: row.party_size },
       { headers: { "Cache-Control": "no-store" } }
     );
     response.cookies.set(SUBMISSION_COOKIE, editKey, {
