@@ -98,7 +98,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="admin-content">
         <div className="admin-heading-row">
           <div><p className="eyebrow">PRIVATE EVENT MANAGEMENT</p><h1>Guest responses</h1><p>Review replies and keep the guest list up to date.</p></div>
-          <Link className="secondary-link" href="/">View invitation</Link>
+          <div className="admin-top-actions"><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
         </div>
 
         {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
