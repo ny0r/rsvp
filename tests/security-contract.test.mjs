@@ -283,3 +283,39 @@ test("invitation redemption is atomic and does not permit generic guest submissi
   assert.match(form, /This personal invitation is single-use/);
   assert.match(form, /personal invitation link/);
 });
+
+
+test("V1.3 RSVP endpoint requires server-verified Turnstile before redemption", async () => {
+  const api = await read("../app/api/rsvp/route.ts");
+  const helper = await read("../lib/security/rsvp-protection.ts");
+  const form = await read("../components/rsvp-form.tsx");
+  const widget = await read("../components/turnstile-challenge.tsx");
+  assert.match(api, /verifyTurnstileToken\(turnstileToken, request\.nextUrl\.hostname\)/);
+  assert.match(helper, /process\.env\.TURNSTILE_SECRET/);
+  assert.match(helper, /result\.success === true/);
+  assert.match(helper, /result\.action === EXPECTED_ACTION/);
+  assert.match(helper, /result\.hostname === expectedHostname/);
+  assert.match(helper, /AbortController/);
+  assert.match(form, /NEXT_PUBLIC_TURNSTILE_SITE_KEY/);
+  assert.match(form, /turnstileToken/);
+  assert.match(widget, /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/);
+  assert.doesNotMatch(widget, /TURNSTILE_SECRET/);
+  assert.doesNotMatch(form, /TURNSTILE_SECRET/);
+});
+
+test("V1.3 rate limits are atomic, HMAC-keyed, and do not store raw guest identifiers", async () => {
+  const api = await read("../app/api/rsvp/route.ts");
+  const helper = await read("../lib/security/rsvp-protection.ts");
+  const sql = await read("../supabase/migrations/20261226150000_rsvp_rate_limits_and_abuse_monitoring.sql");
+  assert.match(api, /consumeRsvpRateLimit\(ip, invitationToken\)/);
+  assert.match(api, /status: 429|jsonError\([\s\S]*?429/);
+  assert.match(helper, /createHmac\("sha256"/);
+  assert.match(helper, /consume_rsvp_rate_limit/);
+  assert.match(sql, /on conflict \(scope, key_hash\) do update/i);
+  assert.match(sql, /interval '10 minutes'/i);
+  assert.match(sql, /interval '30 minutes'/i);
+  assert.match(sql, /ip_rate_limited/);
+  assert.match(sql, /invitation_rate_limited/);
+  assert.match(sql, /revoke all on function public\.consume_rsvp_rate_limit/i);
+  assert.doesNotMatch(sql, /email text|invitation_token text|ip_address text/i);
+});
