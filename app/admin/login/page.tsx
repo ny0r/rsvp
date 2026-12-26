@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { adminPasswordSignIn } from "@/app/admin/login/actions";
+import { isAuthorizedAdmin } from "@/lib/admin-auth";
+import { createClient } from "@/lib/supabase/server";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
@@ -8,6 +11,12 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminLoginPage({ searchParams }: Props) {
+  const supabase = await createClient();
+
+  // Returning hosts should go directly to their dashboard instead of seeing
+  // the sign-in form and assuming that visiting the invitation signed them out.
+  if (await isAuthorizedAdmin(supabase)) redirect("/admin");
+
   const params = await searchParams;
   return (
     <main className="auth-shell">
