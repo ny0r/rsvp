@@ -55,14 +55,14 @@ export default async function AdminPage({ searchParams }: Props) {
   const page = Math.max(1, Math.min(10_000, Number.parseInt(params.page ?? "1", 10) || 1));
 
   const makeQuery = () => {
-    let query = supabase.from("rsvps").select("id, guest_name, attending, email, note, created_at, updated_at", { count: "exact" });
+    let query = supabase.from("rsvps").select("id, guest_name, attending, email, note, party_size, created_at, updated_at", { count: "exact" });
     if (search) query = query.ilike("guest_name", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
     if (status === "yes") query = query.eq("attending", true);
     if (status === "no") query = query.eq("attending", false);
     return query;
   };
 
-  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult, eventSettingsResult] = await Promise.all([
+  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult, eventSettingsResult, headcountResult] = await Promise.all([
     makeQuery().order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     supabase.from("rsvps").select("id", { count: "exact", head: true }),
     supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", true),
@@ -71,8 +71,10 @@ export default async function AdminPage({ searchParams }: Props) {
     supabase.from("rsvp_event_settings")
       .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline")
       .eq("id", 1)
-      .maybeSingle()
+      .maybeSingle(),
+    supabase.from("rsvps").select("party_size").eq("attending", true)
   ]);
+  const headcount = (headcountResult.data ?? []).reduce((sum, row) => sum + row.party_size, 0);
 
   const rows = rowsResult.data ?? [];
   const hostEmails = hostEmailsResult.data ?? [];
@@ -82,6 +84,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const stats = [
     { label: "Total responses", value: totalResult.count ?? 0, tone: "neutral" },
     { label: "Joyfully accepting", value: yesResult.count ?? 0, tone: "lavender" },
+    { label: "Expected guests", value: headcount, tone: "neutral" },
     { label: "Regretfully declining", value: noResult.count ?? 0, tone: "rose" }
   ];
 
@@ -227,7 +230,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id}>
-                      <td><div className="guest-cell"><strong>{row.guest_name}</strong>{row.email && <a href={`mailto:${row.email}`}>{row.email}</a>}</div></td>
+                      <td><div className="guest-cell"><strong>{row.guest_name}</strong>{row.attending && <span>{row.party_size} {row.party_size === 1 ? "guest" : "guests"}</span>}{row.email && <a href={`mailto:${row.email}`}>{row.email}</a>}</div></td>
                       <td>
                         <form action={updateAttendance} className="attendance-admin-form">
                           <input type="hidden" name="id" value={row.id} />

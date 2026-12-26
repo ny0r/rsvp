@@ -24,6 +24,19 @@ export default async function HomePage() {
     deadline: formatEventDate(settings?.rsvp_deadline) || eventPlaceholders.deadline
   };
   const countdownTarget = getEventStartsAtIso(settings?.event_date, settings?.event_time);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+  const rsvpClosed = Boolean(settings?.rsvp_deadline && settings.rsvp_deadline < today);
+  const place = [settings?.venue_name, settings?.venue_address].map((part) => part?.trim()).filter(Boolean).join(", ");
+  const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(settings?.venue_address?.trim() || place) : null;
+  const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const calendarUrl = countdownTarget
+    ? "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+        action: "TEMPLATE",
+        text: (settings?.celebrant_name?.trim() || "Gem") + "'s Birthday",
+        dates: stamp(Date.parse(countdownTarget)) + "/" + stamp(Date.parse(countdownTarget) + 3 * 60 * 60 * 1000),
+        location: place
+      })
+    : null;
   const isComplete = Boolean(
     settings?.celebrant_name?.trim() &&
     settings?.event_date &&
@@ -101,6 +114,12 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+          {(mapUrl || calendarUrl) && (
+            <div className="event-links">
+              {mapUrl && <a className="primary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+              {calendarUrl && <a className="primary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+            </div>
+          )}
           {!isComplete && <p className="placeholder-note">Some details are still missing. The host can complete them from the admin dashboard.</p>}
         </div>
         <EventCountdown targetIso={countdownTarget} />
@@ -114,7 +133,7 @@ export default async function HomePage() {
           <div className="rsvp-flower" aria-hidden="true">✿</div>
         </div>
         <div className="rsvp-panel">
-          <RsvpForm />
+          <RsvpForm closed={rsvpClosed} />
         </div>
       </section>
 

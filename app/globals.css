@@ -39,3 +39,7 @@ button{text-align:center}
 .submit-button,.primary-link,.filter-button,.mini-save,.host-add-button,.host-save-button,.secondary-link{display:inline-flex;align-items:center;justify-content:center;gap:0;text-align:center}
 .primary-link,.secondary-link{white-space:nowrap}
 .rsvp-form .submit-button{width:100%}
+
+.event-links{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 10px}
+.field-group select{width:100%;min-height:45px;padding:0 12px;border:1px solid #eae4ec;border-radius:10px;background:#fff;color:var(--ink);font-size:13px}
+.stats-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}

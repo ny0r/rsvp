@@ -17,7 +17,8 @@ function createSubmissionKey() {
   return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-export function RsvpForm() {
+export function RsvpForm({ closed = false }: { closed?: boolean }) {
+  const [partySize, setPartySize] = useState(1);
   const [name, setName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
   const [email, setEmail] = useState("");
@@ -101,6 +102,7 @@ export function RsvpForm() {
           email: cleanEmail,
           note: note.trim(),
           submissionKey,
+          partySize,
           website: honeypot
         })
       });
@@ -166,7 +168,11 @@ export function RsvpForm() {
         </div>
       )}
 
-      {status === "new" && (
+      {status === "new" && closed && (
+        <p className="saved-indicator" role="status">RSVPs are now closed. Please contact the host.</p>
+      )}
+
+      {status === "new" && !closed && (
         <>
           <div className="field-group">
             <label htmlFor="guest-name">Your name <span className="required-mark">*</span></label>
@@ -188,6 +194,15 @@ export function RsvpForm() {
               </label>
             </div>
           </fieldset>
+
+          {attendance === "yes" && (
+            <div className="field-group">
+              <label htmlFor="party-size">How many are coming, including you?</label>
+              <select id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => <option key={count} value={count}>{count}</option>)}
+              </select>
+            </div>
+          )}
 
           <div className="field-group">
             <label htmlFor="guest-email">Email <span className="required-mark">*</span></label>

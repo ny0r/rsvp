@@ -39,8 +39,11 @@ export async function POST(request: NextRequest) {
   const note = typeof data.note === "string" ? data.note.trim() : "";
   const submissionKey = typeof data.submissionKey === "string" ? data.submissionKey : "";
 
+  const partySize = attending === true ? Number(data.partySize ?? 1) : 1;
+
   if (name.length < 2 || name.length > 80) return jsonError("Please enter a name between 2 and 80 characters.", 400);
   if (typeof attending !== "boolean") return jsonError("Please choose whether you can attend.", 400);
+  if (!Number.isInteger(partySize) || partySize < 1 || partySize > 10) return jsonError("Please choose between 1 and 10 guests.", 400);
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Please enter a valid email address.", 400);
   if (!note || note.length > 500) return jsonError("Please include a birthday message for the celebrant (up to 500 characters).", 400);
   if (!/^[A-Za-z0-9_-]{40,64}$/.test(submissionKey)) return jsonError("Please refresh the page and try again.", 400);
@@ -53,12 +56,14 @@ export async function POST(request: NextRequest) {
       p_email: email,
       p_note: note,
       p_edit_key: submissionKey,
-      p_is_update: false
+      p_is_update: false,
+      p_party_size: partySize
     });
 
     if (error) {
       if (error.code === "23505") return jsonError("This RSVP has already been submitted. Please contact the host if you need a correction.", 409);
       if (error.message.includes("RSVP_ALREADY_SUBMITTED")) return jsonError("This RSVP has already been submitted. Please contact the host for corrections.", 409);
+      if (error.message.includes("RSVP_CLOSED")) return jsonError("RSVPs are now closed. Please contact the host.", 403);
       if (error.message.includes("INVALID_")) return jsonError("Please check your details and try again.", 400);
       return jsonError("We couldn’t save your RSVP right now. Please try again.", 503);
     }
