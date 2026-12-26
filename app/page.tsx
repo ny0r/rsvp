@@ -134,14 +134,10 @@ export default async function HomePage() {
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
           <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
-          <p>Let us know if you can make it. Each guest can submit one response. Please contact the host if you need a correction.</p>
-          {process.env.HOST_CONTACT_URL?.startsWith("https://") && (
-            <a className="secondary-link" href={process.env.HOST_CONTACT_URL} target="_blank" rel="noreferrer">Message the host</a>
-          )}
           <div className="rsvp-flower" aria-hidden="true">✿</div>
         </div>
         <div className="rsvp-panel">
-          <RsvpForm closed={rsvpClosed} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
+          <RsvpForm closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
         </div>
       </section>
 

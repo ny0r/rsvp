@@ -17,7 +17,7 @@ function createSubmissionKey() {
   return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calendarUrl = null }: { closed?: boolean; deadline?: string | null; mapUrl?: string | null; calendarUrl?: string | null }) {
+export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calendarUrl = null, contactUrl = null }: { closed?: boolean; deadline?: string | null; mapUrl?: string | null; calendarUrl?: string | null; contactUrl?: string | null }) {
   const [partySize, setPartySize] = useState(1);
   const [name, setName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
@@ -137,6 +137,8 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
     }
   }
 
+  const contactButton = contactUrl && <a className="secondary-link" href={contactUrl} target="_blank" rel="noreferrer">Message the host</a>;
+
   return (
     <form className="rsvp-form" onSubmit={handleSubmit} noValidate>
       <div className="form-heading">
@@ -173,11 +175,15 @@ export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calen
             </div>
           )}
           <p className="rsvp-complete-note">Your RSVP has been recorded. Each guest can submit once. Please contact the host if you need a correction.</p>
+          {contactButton}
         </div>
       )}
 
       {status === "new" && closed && (
-        <p className="saved-indicator" role="status">RSVPs are now closed. Please contact the host.</p>
+        <>
+          <p className="saved-indicator" role="status">RSVPs are now closed. Please contact the host.</p>
+          {contactButton}
+        </>
       )}
 
       {status === "new" && !closed && (
