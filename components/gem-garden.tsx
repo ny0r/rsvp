@@ -77,7 +77,7 @@ export function GemGarden() {
         </svg>
       ))}
       {confetti.map((index) => (
-        <span key={index} className="garden-confetti" data-tone={index % 4} style={{ top: `${(index * 17 + 6) % 96}%`, [index % 2 ? "right" : "left"]: `${(index * 13 + 3) % 13}%`, animationDelay: `-${(index * 2.3) % 18}s` }} />
+        <span key={index} className="garden-confetti" data-tone={index % 4} style={{ top: `${(index * 17 + 6) % 96}%`, [index % 2 ? "right" : "left"]: "1%", animationDelay: `-${(index * 2.3) % 18}s` }} />
       ))}
     </div>
   );
