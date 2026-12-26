@@ -4,9 +4,9 @@ import { consumeRsvpRateLimit, verifyTurnstileToken } from "@/lib/security/rsvp-
 
 export const runtime = "nodejs";
 
-function jsonError(message: string, status: number) {
+function jsonError(message: string, status: number, code?: string) {
   return NextResponse.json(
-    { error: message },
+    { error: message, ...(code ? { code } : {}) },
     { status, headers: { "Cache-Control": "no-store" } }
   );
 }
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const attending = data.attending;
   const email = typeof data.email === "string" ? data.email.trim() : "";
   const note = typeof data.note === "string" ? data.note.trim() : "";
-  const partySize = attending === true ? Number(data.partySize ?? 1) : 1;
+  const partySize = attending === true ? Number(data.partySize ?? 1) : 0;
 
   if (!/^[A-Za-z0-9_-]{43}$/.test(invitationToken)) {
     return jsonError("This personal invitation link is invalid. Please ask the host for a new link.", 404);
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   if (!note || note.length > 500) {
     return jsonError("Please include a birthday message for the celebrant (up to 500 characters).", 400);
   }
-  if (!Number.isInteger(partySize) || partySize < 1 || partySize > 10) {
+  if (attending === true && (!Number.isInteger(partySize) || partySize < 1 || partySize > 10)) {
     return jsonError("Please choose a valid number of guests.", 400);
   }
 
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
 
   const verified = await verifyTurnstileToken(turnstileToken, request.nextUrl.hostname);
   if (!verified) {
-    return jsonError("Please complete the security check and try again.", 403);
+    return jsonError("Please complete the security check and try again.", 403, "TURNSTILE_FAILED");
   }
 
   try {
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
         return jsonError("This invitation link is no longer valid. Please contact the host.", 404);
       }
       if (message.includes("RSVP_CLOSED")) {
-        return jsonError("RSVPs are now closed. Please contact the host.", 403);
+        return jsonError("RSVPs are now closed. Please contact the host.", 403, "RSVP_CLOSED");
       }
       if (message.includes("INVALID_")) {
         return jsonError("Please check your details and try again.", 400);
