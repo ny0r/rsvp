@@ -356,7 +356,7 @@ body{font-family:var(--font-poppins),sans-serif}
 
 /* Keep flexible Turnstile aligned with full-width RSVP controls. */
 .rsvp-form>.turnstile-wrap{width:100%;align-self:stretch}
-.rsvp-form>.turnstile-wrap iframe{max-width:100%}
+
 @media(max-width:560px){
   .rsvp-section{padding-left:0;padding-right:0}
   .rsvp-panel{padding:12px}
@@ -459,3 +459,45 @@ body{font-family:var(--font-poppins),sans-serif}
 }
 
 @media(min-width:1201px){.gem-garden .garden-gem{width:24px;height:24px}}
+
+
+/* RSVP mobile fit and un-clipped Turnstile widget. */
+.rsvp-panel{box-sizing:border-box;overflow:visible}
+.rsvp-panel>.rsvp-form{width:100%;min-width:0}
+.turnstile-wrap{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:65px;margin:0;padding:0;overflow:visible}
+.turnstile-widget{display:block;box-sizing:border-box;width:100%;min-width:0;overflow:visible}
+.guest-count-select{box-sizing:border-box;width:100%;max-width:100%;max-height:240px;overflow-y:auto}
+.guest-allowance-note{margin:0;padding:10px 12px;border:1px solid #eee8f0;border-radius:10px;background:#faf7fc;color:#695c73;font-size:12.5px;line-height:1.6}
+.verification-feedback{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.retry-verification{flex:0 0 auto;padding:6px 9px;border:1px solid #e2d5e7;border-radius:8px;background:#fff;color:#766484;font-size:12px;font-weight:700}
+.good-to-know-section{padding:0 32px 0}
+.good-to-know-card{box-sizing:border-box;width:min(900px,100%);margin:18px auto 0;padding:24px 28px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow)}
+.good-to-know-card>.eyebrow{margin-bottom:7px;text-align:center}
+.good-to-know-card h2{margin:0 0 18px;color:var(--ink);font:400 26px var(--font-fredoka),sans-serif;text-align:center}
+.good-to-know-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px}
+.good-to-know-item{min-width:0;padding:12px 14px;border:1px solid #f0eaf1;border-radius:12px;background:#fdfbfd}
+.good-to-know-label{display:block;margin-bottom:6px;color:#74637e;font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.good-to-know-item p,.good-to-know-item a{display:block;margin:0;color:#514a55;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.good-to-know-item a{color:#766484;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){
+  .site-shell{width:calc(100% - 32px)}
+  .topbar,.hero,.event-section,.rsvp-section,.footer{padding-left:0;padding-right:0}
+  .hero{padding-top:44px;padding-bottom:28px}
+  .event-section{padding-top:34px;padding-bottom:48px}
+  .rsvp-section{width:100%;gap:14px;padding-top:42px;padding-bottom:54px}
+  .details-card,.countdown-card,.rsvp-panel,.good-to-know-card{box-sizing:border-box;width:100%}
+  .rsvp-panel{padding:20px}
+  .rsvp-form{width:100%;min-width:0;gap:16px}
+  .rsvp-form .field-group input,.rsvp-form .field-group textarea,.rsvp-form .field-group select{box-sizing:border-box;max-width:100%;min-width:0}
+  .turnstile-wrap,.turnstile-widget{max-width:100%;min-width:0}
+  .good-to-know-section{padding:0}
+  .good-to-know-card{margin-top:16px;padding:20px 16px}
+  .good-to-know-grid{grid-template-columns:1fr;gap:10px}
+  .gem-garden .garden-gem,.gem-garden .garden-sparkle,.gem-garden .garden-confetti,
+  .card-garden .card-gem,.card-garden .card-sparkle{display:none!important}
+}
+@media(max-width:360px){
+  .site-shell{width:calc(100% - 24px)}
+  .rsvp-panel{padding:16px}
+  .good-to-know-card{padding:18px 14px}
+}
