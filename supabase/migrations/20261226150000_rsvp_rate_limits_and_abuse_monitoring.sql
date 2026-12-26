@@ -19,7 +19,8 @@ create table if not exists private.rsvp_security_events (
 create index if not exists rsvp_security_events_created_at_idx
   on private.rsvp_security_events (created_at desc);
 
-revoke all on all tables in schema private from public, anon, authenticated;
+revoke all on table private.rsvp_rate_limits from public, anon, authenticated;
+revoke all on table private.rsvp_security_events from public, anon, authenticated;
 alter table private.rsvp_rate_limits enable row level security;
 alter table private.rsvp_security_events enable row level security;
 
