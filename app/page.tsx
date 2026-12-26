@@ -80,12 +80,12 @@ export default async function HomePage() {
         </section>
 
         <section className="event-section" aria-labelledby="event-heading">
-          <div className="section-heading">
-            <p className="eyebrow">THE DETAILS</p>
-            <h2 id="event-heading">Mark your calendar.</h2>
-            <p>Here’s everything you need to know before the confetti flies.</p>
-          </div>
           <div className="details-card">
+            <div className="section-heading">
+              <p className="eyebrow">THE DETAILS</p>
+              <h2 id="event-heading">Mark your calendar.</h2>
+              <p>Here’s everything you need to know before the confetti flies.</p>
+            </div>
             <div className="details-intro">
               <span className="details-stamp" aria-hidden="true">♡</span>
               <div>
