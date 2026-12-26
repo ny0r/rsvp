@@ -369,9 +369,9 @@ body{font-family:var(--font-poppins),sans-serif}
 
 
 /* Pastel Gem Garden — fuller jewel-toned decoration, kept clear of the content column. */
-.site-shell{position:relative;isolation:isolate;overflow-x:clip}
+.site-shell{position:relative;isolation:isolate;overflow:visible}body{overflow-x:clip}
 .site-shell>:not(.gem-garden){position:relative;z-index:1}
-.gem-garden{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;user-select:none}
+.gem-garden{position:absolute;z-index:0;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);overflow:hidden;pointer-events:none;user-select:none}
 .garden-gem,.garden-sparkle{position:absolute;display:block;overflow:visible;pointer-events:none}
 .garden-gem{filter:drop-shadow(0 5px 9px #8e7ca02b);animation:garden-float 17s ease-in-out infinite;will-change:translate}
 .garden-gem .gem-face{fill:currentColor;fill-opacity:.82;stroke:#fff;stroke-opacity:.48;stroke-width:1}
@@ -401,4 +401,29 @@ body{font-family:var(--font-poppins),sans-serif}
 }
 @media(prefers-reduced-motion:reduce){
   .garden-gem,.garden-sparkle,.garden-confetti{animation:none!important;will-change:auto}
+}
+
+
+/* Subtle jewel accents stay clipped inside each white card. */
+.details-card,.countdown-card,.rsvp-panel{position:relative;isolation:isolate;overflow:hidden}
+.details-card>:not(.card-garden),.countdown-card>:not(.card-garden),.rsvp-panel>:not(.card-garden){position:relative;z-index:1}
+.card-garden{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;user-select:none}
+.card-gem,.card-sparkle{position:absolute;display:block;pointer-events:none;animation:garden-float 17s ease-in-out infinite}
+.card-gem{width:clamp(16px,2.5vw,36px);height:clamp(16px,2.5vw,36px);filter:drop-shadow(0 2px 4px #8e7ca01c);opacity:.32}
+.card-gem .gem-face{fill:currentColor;fill-opacity:.82;stroke:#fff;stroke-opacity:.65;stroke-width:1}
+.card-gem .gem-facet{fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.15}
+.card-gem .gem-glint{fill:#fff;fill-opacity:.48}
+.card-sparkle{width:12px;height:12px;fill:#fff;stroke:#987eae;stroke-width:1.2;filter:drop-shadow(0 0 2px #cdbce0);opacity:.34;animation-name:garden-twinkle;animation-duration:6.8s}
+.card-garden-details .card-gem-1{top:12px;left:13px}.card-garden-details .card-gem-2{top:12px;right:14px}.card-garden-details .card-gem-3{bottom:13px;left:16px}.card-garden-details .card-gem-4{bottom:12px;right:15px}
+.card-garden-details .card-sparkle-1{top:18px;left:58px}.card-garden-details .card-sparkle-2{top:20px;right:60px}.card-garden-details .card-sparkle-3{bottom:17px;left:58px}.card-garden-details .card-sparkle-4{bottom:18px;right:58px}
+.card-garden-countdown .card-gem-1{top:12px;left:14px}.card-garden-countdown .card-gem-2{top:12px;right:14px}.card-garden-countdown .card-gem-3{bottom:12px;left:14px}.card-garden-countdown .card-gem-4{bottom:12px;right:14px}
+.card-garden-countdown .card-sparkle-1{top:50%;left:8%;transform:translateY(-50%)}.card-garden-countdown .card-sparkle-2{top:50%;right:8%;transform:translateY(-50%)}.card-garden-countdown .card-sparkle-3{top:20px;left:22%}.card-garden-countdown .card-sparkle-4{top:20px;right:22%}
+.card-garden-rsvp .card-gem-1{top:12px;right:13px}.card-garden-rsvp .card-gem-2{top:13px;left:13px}.card-garden-rsvp .card-gem-3{bottom:12px;right:14px}.card-garden-rsvp .card-gem-4{bottom:12px;left:14px}
+.card-garden-rsvp .card-sparkle-1{top:20px;right:56px}.card-garden-rsvp .card-sparkle-2{top:20px;left:56px}.card-garden-rsvp .card-sparkle-3{bottom:20px;right:58px}.card-garden-rsvp .card-sparkle-4{bottom:20px;left:58px}
+@media(max-width:560px){
+  .card-gem{width:20px;height:20px}.card-sparkle{width:9px;height:9px}
+  .card-gem-2,.card-gem-3,.card-gem-4,.card-sparkle-2,.card-sparkle-3,.card-sparkle-4{display:none}
+  .card-garden-countdown .card-sparkle-1{top:50%;left:5%}
+  .card-garden-rsvp .card-gem-1{top:8px;right:8px}
+  .card-garden-details .card-gem-1{top:8px;left:8px}
 }
