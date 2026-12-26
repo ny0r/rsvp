@@ -6,5 +6,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/auth/:path*"]
+  // Refresh the cookie session on the public invitation too, so a host can
+  // move between the invitation and dashboard without an expired/stale token.
+  matcher: ["/", "/admin/:path*", "/auth/:path*"]
 };
