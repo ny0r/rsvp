@@ -377,11 +377,12 @@ test("birthday typography loads Fredoka for headings and Poppins for readable in
 test("public RSVP Turnstile uses flexible sizing and a full-width responsive container", async () => {
   const challenge = await read("../components/turnstile-challenge.tsx");
   const css = await read("../app/globals.css");
-  assert.match(challenge, /size: "flexible"/);
+  assert.match(challenge, /size: nextSize/);
+  assert.match(challenge, /width < 300 \\? "compact" : "flexible"/);
   assert.match(challenge, /className="turnstile-widget" ref=\{containerRef\}/);
   assert.match(css, /\.turnstile-wrap\{[^}]*width:100%/);
   assert.match(css, /\.turnstile-widget\{[^}]*width:100%/);
-  assert.match(css, /@media\(max-width:360px\)[\s\S]*?\.rsvp-panel\{padding:4px\}/);
+  assert.match(css, /@media\(max-width:360px\)[\s\S]*?\.rsvp-panel\{padding:16px\}/);
   assert.doesNotMatch(css, /turnstile[^}]*transform:\s*scale\(/);
 });
 
