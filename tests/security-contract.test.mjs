@@ -378,7 +378,7 @@ test("public RSVP Turnstile uses flexible sizing and a full-width responsive con
   const challenge = await read("../components/turnstile-challenge.tsx");
   const css = await read("../app/globals.css");
   assert.match(challenge, /size: nextSize/);
-  assert.match(challenge, /width < 300 \\? "compact" : "flexible"/);
+  assert.ok(challenge.includes('const nextSize: WidgetSize = width < 300 ? "compact" : "flexible";'));
   assert.match(challenge, /className="turnstile-widget" ref=\{containerRef\}/);
   assert.match(css, /\.turnstile-wrap\{[^}]*width:100%/);
   assert.match(css, /\.turnstile-widget\{[^}]*width:100%/);
