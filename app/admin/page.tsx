@@ -13,6 +13,7 @@ import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
 import { CopyInviteButton } from "@/components/copy-invite-button";
 import { DeleteRsvpForm } from "@/components/delete-rsvp-form";
 import { GemLogo } from "@/components/gem-logo";
+import { DatePicker, TimePicker } from "@/components/picker";
 import { requireAdmin } from "@/lib/admin-auth";
 import { daysLeftToReply } from "@/lib/event";
 
@@ -177,11 +178,11 @@ export default async function AdminPage({ searchParams }: Props) {
               </div>
               <div className="event-settings-field">
                 <label htmlFor="event-date">Event date</label>
-                <input id="event-date" name="eventDate" type="date" defaultValue={eventSettings?.event_date ?? ""} />
+                <DatePicker id="event-date" name="eventDate" defaultValue={eventSettings?.event_date ?? ""} />
               </div>
               <div className="event-settings-field">
                 <label htmlFor="event-time">Event time</label>
-                <input id="event-time" name="eventTime" type="time" defaultValue={(eventSettings?.event_time ?? "").slice(0, 5)} />
+                <TimePicker id="event-time" name="eventTime" defaultValue={(eventSettings?.event_time ?? "").slice(0, 5)} />
                 <span className="event-settings-help">Philippine time (PHT).</span>
               </div>
               <div className="event-settings-field">
@@ -194,7 +195,7 @@ export default async function AdminPage({ searchParams }: Props) {
               </div>
               <div className="event-settings-field">
                 <label htmlFor="event-rsvp-deadline">Please reply by</label>
-                <input id="event-rsvp-deadline" name="rsvpDeadline" type="date" defaultValue={eventSettings?.rsvp_deadline ?? ""} />
+                <DatePicker id="event-rsvp-deadline" name="rsvpDeadline" defaultValue={eventSettings?.rsvp_deadline ?? ""} />
               </div>
             </div>
             <div className="event-settings-actions">
