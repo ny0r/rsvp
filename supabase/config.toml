@@ -1,0 +1,2 @@
+# Supabase CLI project configuration. Database migrations live in ./migrations.
+project_id = "uhzttzmgmkjgggetavbq"
