@@ -403,7 +403,7 @@ test("Pastel Gem Garden has a dense desktop jewel field with mobile reduction an
   assert.match(css, /\.gem-peach\{color:/);
   assert.match(css, /\.gem-garden\{[^}]*pointer-events:none/);
   assert.match(css, /\.site-shell>:not\(\.gem-garden\)\{position:relative;z-index:1\}/);
-  assert.match(css, /@media\(max-width:560px\)[\s\S]*?garden-sparkle.sparkle-7/);
+  assert.match(css, /@media\(max-width:560px\)[\s\S]*?garden-sparkle.sparkle-15/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?animation:none!important/);
   assert.match(css, /overflow-x:clip/);
 });
