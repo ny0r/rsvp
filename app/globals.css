@@ -47,3 +47,19 @@ button{text-align:center}
 /* Pastel gradient background */
 body{min-height:100vh;background:linear-gradient(135deg, #e6d8f8 0%, #fbdce8 35%, #fde8d7 65%, #d9ecfb 100%)}
 .admin-shell,.auth-shell{background:transparent}
+
+/* Dropdowns */
+.rsvp-form select,.filter-select select,.attendance-admin-form select{appearance:none;-webkit-appearance:none;border:1px solid #e2d8e8;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23827091' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;padding:0 32px 0 12px;color:var(--ink);cursor:pointer}
+.attendance-admin-form select{min-width:128px;max-width:150px;min-height:34px}
+select option{background:#fff;color:#342e38}
+/* Style the open list too, in browsers that allow it */
+@supports (appearance:base-select){
+.rsvp-form select,.filter-select select,.attendance-admin-form select,.rsvp-form select::picker(select),.filter-select select::picker(select),.attendance-admin-form select::picker(select){appearance:base-select}
+.rsvp-form select,.filter-select select,.attendance-admin-form select{display:flex;align-items:center;padding-right:32px}
+select::picker-icon{display:none}
+select::picker(select){margin-top:6px;padding:6px;border:1px solid #e9e0ee;border-radius:14px;background:#fff;box-shadow:0 14px 36px #44304c26}
+select option{display:flex;gap:8px;padding:9px 12px;border-radius:9px}
+select option:hover,select option:focus-visible{background:#f4eff7}
+select option:checked{background:#eee8f6;color:#6f5a7e;font-weight:700}
+select option::checkmark{display:none}
+}
