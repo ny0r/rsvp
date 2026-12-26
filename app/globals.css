@@ -451,3 +451,9 @@ body{font-family:var(--font-poppins),sans-serif}
 @media(max-width:360px){
   .rsvp-panel{padding:24px 10px 26px}
 }
+
+
+/* Keep full-page garden accents in the wide desktop gutters only. */
+@media(max-width:1200px){
+  .gem-garden .garden-gem,.gem-garden .garden-sparkle,.gem-garden .garden-confetti{display:none!important}
+}
