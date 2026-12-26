@@ -432,3 +432,22 @@ body{font-family:var(--font-poppins),sans-serif}
 .garden-gem[style*="right"],.garden-sparkle[style*="right"]{transform:translateX(42%)}
 
 @media(prefers-reduced-motion:reduce){.card-gem,.card-sparkle{animation:none!important;will-change:auto}}
+
+
+/* Final RSVP decoration clearance: keep corner accents outside the form's text area. */
+.card-garden-rsvp .card-gem-2{top:3px;left:3px;width:16px;height:16px}
+.card-garden-rsvp .card-sparkle-2{top:7px;left:7px;width:8px;height:8px}
+.card-garden-rsvp .card-gem-4{bottom:3px;left:3px;width:16px;height:16px}
+.card-garden-rsvp .card-sparkle-4{bottom:7px;left:7px;width:8px;height:8px}
+.card-garden-rsvp .card-gem-3{bottom:3px;right:3px;width:16px;height:16px}
+.card-garden-rsvp .card-sparkle-3{bottom:7px;right:7px;width:8px;height:8px}
+.garden-gem[data-gem="22"]{top:90%!important;right:1%!important}
+@media(max-width:800px){
+  .garden-gem[data-gem="22"]{display:none}
+}
+@media(max-width:560px){
+  .rsvp-panel{padding:26px 12px 28px}
+}
+@media(max-width:360px){
+  .rsvp-panel{padding:24px 10px 26px}
+}
