@@ -457,3 +457,5 @@ body{font-family:var(--font-poppins),sans-serif}
 @media(max-width:1200px){
   .gem-garden .garden-gem,.gem-garden .garden-sparkle,.gem-garden .garden-confetti{display:none!important}
 }
+
+@media(min-width:1201px){.gem-garden .garden-gem{width:24px;height:24px}}
