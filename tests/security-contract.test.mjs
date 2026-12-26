@@ -230,37 +230,37 @@ test("RSVP closes at the reply deadline or the event start in Philippine time", 
   const event = await read("../lib/event.ts");
   const home = await read("../app/page.tsx");
   const migration = await read("../supabase/migrations/20261226141048_rsvp_event_start_cutoff_and_rpc_hardening.sql");
-  assert.match(event, /export function isRsvpClosed/);
-  assert.match(event, /timeZone: "Asia\\/Manila"/);
-  assert.match(event, /eventStarted = Number\\.isFinite\\(eventStart\\) && eventStart <= now\\.getTime\\(\\)/);
-  assert.match(home, /isRsvpClosed\\(settings\\?\\.rsvp_deadline, countdownTarget\\)/);
-  assert.match(migration, /s\\.rsvp_deadline < v_now::date/);
-  assert.match(migration, /s\\.event_date < v_now::date/);
-  assert.match(migration, /s\\.event_time <= v_now::time/);
+  assert.ok(event.includes("export function isRsvpClosed"));
+  assert.ok(event.includes('timeZone: "Asia/Manila"'));
+  assert.ok(event.includes("eventStarted = Number.isFinite(eventStart) && eventStart <= now.getTime()"));
+  assert.ok(home.includes("isRsvpClosed(settings?.rsvp_deadline, countdownTarget)"));
+  assert.ok(migration.includes("s.rsvp_deadline < v_now::date"));
+  assert.ok(migration.includes("s.event_date < v_now::date"));
+  assert.ok(migration.includes("s.event_time <= v_now::time"));
 });
 
 test("guest write RPC validates contact fields and revokes the obsolete save overload", async () => {
   const migration = await read("../supabase/migrations/20261226141048_rsvp_event_start_cutoff_and_rpc_hardening.sql");
   assert.ok(migration.includes("new.email !~"));
-  assert.match(migration, /INVALID_EMAIL_REQUIRED/);
-  assert.match(migration, /INVALID_NOTE_REQUIRED/);
-  assert.match(migration, /revoke all on function public\\.save_guest_rsvp\\(text, boolean, text, text, text, boolean\\)/i);
+  assert.ok(migration.includes("INVALID_EMAIL_REQUIRED"));
+  assert.ok(migration.includes("INVALID_NOTE_REQUIRED"));
+  assert.ok(migration.includes("revoke all on function public.save_guest_rsvp(text, boolean, text, text, text, boolean)"));
 });
 
 test("admin date validation and activity timestamps use Philippine time", async () => {
   const page = await read("../app/admin/page.tsx");
   const actions = await read("../app/admin/actions.ts");
-  assert.match(page, /timeZone: "Asia\\/Manila"/);
-  assert.match(actions, /eventDate && rsvpDeadline && rsvpDeadline > eventDate/);
-  assert.match(page, /event-deadline/);
+  assert.ok(page.includes('timeZone: "Asia/Manila"'));
+  assert.ok(actions.includes("eventDate && rsvpDeadline && rsvpDeadline > eventDate"));
+  assert.ok(page.includes("event-deadline"));
 });
 
 test("RSVP verification can be retried and remains usable without localStorage", async () => {
   const form = await read("../components/rsvp-form.tsx");
-  assert.match(form, /const verifySavedRsvp = useCallback/);
-  assert.match(form, /function getSavedSubmissionKey\\(\\)/);
-  assert.match(form, /HttpOnly cookie/);
-  assert.match(form, /onClick=\\{\\(\\) => void verifySavedRsvp\\(\\)\\}/);
-  assert.match(form, /pendingSubmissionKey \\|\\| getSavedSubmissionKey\\(\\) \\|\\| createSubmissionKey\\(\\)/);
-  assert.match(form, /setIsClosed\\(true\\)/);
+  assert.ok(form.includes("const verifySavedRsvp = useCallback"));
+  assert.ok(form.includes("function getSavedSubmissionKey()"));
+  assert.ok(form.includes("HttpOnly cookie"));
+  assert.ok(form.includes("onClick={() => void verifySavedRsvp()}"));
+  assert.ok(form.includes("pendingSubmissionKey || getSavedSubmissionKey() || createSubmissionKey()"));
+  assert.ok(form.includes("setIsClosed(true)"));
 });
