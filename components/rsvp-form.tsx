@@ -17,7 +17,7 @@ function createSubmissionKey() {
   return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-export function RsvpForm({ closed = false, deadline = null }: { closed?: boolean; deadline?: string | null }) {
+export function RsvpForm({ closed = false, deadline = null, mapUrl = null, calendarUrl = null }: { closed?: boolean; deadline?: string | null; mapUrl?: string | null; calendarUrl?: string | null }) {
   const [partySize, setPartySize] = useState(1);
   const [name, setName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
@@ -165,6 +165,13 @@ export function RsvpForm({ closed = false, deadline = null }: { closed?: boolean
           <p className="form-step">RSVP RECEIVED</p>
           <h3>{"Thank you" + (name ? ", " + name : "") + "!"}</h3>
           <p>{attendance === "yes" ? "We’re looking forward to celebrating with you." : attendance === "no" ? "Thank you for letting us know. You’ll be missed." : "Your response has been saved."}</p>
+          {attendance === "yes" && (mapUrl || calendarUrl) && (
+            <div className="rsvp-links">
+              {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Google Calendar</a>}
+              {calendarUrl && <a className="secondary-link" href="/calendar">Apple / Outlook calendar</a>}
+              {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+            </div>
+          )}
           <p className="rsvp-complete-note">Your RSVP has been recorded. Each guest can submit once. Please contact the host if you need a correction.</p>
         </div>
       )}

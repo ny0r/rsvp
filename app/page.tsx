@@ -141,7 +141,7 @@ export default async function HomePage() {
           <div className="rsvp-flower" aria-hidden="true">✿</div>
         </div>
         <div className="rsvp-panel">
-          <RsvpForm closed={rsvpClosed} deadline={formatEventDate(settings?.rsvp_deadline)} />
+          <RsvpForm closed={rsvpClosed} mapUrl={mapUrl} calendarUrl={calendarUrl} deadline={formatEventDate(settings?.rsvp_deadline)} />
         </div>
       </section>
 
