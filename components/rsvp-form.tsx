@@ -130,7 +130,7 @@ export function RsvpForm({
       setVerificationError("");
       setSubmitted(true);
       setSubmittedAttendance(result.attending ?? (attendance === "yes"));
-      setSubmittedPartySize(result.partySize ?? (attendance === "yes" ? partySize : 1));
+      setSubmittedPartySize(result.partySize ?? (attendance === "yes" ? partySize : 0));
     } catch (submissionError) {
       setTurnstileToken(null);
       setTurnstileResetKey((value) => value + 1);
