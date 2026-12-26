@@ -105,3 +105,19 @@ select option::checkmark{display:none}
 .picker-time{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
 .picker-column{display:flex;flex-direction:column;gap:2px;max-height:204px;overflow-y:auto}
 .picker-column button{flex:0 0 34px}
+
+/* Host list: plain Edit / Remove buttons */
+.host-email-item{align-items:flex-start}
+.host-email-item summary{min-height:34px}
+.host-edit-label,.host-email-item .danger-button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border:1px solid #e2d8e8;border-radius:10px;background:#fff;font-size:12px;font-weight:700}
+.host-edit-label:hover{background:#f4eff7}
+.host-email-item .danger-button{border-color:#efdcdc}
+.host-email-item .danger-button:hover{background:#fbefee}
+.when-open,.host-email-item details[open] .when-closed{display:none}
+.host-email-item details[open] .when-open{display:inline}
+
+/* Invitation and dashboard polish */
+.fold-arrow{width:12px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23827091' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat}
+.hero-when{margin:0 0 18px;color:#5f4f6b;font-size:14px;font-weight:700;line-height:1.6}
+.reply-by{margin-top:6px!important;font-weight:700;color:#756281!important}
+.art-sticker{right:max(0px,calc(50% - 165px))}

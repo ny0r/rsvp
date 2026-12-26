@@ -68,6 +68,11 @@ export default async function HomePage() {
           <p className="eyebrow"><span className="eyebrow-line" /> YOU'RE ON THE GUEST LIST <span className="eyebrow-line" /></p>
           <h1 id="hero-title">A little party.<br /><em>A lot of love.</em></h1>
           <p className="hero-subtitle">Come celebrate {displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.</p>
+          {(settings?.event_date || settings?.venue_name) && (
+            <p className="hero-when">
+              {[formatEventDate(settings?.event_date), formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}
+            </p>
+          )}
           <a className="primary-link" href="#rsvp">Save your seat</a>
           <p className="hero-note">A day to remember, shared with you.</p>
         </div>
@@ -130,10 +135,13 @@ export default async function HomePage() {
           <p className="eyebrow">KINDLY REPLY</p>
           <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
           <p>Let us know if you can make it. Each guest can submit one response. Please contact the host if you need a correction.</p>
+          {process.env.HOST_CONTACT_URL?.startsWith("https://") && (
+            <a className="secondary-link" href={process.env.HOST_CONTACT_URL} target="_blank" rel="noreferrer">Message the host</a>
+          )}
           <div className="rsvp-flower" aria-hidden="true">✿</div>
         </div>
         <div className="rsvp-panel">
-          <RsvpForm closed={rsvpClosed} />
+          <RsvpForm closed={rsvpClosed} deadline={formatEventDate(settings?.rsvp_deadline)} />
         </div>
       </section>
 

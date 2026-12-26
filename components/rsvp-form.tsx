@@ -17,7 +17,7 @@ function createSubmissionKey() {
   return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-export function RsvpForm({ closed = false }: { closed?: boolean }) {
+export function RsvpForm({ closed = false, deadline = null }: { closed?: boolean; deadline?: string | null }) {
   const [partySize, setPartySize] = useState(1);
   const [name, setName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
@@ -143,6 +143,7 @@ export function RsvpForm({ closed = false }: { closed?: boolean }) {
         <span className="form-step">01 / YOUR RSVP</span>
         <h3>Count me in.</h3>
         <p>Just a few details and you’re all set.</p>
+        {deadline && !closed && status === "new" && <p className="reply-by">Please reply by {deadline}.</p>}
       </div>
 
       {status === "checking" && (

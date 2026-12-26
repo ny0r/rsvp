@@ -132,7 +132,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id}>
-                      <td><div className="guest-cell"><strong>{row.guest_name}</strong>{row.attending && <span>{row.party_size} {row.party_size === 1 ? "guest" : "guests"}</span>}{row.email && <a href={`mailto:${row.email}`}>{row.email}</a>}</div></td>
+                      <td><div className="guest-cell"><strong>{row.guest_name}</strong>{row.email && <a href={`mailto:${row.email}`}>{row.email}</a>}</div></td>
                       <td data-label="Attendance">
                         <form action={updateAttendance} className="attendance-admin-form">
                           <input type="hidden" name="id" value={row.id} />
@@ -153,18 +153,20 @@ export default async function AdminPage({ searchParams }: Props) {
             </div>
           )}
 
-          <nav className="pagination" aria-label="Response pages">
-            <span>Page {page} of {totalPages}</span>
-            <div>
-              <Link aria-disabled={page <= 1} className={page <= 1 ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.max(1, page - 1)) })}`}>Previous</Link>
-              <Link aria-disabled={page >= totalPages} className={page >= totalPages ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.min(totalPages, page + 1)) })}`}>Next</Link>
-            </div>
-          </nav>
+          {(totalPages > 1 || page > 1) && (
+            <nav className="pagination" aria-label="Response pages">
+              <span>Page {page} of {totalPages}</span>
+              <div>
+                <Link aria-disabled={page <= 1} className={page <= 1 ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.max(1, page - 1)) })}`}>Previous</Link>
+                <Link aria-disabled={page >= totalPages} className={page >= totalPages ? "pagination-disabled" : ""} href={`/admin?${new URLSearchParams({ q: search, status: status ?? "all", page: String(Math.min(totalPages, page + 1)) })}`}>Next</Link>
+              </div>
+            </nav>
+          )}
         </section>
         <details className="response-section event-settings-section admin-fold" id="event-settings" open={Boolean(params.error?.startsWith("event-") || params.success === "event-saved" || eventSettingsResult.error)}>
           <summary>
             <div><h2 id="event-settings-heading">Event details</h2><span className="fold-note">What guests see on the invitation</span></div>
-            <span className="fold-arrow" aria-hidden="true">⌄</span>
+            <span className="fold-arrow" aria-hidden="true" />
           </summary>
           {params.error === "event-invalid" && <p className="form-message error-message" role="alert">Please check the event details. Text may be too long, or a date or time may be invalid.</p>}
           {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
@@ -208,7 +210,7 @@ export default async function AdminPage({ searchParams }: Props) {
         <details className="response-section host-access-section admin-fold" id="host-access" open={Boolean(params.error?.startsWith("host-") || params.success?.startsWith("host-") || hostEmailsResult.error)}>
           <summary>
             <div><h2 id="host-access-heading">Host email addresses</h2><span className="fold-note">{hostEmails.length} authorized {hostEmails.length === 1 ? "address" : "addresses"}</span></div>
-            <span className="fold-arrow" aria-hidden="true">⌄</span>
+            <span className="fold-arrow" aria-hidden="true" />
           </summary>
 
           {hostErrorMessage(params.error) && <p className="form-message error-message" role="alert">{hostErrorMessage(params.error)}</p>}
@@ -237,7 +239,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 <details>
                   <summary>
                     <span className="host-email-address">{host.email}</span>
-                    <span className="host-edit-label">Edit address <span aria-hidden="true">⌄</span></span>
+                    <span className="host-edit-label"><span className="when-closed">Edit</span><span className="when-open">Cancel</span></span>
                   </summary>
                   <form action={updateHostEmail} className="host-email-edit">
                     <input type="hidden" name="oldEmail" value={host.email} />
