@@ -346,9 +346,22 @@ select option::checkmark{display:none}
   .invitation-status{margin-right:auto}
 }
 
-.turnstile-wrap{display:flex;justify-content:flex-start;min-height:65px;margin:18px 0 8px;overflow:hidden}
+.turnstile-wrap{display:block;width:100%;min-width:0;min-height:65px;margin:0;padding:0}.turnstile-widget{display:block;width:100%;min-width:0}
 .turnstile-unavailable{margin:14px 0;color:#93646a;font-size:12px;line-height:1.6}
 
 
 /* Birthday typography: Fredoka adds personality; Poppins keeps details readable. */
 body{font-family:var(--font-poppins),sans-serif}
+
+
+/* Keep flexible Turnstile aligned with full-width RSVP controls. */
+.rsvp-form>.turnstile-wrap{width:100%;align-self:stretch}
+.rsvp-form>.turnstile-wrap iframe{max-width:100%}
+@media(max-width:560px){
+  .rsvp-section{padding-left:0;padding-right:0}
+  .rsvp-panel{padding:12px}
+}
+@media(max-width:360px){
+  .site-shell{width:calc(100% - 8px)}
+  .rsvp-panel{padding:4px}
+}
