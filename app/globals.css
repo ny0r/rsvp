@@ -859,3 +859,39 @@ body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#c4e2fa 0%,#dcee
 .step-dots a[aria-current=step]::before{background:#f5a0c4;box-shadow:none}
 .step-page .rsvp-panel{border-top:3px solid #ffcbe1}
 .attendance-option.selected{border-color:#f5a0c4;background:#fff0f7}
+
+/* Interface polish */
+h1,h2,h3,.hero-when,.invite-rsvp{text-wrap:balance}
+p,dd,li{text-wrap:pretty}
+.icon{flex:0 0 auto;width:1.35em;height:1.35em}
+.detail-icon .icon,.details-stamp .icon{width:18px;height:18px}
+.empty-state>span .icon{width:30px;height:30px}
+.empty-state .secondary-link,.empty-state button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px}
+.primary-link,.secondary-link,.submit-button,.invite-hint,.form-back{gap:7px}
+/* Optical centre: arrows look heavy, so their side gets less padding */
+.step-page .step-actions .primary-link,.submit-button{padding-right:16px;padding-left:20px}
+.step-page .step-actions .secondary-link{padding-left:14px;padding-right:18px}
+.invite-card>.invite-hint{padding:0 20px 0 24px}
+.invite-open{transform:translateY(-1.2svh)}
+/* Equal-width digits. The brand fonts have none, so numbers use the system font. */
+.countdown-unit strong,.stat-card strong,.date-cell,.detail-item strong,.pagination{font-family:system-ui,-apple-system,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.countdown-unit strong{font-weight:600}
+/* Concentric radius: inner corner = outer corner minus the space between them */
+.details-card,.countdown-card,.rsvp-panel,.good-to-know-card,.confirm-dialog,.response-section{border-radius:24px}
+.countdown-unit,.detail-icon,.good-to-know-item{border-radius:12px}
+.field-group input,.field-group textarea,.field-group select,.attendance-option,.step-page .submit-button{border-radius:10px}
+.invite-card{border-radius:18px}
+/* Hairlines */
+.details-card,.countdown-card,.rsvp-panel,.step-page .rsvp-panel,.good-to-know-card,.stat-card,.response-section{border-width:1px}
+.step-page .invite-card{border-width:1px}
+.attendance-option,.field-group input,.field-group textarea,.step-page .secondary-link{border-width:1px}
+.topbar,.footer,.details-card .section-heading{border-color:#2f43801f}
+@media(min-resolution:2dppx){.topbar{border-bottom-width:.5px}.footer{border-top-width:.5px}.details-card .section-heading{border-bottom-width:.5px}}
+/* One primary action per screen */
+.step-page .details-card .event-links a.secondary-link{border:1px solid #a4d1f2;background:#fff;color:#2f4380;box-shadow:none}
+/* Visible focus for keyboard users */
+:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #2f4380;outline-offset:3px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2f4380;outline-offset:1px}
+.attendance-option:has(input:focus-visible),.search-field:focus-within{outline:3px solid #2f4380;outline-offset:2px}
+.invite-link:focus-visible{outline-offset:4px;border-radius:18px}
+.steps:focus,.steps:focus-visible{outline:0}

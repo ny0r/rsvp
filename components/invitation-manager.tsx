@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { FormEvent, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useRouter } from "next/navigation";
@@ -133,7 +134,7 @@ export function InvitationManager({ invitations }: { invitations: ManagedGuestIn
 
       {invitations.length === 0 ? (
         <div className="empty-state invitation-empty">
-          <span aria-hidden="true">♡</span>
+          <span aria-hidden="true"><Icon name="heart" /></span>
           <h3>No invitations created yet</h3>
           <p>Create a private link above for each guest you plan to invite.</p>
         </div>

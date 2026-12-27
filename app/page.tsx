@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { RsvpForm, type GuestInvitationSummary } from "@/components/rsvp-form";
@@ -98,11 +99,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     settings?.rsvp_deadline
   );
   const details = [
-    { label: "Date", value: displayDetails.date, icon: "✳" },
-    { label: "Time", value: displayDetails.time, icon: "◷" },
-    { label: "Venue", value: displayDetails.venue, icon: "⌖" },
-    { label: "Address", value: displayDetails.address, icon: "↗" },
-    { label: "Please reply by", value: displayDetails.deadline, icon: "♡" }
+    { label: "Date", value: displayDetails.date, icon: "calendar" as const },
+    { label: "Time", value: displayDetails.time, icon: "clock" as const },
+    { label: "Venue", value: displayDetails.venue, icon: "venue" as const },
+    { label: "Address", value: displayDetails.address, icon: "pin" as const },
+    { label: "Please reply by", value: displayDetails.deadline, icon: "heart" as const }
   ];
   const contactNumber = settings?.host_contact_number?.trim() || "";
   const contactDigits = contactNumber.replace(/\D/g, "");
@@ -163,7 +164,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <p>Here’s everything you need to know before the confetti flies.</p>
             </div>
             <div className="details-intro">
-              <span className="details-stamp" aria-hidden="true">♡</span>
+              <span className="details-stamp" aria-hidden="true"><Icon name="heart" /></span>
               <div>
                 <p className="eyebrow">THE INVITATION</p>
                 <h3>{displayDetails.title}</h3>
@@ -173,15 +174,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <div className="details-grid">
               {details.map((item) => (
                 <div className="detail-item" key={item.label}>
-                  <span className="detail-icon" aria-hidden="true">{item.icon}</span>
-                  <div><span className="detail-label">{item.label}</span><strong>{item.value}</strong></div>
+                  <span className="detail-icon" aria-hidden="true"><Icon name={item.icon} /></span>
+                  <div><span className="detail-label">{item.label}</span><strong>{item.value.startsWith("[") ? "To be announced" : item.value}</strong></div>
                 </div>
               ))}
             </div>
             {(mapUrl || calendarUrl) && (
               <div className="event-links">
-                {mapUrl && <a className="primary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
-                {calendarUrl && <a className="primary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+                {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+                {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
               </div>
             )}
             {!isComplete && <p className="placeholder-note">Some details are still missing. The host can complete them from the admin dashboard.</p>}
@@ -211,8 +212,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       )}
 
       <div className="step-actions">
-        <a className="secondary-link" href="#invite">← Back</a>
-        <a className="primary-link" href="#rsvp">RSVP →</a>
+        <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
+        <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>
       </div>
         </>
         }
@@ -235,7 +236,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </section>
 
       <div className="step-actions">
-        <a className="secondary-link" href="#details">← Back to details</a>
+        <a className="secondary-link" href="#details"><Icon name="left" />Back to details</a>
       </div>
         </>
         }

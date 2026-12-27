@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TurnstileChallenge } from "@/components/turnstile-challenge";
@@ -277,7 +278,7 @@ export function RsvpForm({
           )}
 
           {error && part === 1 && <p className="form-message error-message" role="alert">{error}</p>}
-          <button className="submit-button" type="submit">Next →</button>
+          <button className="submit-button" type="submit">Next<Icon name="right" /></button>
           </div>
 
           <div className="form-part" hidden={part !== 2}>
@@ -314,7 +315,7 @@ export function RsvpForm({
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
           </button>
           <p className="privacy-note">This personal invitation is single-use and can be redeemed from any device.</p>
-          <button className="form-back" type="button" onClick={goBack}>← Previous step</button>
+          <button className="form-back" type="button" onClick={goBack}><Icon name="left" />Previous step</button>
           </div>
         </>
       )}

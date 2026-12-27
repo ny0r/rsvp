@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -138,13 +139,17 @@ export default async function AdminPage({ searchParams }: Props) {
             </form>
           </details>
           <form className="filter-bar" action="/admin" method="get">
-            <label className="search-field"><span className="sr-only">Search guests by name</span><span aria-hidden="true">⌕</span><input type="search" name="q" defaultValue={search} maxLength={80} placeholder="Search by guest name" /></label>
+            <label className="search-field"><span className="sr-only">Search guests by name</span><span aria-hidden="true"><Icon name="search" /></span><input type="search" name="q" defaultValue={search} maxLength={80} placeholder="Search by guest name" /></label>
             <label className="filter-select"><span className="sr-only">Filter by attendance</span><select name="status" defaultValue={status}><option value="all">All responses</option><option value="yes">Attending</option><option value="no">Not attending</option></select></label>
-            <button className="filter-button" type="submit">Filter</button>
+            <button className="secondary-link" type="submit">Filter</button>
           </form>
 
           {rows.length === 0 ? (
-            <div className="empty-state"><span aria-hidden="true">♡</span><h3>No responses yet</h3><p>New guest replies will appear here.</p></div>
+            search || status !== "all" ? (
+              <div className="empty-state"><span aria-hidden="true"><Icon name="search" /></span><h3>No matching guests</h3><p>Try another name or show every response.</p><Link className="secondary-link" href="/admin">Clear filters</Link></div>
+            ) : (
+              <div className="empty-state"><span aria-hidden="true"><Icon name="heart" /></span><h3>No responses yet</h3><p>Share your invitation link. Replies will appear here.</p><CopyInviteButton /></div>
+            )
           ) : (
             <div className="table-wrap">
               <table className="responses-table">

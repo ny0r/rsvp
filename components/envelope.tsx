@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { CSSProperties, MouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 
 const confetti = Array.from({ length: 16 }, (_, index) => index);
@@ -39,7 +40,7 @@ export function Envelope({ children }: { children: ReactNode }) {
       <span className="invite-envelope" aria-hidden="true" />
       <div className="invite-card">
         {children}
-        <a className="invite-hint" href="#details" onClick={handleClick}>Tap to open <span aria-hidden="true">♡</span></a>
+        <a className="invite-hint" href="#details" onClick={handleClick}>Tap to open<Icon name="right" /></a>
       </div>
       <a className="invite-link" href="#details" onClick={handleClick} aria-label="Open invitation" />
       <span className="invite-confetti" aria-hidden="true">

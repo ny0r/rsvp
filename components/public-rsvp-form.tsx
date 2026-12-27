@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { TurnstileChallenge } from "@/components/turnstile-challenge";
 
@@ -332,7 +333,7 @@ export function PublicRsvpForm({
           )}
 
           {error && part === 1 && <p className="form-message error-message" role="alert">{error}</p>}
-          <button className="submit-button" type="submit">Next →</button>
+          <button className="submit-button" type="submit">Next<Icon name="right" /></button>
           </div>
 
           <div className="form-part" hidden={part !== 2}>
@@ -376,7 +377,7 @@ export function PublicRsvpForm({
           </button>
 
           <p className="privacy-note">You can submit one RSVP from this browser. Please contact the host if you need to correct a submitted response.</p>
-          <button className="form-back" type="button" onClick={goBack}>← Previous step</button>
+          <button className="form-back" type="button" onClick={goBack}><Icon name="left" />Previous step</button>
           </div>
         </>
       )}
