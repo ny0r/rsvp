@@ -8,7 +8,7 @@ import {
   deleteRsvp,
   removeHostEmail,
   updateAttendance,
-  updateEventSettings, updateCoverText,
+  updateEventSettings,
   updateHostEmail
 } from "@/app/admin/actions";
 import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
@@ -115,7 +115,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <div className="admin-top-actions admin-heading-actions"><CopyInviteButton /><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
         </div>
 
-        {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && !params.error.startsWith("cover-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "add" ? "That guest could not be added. Check that the add-guest migration has been run in Supabase." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
+        {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "add" ? "That guest could not be added. Check that the add-guest migration has been run in Supabase." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
         {params.success === "updated" && <p className="form-message success-message" role="status">Response updated.</p>}
         {params.success === "added" && <p className="form-message success-message" role="status">Guest added.</p>}
         {params.success === "deleted" && <p className="form-message success-message" role="status">RSVP deleted.</p>}
@@ -190,16 +190,44 @@ export default async function AdminPage({ searchParams }: Props) {
 
         <details className="response-section event-settings-section admin-fold" id="event-settings" open={Boolean(params.error?.startsWith("event-") || params.success === "event-saved" || eventSettingsResult.error)}>
           <summary>
-            <div><h2 id="event-settings-heading">Event details</h2><span className="fold-note">What guests see on the invitation</span></div>
+            <div><h2 id="event-settings-heading">Invitation and event details</h2><span className="fold-note">Front page wording, date, venue and more</span></div>
             <span className="fold-arrow" aria-hidden="true" />
           </summary>
           {params.error === "event-invalid" && <p className="form-message error-message" role="alert">Please check the event details. Text may be too long, or a date or time may be invalid.</p>}
           {params.error === "event-deadline" && <p className="form-message error-message" role="alert">The RSVP deadline must be on or before the event date.</p>}
+          {params.error === "event-wording" && <p className="form-message error-message" role="alert">Event details were saved, but the front page wording was not. Please try again.</p>}
+          {coverResult.error && <p className="form-message error-message" role="alert">The front page wording could not be loaded. Run the editable cover text migration in Supabase.</p>}
           {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
           {params.success === "event-saved" && <p className="form-message success-message" role="status">Event details saved. The public invitation has been updated.</p>}
           {eventSettingsResult.error && <p className="form-message error-message" role="alert">Event details could not be loaded. Check the event settings migration and public read policy.</p>}
           <form action={updateEventSettings} className="event-settings-form">
             <div className="event-settings-grid">
+              {!coverResult.error && (
+                <>
+                  <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> Leave a box empty to use the original text.</p>
+                  <div className="event-settings-field">
+                    <label htmlFor="coverBadge">Top label</label>
+                    <input id="coverBadge" name="coverBadge" type="text" maxLength={60} defaultValue={coverText?.cover_badge ?? ""} placeholder="YOU'RE ON THE GUEST LIST" />
+                  </div>
+                  <div className="event-settings-field">
+                    <label htmlFor="coverHeadline1">Headline, first line</label>
+                    <input id="coverHeadline1" name="coverHeadline1" type="text" maxLength={40} defaultValue={coverText?.cover_headline_1 ?? ""} placeholder="A little party." />
+                  </div>
+                  <div className="event-settings-field">
+                    <label htmlFor="coverHeadline2">Headline, second line</label>
+                    <input id="coverHeadline2" name="coverHeadline2" type="text" maxLength={40} defaultValue={coverText?.cover_headline_2 ?? ""} placeholder="A lot of love." />
+                  </div>
+                  <div className="event-settings-field">
+                    <label htmlFor="coverClosing">Closing line</label>
+                    <input id="coverClosing" name="coverClosing" type="text" maxLength={100} defaultValue={coverText?.cover_closing ?? ""} placeholder="A day to remember, shared with you." />
+                  </div>
+                  <div className="event-settings-field event-settings-wide">
+                    <label htmlFor="coverMessage">Message</label>
+                    <textarea id="coverMessage" name="coverMessage" rows={2} maxLength={200} defaultValue={coverText?.cover_message ?? ""} placeholder="Come celebrate Gem with good people, good food, and a little bit of magic." />
+                  </div>
+                  <p className="event-settings-help event-settings-wide"><strong>Event details.</strong></p>
+                </>
+              )}
               <div className="event-settings-field">
                 <label htmlFor="event-celebrant-name">Birthday celebrant’s name</label>
                 <input id="event-celebrant-name" name="celebrantName" type="text" maxLength={100} defaultValue={eventSettings?.celebrant_name ?? ""} placeholder="e.g. Alex" />
@@ -244,46 +272,7 @@ export default async function AdminPage({ searchParams }: Props) {
             </div>
             <div className="event-settings-actions">
               <p>Save your changes at any time. The countdown starts once both the event date and time are set.</p>
-              <button className="filter-button event-save-button" type="submit">Save event details</button>
-            </div>
-          </form>
-        </details>
-
-        <details className="response-section event-settings-section admin-fold" id="cover-text" open={Boolean(params.error?.startsWith("cover-") || params.success === "cover-saved")}>
-          <summary>
-            <div><h2>Front page wording</h2><span className="fold-note">The text on the invitation card</span></div>
-            <span className="fold-arrow" aria-hidden="true" />
-          </summary>
-          {params.error === "cover-invalid" && <p className="form-message error-message" role="alert">Some text is too long.</p>}
-          {params.error === "cover-save" && <p className="form-message error-message" role="alert">The wording could not be saved. Please try again.</p>}
-          {params.success === "cover-saved" && <p className="form-message success-message" role="status">Front page updated.</p>}
-          {coverResult.error && <p className="form-message error-message" role="alert">The wording could not be loaded. Run the editable cover text migration in Supabase.</p>}
-          <form action={updateCoverText} className="event-settings-form">
-            <div className="event-settings-grid">
-              <div className="event-settings-field">
-                <label htmlFor="coverBadge">Top label</label>
-                <input id="coverBadge" name="coverBadge" type="text" maxLength={60} defaultValue={coverText?.cover_badge ?? ""} placeholder="YOU'RE ON THE GUEST LIST" />
-              </div>
-              <div className="event-settings-field">
-                <label htmlFor="coverHeadline1">Headline, first line</label>
-                <input id="coverHeadline1" name="coverHeadline1" type="text" maxLength={40} defaultValue={coverText?.cover_headline_1 ?? ""} placeholder="A little party." />
-              </div>
-              <div className="event-settings-field">
-                <label htmlFor="coverHeadline2">Headline, second line</label>
-                <input id="coverHeadline2" name="coverHeadline2" type="text" maxLength={40} defaultValue={coverText?.cover_headline_2 ?? ""} placeholder="A lot of love." />
-              </div>
-              <div className="event-settings-field">
-                <label htmlFor="coverClosing">Closing line</label>
-                <input id="coverClosing" name="coverClosing" type="text" maxLength={100} defaultValue={coverText?.cover_closing ?? ""} placeholder="A day to remember, shared with you." />
-              </div>
-              <div className="event-settings-field event-settings-wide">
-                <label htmlFor="coverMessage">Message</label>
-                <textarea id="coverMessage" name="coverMessage" rows={2} maxLength={200} defaultValue={coverText?.cover_message ?? ""} placeholder="Come celebrate Gem with good people, good food, and a little bit of magic." />
-              </div>
-            </div>
-            <div className="event-settings-actions">
-              <p>Leave a box empty to use the original wording.</p>
-              <button className="filter-button event-save-button" type="submit">Save front page</button>
+              <button className="filter-button event-save-button" type="submit">Save invitation</button>
             </div>
           </form>
         </details>
