@@ -895,3 +895,36 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .attendance-option:has(input:focus-visible),.search-field:focus-within{outline:3px solid #2f4380;outline-offset:2px}
 .invite-link:focus-visible{outline-offset:4px;border-radius:18px}
 .steps:focus,.steps:focus-visible{outline:0}
+
+/* Large desktop: scale up the content so it fills more of the screen */
+@media (min-width:901px){
+  /* lets the side gems reach the bottom of the window */
+  .site-shell{min-height:100svh}
+
+  /* center the RSVP step vertically, like the details step */
+  .step-page:not([hidden]):has(>.rsvp-section){
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    min-height:calc(100svh - 100px);
+  }
+}
+
+@media (min-width:1440px) and (min-height:850px){
+  /* cover card */
+  .step-page .invite-open{zoom:1.18}
+
+  /* details step: widen the columns to match the zoom */
+  .step-page:has(>.event-section){
+    grid-template-columns:minmax(0,728px) minmax(0,598px);
+    column-gap:32px;
+  }
+  .step-page>.event-section,
+  .step-page>.countdown-row,
+  .step-page>.good-to-know-section,
+  .step-page>.step-actions{zoom:1.3}
+
+  /* RSVP step: a bit less, because the form is tall */
+  .step-page>.rsvp-section,
+  .step-page>.rsvp-section+.step-actions{zoom:1.2}
+}
