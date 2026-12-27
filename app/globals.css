@@ -988,3 +988,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 @media (min-width:1440px) and (min-height:850px){
   .step-page:has(>.event-section){column-gap:18px}
 }
+
+/* Legibility: dashboard stat cards */
+.stats-grid .stat-card span{color:#2f4380;font-weight:700}
+.stats-grid .stat-card strong{color:#1f2d5c;font-weight:700}
+
+/* Legibility: date, time and venue on the RSVP confirmation */
+.step-page .rsvp-complete p:not(.form-step),.rsvp-complete p:not(.form-step){color:#1f2d5c;font-size:16px;font-weight:600}
