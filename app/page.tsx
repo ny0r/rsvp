@@ -4,6 +4,8 @@ import { RsvpForm, type GuestInvitationSummary } from "@/components/rsvp-form";
 import { PublicRsvpForm } from "@/components/public-rsvp-form";
 import { createClient } from "@/lib/supabase/server";
 import { EventCountdown } from "@/components/event-countdown";
+import { InvitationPages } from "@/components/invitation-pages";
+import { Envelope } from "@/components/envelope";
 import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
@@ -116,13 +118,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <main className="site-shell">
       <GemGarden />
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="Gem's Birthday home">
+        <a className="brand" href="#invite" aria-label="Gem's Birthday home">
           <GemLogo className="brand-gem" />
           <span>Gem's Birthday</span>
         </a>
       </header>
 
-      <div className="top-grid">
+      <InvitationPages
+        invite={
+        <>
         <section className="hero" id="top" aria-labelledby="hero-title">
           <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
           <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
@@ -135,11 +139,18 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 {[formatEventDate(settings?.event_date), formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}
               </p>
             )}
-            <a className="primary-link" href="#rsvp">Save your seat</a>
+            <Envelope />
             <p className="hero-note">A day to remember, shared with you.</p>
           </div>
         </section>
-
+        <footer className="footer">
+          <div><GemLogo className="footer-gem" /><span>Made for moments worth celebrating.</span></div>
+          <Link href="/admin/login">Host sign in</Link>
+        </footer>
+        </>
+        }
+        details={
+        <>
         <section className="event-section" aria-labelledby="event-heading">
           <div className="details-card">
             <CardGemGarden variant="details" />
@@ -173,7 +184,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             {!isComplete && <p className="placeholder-note">Some details are still missing. The host can complete them from the admin dashboard.</p>}
           </div>
         </section>
-      </div>
 
       <div className="countdown-row">
         <EventCountdown targetIso={countdownTarget} />
@@ -196,6 +206,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </section>
       )}
 
+      <div className="step-actions">
+        <a className="secondary-link" href="#invite">← Back</a>
+        <a className="primary-link" href="#rsvp">RSVP →</a>
+      </div>
+        </>
+        }
+        rsvp={
+        <>
       <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-heading">
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
@@ -212,10 +230,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </section>
 
-      <footer className="footer">
-        <div><GemLogo className="footer-gem" /><span>Made for moments worth celebrating.</span></div>
-        <Link href="/admin/login">Host sign in</Link>
-      </footer>
+      <div className="step-actions">
+        <a className="secondary-link" href="#details">← Back to details</a>
+      </div>
+        </>
+        }
+      />
     </main>
   );
 }

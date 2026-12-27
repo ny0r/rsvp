@@ -501,3 +501,61 @@ body{font-family:var(--font-poppins),sans-serif}
   .rsvp-panel{padding:16px}
   .good-to-know-card{padding:18px 14px}
 }
+
+/* Three-step invitation: cover, details, RSVP */
+.steps:focus{outline:0}
+.step-dots{display:flex;justify-content:center;gap:4px;padding:12px 0 0}
+.step-dots a{display:grid;place-items:center;width:28px;height:28px}
+.step-dots a::before{content:"";width:9px;height:9px;border-radius:99px;background:#d9cfe0}
+.step-dots a[aria-current=step]::before{width:22px;background:var(--accent)}
+.step-page{animation:step-in .35s ease both}
+.step-page[hidden]{display:none}
+.step-page .hero{display:flex;gap:0;justify-content:center;min-height:calc(100svh - 230px);padding:32px 0;text-align:center}
+.step-page .hero-copy{display:flex;flex-direction:column;align-items:center}
+.step-page .event-section{padding:20px 0 0}
+.step-page .countdown-row{padding:0}
+.step-page .countdown-row .countdown-card{max-width:900px;margin:18px auto 0}
+.step-page .good-to-know-section{padding:0}
+.step-page .rsvp-section{border-top:0;padding-top:24px;padding-bottom:24px}
+.step-actions{display:flex;justify-content:center;align-items:center;gap:10px;padding:24px 0 40px}
+@keyframes step-in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.step-page{animation:none}}
+
+/* Envelope on the cover */
+.envelope{display:flex;flex-direction:column;align-items:center;gap:14px;margin:26px 0 4px}
+.envelope-art{position:relative;display:block;width:250px;height:160px;margin-top:66px;perspective:700px}
+.envelope-art>span{position:absolute;display:block}
+.envelope-back{inset:0;border-radius:14px;background:#b6a2c2;box-shadow:var(--shadow)}
+.envelope-letter{z-index:1;left:14px;right:14px;top:12px;height:130px;border-radius:10px;background:#fffdfc;transition:transform .6s ease .45s}
+.envelope-letter span{display:block;padding-top:18px;color:#756281;font:400 22px var(--font-fredoka),sans-serif}
+.envelope-front{z-index:2;inset:0;border-radius:14px;background:linear-gradient(160deg,#e9e1ee,#f7e9e7);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.envelope-flap{z-index:3;left:0;top:0;width:100%;height:96px;background:#d9cbe3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s ease,z-index 0s .25s}
+.envelope-seal{z-index:4;left:calc(50% - 23px);top:70px;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;line-height:46px;transition:opacity .2s}
+.envelope-hint{color:#716478;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;animation:envelope-pulse 2s ease-in-out infinite}
+.envelope.open .envelope-flap{z-index:0;transform:rotateX(180deg)}
+.envelope.open .envelope-seal{opacity:0}
+.envelope.open .envelope-letter{transform:translateY(-62px)}
+.envelope-art i{position:absolute;z-index:5;left:50%;top:45%;width:8px;height:12px;border-radius:2px;background:#e9b879;opacity:0}
+.envelope-art i:nth-of-type(4n+1){background:#a48bc4}
+.envelope-art i:nth-of-type(4n+2){background:#e59bb0}
+.envelope-art i:nth-of-type(4n+3){background:#8fb8e8}
+.envelope.open .envelope-art i{animation:envelope-confetti .9s ease-out .35s both}
+@keyframes envelope-confetti{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(300deg)}}
+@keyframes envelope-pulse{50%{opacity:.5}}
+.envelope-art i:nth-of-type(1){--x:112px;--y:-25px}
+.envelope-art i:nth-of-type(2){--x:139px;--y:24px}
+.envelope-art i:nth-of-type(3){--x:79px;--y:42px}
+.envelope-art i:nth-of-type(4){--x:57px;--y:93px}
+.envelope-art i:nth-of-type(5){--x:0px;--y:70px}
+.envelope-art i:nth-of-type(6){--x:-57px;--y:93px}
+.envelope-art i:nth-of-type(7){--x:-79px;--y:42px}
+.envelope-art i:nth-of-type(8){--x:-139px;--y:24px}
+.envelope-art i:nth-of-type(9){--x:-112px;--y:-25px}
+.envelope-art i:nth-of-type(10){--x:-139px;--y:-74px}
+.envelope-art i:nth-of-type(11){--x:-79px;--y:-92px}
+.envelope-art i:nth-of-type(12){--x:-57px;--y:-143px}
+.envelope-art i:nth-of-type(13){--x:0px;--y:-120px}
+.envelope-art i:nth-of-type(14){--x:57px;--y:-143px}
+.envelope-art i:nth-of-type(15){--x:79px;--y:-92px}
+.envelope-art i:nth-of-type(16){--x:139px;--y:-74px}
+@media(prefers-reduced-motion:reduce){.envelope-hint{animation:none}}
