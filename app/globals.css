@@ -610,3 +610,66 @@ body{font-family:var(--font-poppins),sans-serif}
   .step-page .attendance-options{grid-template-columns:1fr 1fr}
   .step-page .attendance-option{min-height:56px;padding:8px;gap:7px}
 }
+
+/* Fit each step on a laptop or desktop screen */
+@media(min-width:901px){
+  .topbar{height:56px}
+  .step-dots{padding-top:4px}
+  .step-page .hero{min-height:calc(100svh - 170px);align-items:center;padding:8px 0}
+  .step-page .hero-copy{display:grid;grid-template-columns:minmax(0,520px) auto;align-content:center;justify-items:center;column-gap:90px}
+  .step-page .hero-copy>*{grid-column:1}
+  .step-page .hero-copy h1{font-size:clamp(50px,8.5svh,76px)}
+  .step-page .hero-copy .hero-subtitle{margin:14px 0}
+  .step-page .hero-copy .hero-when{margin:0}
+  .step-page .hero-copy .hero-note{margin:10px 0 0}
+  .step-page .hero-copy .envelope{grid-column:2;grid-row:1/span 5;align-self:center;margin:0}
+  .step-page .footer{padding-top:14px;padding-bottom:16px}
+  .step-page:has(>.event-section){display:grid;grid-template-columns:minmax(0,560px) minmax(0,460px);justify-content:center;align-content:center;column-gap:24px;min-height:calc(100svh - 100px)}
+  .step-page[hidden]:has(>.event-section){display:none}
+  .step-page>.event-section{grid-column:1;grid-row:1/span 2;align-self:center;padding:8px 0 0}
+  .step-page>.countdown-row{grid-column:2;grid-row:1;align-self:end;padding:0}
+  .step-page>.countdown-row:has(+.step-actions){grid-row:1/span 2;align-self:center}
+  .step-page>.good-to-know-section{grid-column:2;grid-row:2;align-self:start;padding:0}
+  .step-page>.step-actions{grid-column:1/-1;padding:16px 0}
+  .step-page .details-card{padding:20px 24px 14px}
+  .step-page .details-card .section-heading{margin:0 0 14px;padding-bottom:12px}
+  .step-page .details-card .section-heading h2{margin:0;font-size:30px}
+  .step-page .details-card .section-heading>p:last-child,.step-page .details-intro{display:none}
+  .step-page .details-grid{gap:14px 20px;padding:0 0 12px}
+  .step-page .countdown-row .countdown-card{margin:0;padding:20px}
+  .step-page .good-to-know-card{margin-top:12px;padding:12px 20px}
+  .step-page .rsvp-section{grid-template-columns:minmax(0,320px) minmax(0,520px);justify-content:center;padding:8px 0 0}
+  .step-page .rsvp-panel{padding:18px 24px}
+  .step-page .rsvp-form,.step-page .form-part{gap:9px}
+  .step-page .form-heading h3{margin:2px 0;font-size:24px}
+  .step-page .form-heading p:not(.reply-by){display:none}
+  .step-page .field-group{gap:4px}
+  .step-page .attendance-option{min-height:54px;padding:8px 11px}
+  .step-page .rsvp-section+.step-actions{padding:10px 0}
+}
+@media(min-width:901px) and (max-height:700px){
+  .step-page .rsvp-panel{padding:12px 24px}
+  .step-page .rsvp-form textarea{height:52px}
+  .step-page .rsvp-form .field-group input{min-height:40px}
+  .step-page .form-step{font-size:10px}
+  .step-page .form-back{padding:0}
+  .step-page .rsvp-section+.step-actions{padding:6px 0}
+}
+
+/* Phones: center each step so the space above and below matches */
+@media(max-width:600px){
+  .site-shell{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+  .steps,.step-page:not([hidden]){display:flex;flex:1;flex-direction:column}
+  .step-page{justify-content:center}
+  .step-page .hero{flex:1;align-items:center}
+}
+@media(max-width:600px){
+  .step-page:has(.form-part:not([hidden])>.form-back)>.step-actions{display:none}
+  .step-page .rsvp-form textarea{height:56px}
+  .step-page .rsvp-form .field-group input{min-height:40px}
+  .step-page .rsvp-form .privacy-note{font-size:11px;line-height:1.45}
+  .step-page .rsvp-panel{padding:14px}
+}
+@media(max-width:600px) and (max-height:660px){
+  .step-page .rsvp-form .field-hint,.step-page .form-heading .reply-by{display:none}
+}
