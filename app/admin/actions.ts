@@ -164,6 +164,34 @@ export async function updateEventSettings(formData: FormData) {
   redirect("/admin?success=event-saved#event-settings");
 }
 
+export async function updateCoverText(formData: FormData) {
+  const coverBadge = optionalText(formData.get("coverBadge"), 60);
+  const headline1 = optionalText(formData.get("coverHeadline1"), 40);
+  const headline2 = optionalText(formData.get("coverHeadline2"), 40);
+  const message = optionalText(formData.get("coverMessage"), 200);
+  const closing = optionalText(formData.get("coverClosing"), 100);
+
+  if (coverBadge === undefined || headline1 === undefined || headline2 === undefined || message === undefined || closing === undefined) {
+    redirect("/admin?error=cover-invalid#cover-text");
+  }
+
+  const supabase = await requireAdmin();
+  const { error } = await supabase.from("rsvp_event_settings").update({
+    cover_badge: coverBadge,
+    cover_headline_1: headline1,
+    cover_headline_2: headline2,
+    cover_message: message,
+    cover_closing: closing,
+    updated_at: new Date().toISOString()
+  }).eq("id", 1);
+
+  if (error) redirect("/admin?error=cover-save#cover-text");
+
+  revalidatePath("/", "page");
+  revalidatePath("/admin");
+  redirect("/admin?success=cover-saved#cover-text");
+}
+
 export async function updateAttendance(formData: FormData) {
   const id = formData.get("id");
   const attendingValue = formData.get("attending");
