@@ -962,3 +962,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .notes-card .note-tile{gap:2px;padding:8px}
 .notes-card .note-icon{width:28px;height:28px}
 .notes-card .note-icon .icon{width:16px;height:16px}
+
+/* Details step: left card matches the height of the two cards on the right */
+@media (min-width:901px){
+  .step-page>.event-section,
+  .step-page>.countdown-row,
+  .step-page>.good-to-know-section{display:flex;flex-direction:column;align-self:stretch}
+  .step-page>.event-section{padding:0}
+  .step-page>.event-section>.details-card,
+  .step-page>.countdown-row>.countdown-card,
+  .step-page>.good-to-know-section>.good-to-know-card{flex:1}
+  .step-page>.event-section>.details-card{display:flex;flex-direction:column;justify-content:center}
+  .step-page>.countdown-row>.countdown-card{display:flex;flex-direction:column;justify-content:center}
+}
