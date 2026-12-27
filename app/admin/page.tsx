@@ -68,7 +68,7 @@ export default async function AdminPage({ searchParams }: Props) {
     return query;
   };
 
-  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult, eventSettingsResult, headcountResult, invitationsResult] = await Promise.all([
+  const [rowsResult, totalResult, yesResult, noResult, hostEmailsResult, eventSettingsResult, invitationsResult] = await Promise.all([
     makeQuery().order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     supabase.from("rsvps").select("id", { count: "exact", head: true }),
     supabase.from("rsvps").select("id", { count: "exact", head: true }).eq("attending", true),
@@ -78,7 +78,6 @@ export default async function AdminPage({ searchParams }: Props) {
       .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline, dress_code, gift_preference, parking_landmark, host_contact_number")
       .eq("id", 1)
       .maybeSingle(),
-    supabase.from("rsvps").select("party_size").eq("attending", true),
     supabase.from("rsvp_invitations")
       .select("id, guest_name, max_party_size, created_at, redeemed_at, revoked_at")
       .order("created_at", { ascending: false })
@@ -89,7 +88,6 @@ export default async function AdminPage({ searchParams }: Props) {
     .eq("id", 1)
     .maybeSingle();
   const coverText = coverResult.data;
-  const headcount = (headcountResult.data ?? []).reduce((sum, row) => sum + row.party_size, 0);
 
   const rows = rowsResult.data ?? [];
   const hostEmails = hostEmailsResult.data ?? [];
@@ -100,7 +98,6 @@ export default async function AdminPage({ searchParams }: Props) {
   const stats = [
     { label: "Total responses", value: totalResult.count ?? 0, tone: "neutral" },
     { label: "Joyfully accepting", value: yesResult.count ?? 0, tone: "lavender" },
-    { label: "Expected guests", value: headcount, tone: "neutral" },
     { label: "Regretfully declining", value: noResult.count ?? 0, tone: "rose" },
     { label: "Days left to reply", value: daysLeftToReply(eventSettings?.rsvp_deadline), tone: "neutral" }
   ];
@@ -137,9 +134,7 @@ export default async function AdminPage({ searchParams }: Props) {
             <form action={addGuest} className="add-guest-form">
               <input name="guestName" required minLength={2} maxLength={80} placeholder="Guest name" aria-label="Guest name" />
               <label className="filter-select"><span className="sr-only">Attendance</span><select name="attending" defaultValue="yes"><option value="yes">Attending</option><option value="no">Not attending</option></select></label>
-              <label className="filter-select"><span className="sr-only">Number of guests</span><select name="partySize" defaultValue="1">
-                {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} {n === 1 ? "guest" : "guests"}</option>)}
-              </select></label>
+              <input type="hidden" name="partySize" value="1" />
               <button className="filter-button" type="submit">Add</button>
             </form>
           </details>
@@ -167,9 +162,7 @@ export default async function AdminPage({ searchParams }: Props) {
                         <form action={updateAttendance} className="attendance-admin-form">
                           <input type="hidden" name="id" value={row.id} />
                           <select name="attending" defaultValue={row.attending ? "yes" : "no"} aria-label={`Attendance for ${row.guest_name}`}><option value="yes">Attending</option><option value="no">Not attending</option></select>
-                          <select name="partySize" defaultValue={String(row.party_size)} aria-label={`Number of guests for ${row.guest_name}`}>
-                            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} {n === 1 ? "guest" : "guests"}</option>)}
-                          </select>
+                          <input type="hidden" name="partySize" value="1" />
                           <button className="mini-save" type="submit">Save</button>
                         </form>
                       </td>

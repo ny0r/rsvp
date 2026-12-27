@@ -43,7 +43,6 @@ export function RsvpForm({
 }: Props) {
   const router = useRouter();
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
-  const [partySize, setPartySize] = useState(1);
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -51,7 +50,6 @@ export function RsvpForm({
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedAttendance, setSubmittedAttendance] = useState<boolean | null>(null);
-  const [submittedPartySize, setSubmittedPartySize] = useState<number | null>(null);
   const [isClosed, setIsClosed] = useState(closed);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -102,10 +100,6 @@ export function RsvpForm({
       setError("Please complete the security check before sending your RSVP.");
       return;
     }
-    if (attendance === "yes" && (!Number.isInteger(partySize) || partySize < 1 || partySize > invitation.max_party_size)) {
-      setError("Please choose a valid number of guests.");
-      return;
-    }
 
     setLoading(true);
     try {
@@ -118,7 +112,7 @@ export function RsvpForm({
           attending: attendance === "yes",
           email: cleanEmail,
           note: note.trim(),
-          partySize: attendance === "yes" ? partySize : 0,
+          partySize: attendance === "yes" ? 1 : 0,
           turnstileToken
         })
       });
@@ -126,7 +120,6 @@ export function RsvpForm({
         error?: string;
         guestName?: string;
         attending?: boolean;
-        partySize?: number;
         code?: string;
         ok?: boolean;
       };
@@ -153,7 +146,6 @@ export function RsvpForm({
       setVerificationError("");
       setSubmitted(true);
       setSubmittedAttendance(result.attending ?? (attendance === "yes"));
-      setSubmittedPartySize(result.partySize ?? (attendance === "yes" ? partySize : 0));
     } catch (submissionError) {
       setTurnstileToken(null);
       setTurnstileResetKey((value) => value + 1);
@@ -173,14 +165,13 @@ export function RsvpForm({
     setTurnstileResetKey((value) => value + 1);
   };
 
-  const completion = (attending: boolean | null, guests: number | null) => (
+  const completion = (attending: boolean | null) => (
     <div className="rsvp-complete" role="status" aria-live="polite">
       <span className="rsvp-complete-mark" aria-hidden="true">✓</span>
       <p className="form-step">RSVP RECEIVED</p>
       <h3>{attending === true ? "Yay, see you there!" : "We'll miss you! Thanks for letting us know."}</h3>
       {attending === true && (
         <>
-          <p>Your RSVP is confirmed for {guests ?? 1} {guests === 1 ? "guest" : "guests"}.</p>
           {(eventDate || eventTime) && <p>{[eventDate, eventTime].filter(Boolean).join(" · ")}</p>}
           {venue && <p>{venue}</p>}
           <div className="rsvp-links">
@@ -220,9 +211,9 @@ export function RsvpForm({
           {contactButton}
         </div>
       ) : invitation.is_redeemed ? (
-        completion(invitation.attending, invitation.party_size)
+        completion(invitation.attending)
       ) : submitted ? (
-        completion(submittedAttendance, submittedPartySize)
+        completion(submittedAttendance)
       ) : isClosed ? (
         <div className="rsvp-complete" role="status">
           <p className="form-step">RSVP CLOSED</p>
@@ -262,20 +253,6 @@ export function RsvpForm({
             </div>
           </fieldset>
 
-          {attendance === "yes" && invitation.max_party_size === 1 && (
-            <p className="guest-allowance-note">This invitation is for you (1 guest).</p>
-          )}
-          {attendance === "yes" && invitation.max_party_size > 1 && (
-            <div className="field-group">
-              <label htmlFor="party-size">How many are coming, including you?</label>
-              <select className="guest-count-select" id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
-                {Array.from({ length: invitation.max_party_size }, (_, index) => index + 1).map((count) => (
-                  <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>
-                ))}
-              </select>
-              <span className="field-hint">This invitation is for up to {invitation.max_party_size} guests.</span>
-            </div>
-          )}
 
           {error && part === 1 && <p className="form-message error-message" role="alert">{error}</p>}
           <button className="submit-button" type="submit">Next<Icon name="right" /></button>

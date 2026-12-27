@@ -305,7 +305,7 @@ test("homepage shows the original public RSVP form without the personal-invitati
   assert.match(form, /Your name/);
   assert.match(form, /Joyfully accept/);
   assert.match(form, /Regretfully decline/);
-  assert.match(form, /How many are coming, including you\?/);
+  assert.doesNotMatch(form, /How many are coming/);
   assert.match(form, /A message for the celebrant/);
   assert.match(form, /TurnstileChallenge/);
   assert.doesNotMatch(form, /Your invitation is waiting/);
@@ -475,16 +475,16 @@ test("Turnstile uses flexible width with compact fallback and exposes retryable 
   assert.doesNotMatch(css, /\.rsvp-form>\.turnstile-wrap iframe\{max-width:100%\}/);
 });
 
-test("personal guest allowances and general public RSVPs are enforced in UI and server routes", async () => {
+test("RSVP forms send one person and server routes still enforce limits", async () => {
   const inviteForm = await read("../components/rsvp-form.tsx");
   const publicForm = await read("../components/public-rsvp-form.tsx");
   const inviteApi = await read("../app/api/rsvp/route.ts");
   const publicApi = await read("../app/api/rsvp/public/route.ts");
   const migration = await read("../supabase/migrations/20261226155024_rsvp_confirmation_party_limits_and_good_to_know.sql");
-  assert.match(inviteForm, /This invitation is for you \(1 guest\)\./);
-  assert.match(inviteForm, /length: invitation\.max_party_size/);
+  assert.match(inviteForm, /partySize: attendance === "yes" \? 1 : 0/);
+  assert.doesNotMatch(inviteForm, /party-size/);
   assert.match(inviteApi, /partySize = attending === true \? Number\(data\.partySize \?\? 1\) : 0/);
-  assert.match(publicForm, /\[1, 2, 3, 4, 5\]/);
+  assert.match(publicForm, /partySize: attendance === "yes" \? 1 : 0/);
   assert.match(publicApi, /partySize < 1 \|\| partySize > 5/);
   assert.match(migration, /p_party_size > v_invitation\.max_party_size/);
   assert.match(migration, /p_party_size > 5/);

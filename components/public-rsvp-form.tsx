@@ -65,7 +65,6 @@ export function PublicRsvpForm({
   eventTime = null,
   venue = null
 }: Props) {
-  const [partySize, setPartySize] = useState(1);
   const [name, setName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
   const [email, setEmail] = useState("");
@@ -109,7 +108,6 @@ export function PublicRsvpForm({
       if (signal?.aborted) return;
       setName(saved.guest_name);
       setAttendance(saved.attending ? "yes" : "no");
-      setPartySize(Number(saved.party_size ?? (saved.attending ? 1 : 0)));
       setStatus("submitted");
     } catch (verificationError) {
       if (signal?.aborted) return;
@@ -178,10 +176,6 @@ export function PublicRsvpForm({
       setError("Please complete the security check before sending your RSVP.");
       return;
     }
-    if (attendance === "yes" && (!Number.isInteger(partySize) || partySize < 1 || partySize > 5)) {
-      setError("Please choose a valid number of guests.");
-      return;
-    }
 
     setLoading(true);
     try {
@@ -199,13 +193,13 @@ export function PublicRsvpForm({
           email: cleanEmail,
           note: note.trim(),
           submissionKey,
-          partySize: attendance === "yes" ? partySize : 0,
+          partySize: attendance === "yes" ? 1 : 0,
           website: honeypot,
           turnstileToken
         })
       });
 
-      const result = await response.json() as { error?: string; code?: string; editKey?: string; ok?: boolean; partySize?: number };
+      const result = await response.json() as { error?: string; code?: string; editKey?: string; ok?: boolean };
       if (!response.ok || !result.ok || !result.editKey) {
         if (response.status === 409) {
           await verifySavedRsvp();
@@ -225,7 +219,6 @@ export function PublicRsvpForm({
       }
 
       setVerificationError("");
-      setPartySize(Number(result.partySize ?? (attendance === "yes" ? partySize : 0)));
       setPendingSubmissionKey(result.editKey);
       saveSubmissionKey(result.editKey);
       setStatus("submitted");
@@ -280,7 +273,6 @@ export function PublicRsvpForm({
           <h3>{attendance === "yes" ? "Yay, see you there!" : "We'll miss you! Thanks for letting us know."}</h3>
           {attendance === "yes" && (
             <>
-              <p>Your RSVP is confirmed for {partySize} {partySize === 1 ? "guest" : "guests"}.</p>
               {(eventDate || eventTime) && <p>{[eventDate, eventTime].filter(Boolean).join(" · ")}</p>}
               {venue && <p>{venue}</p>}
               <div className="rsvp-links">
@@ -323,14 +315,6 @@ export function PublicRsvpForm({
             </div>
           </fieldset>
 
-          {attendance === "yes" && (
-            <div className="field-group">
-              <label htmlFor="party-size">How many are coming, including you?</label>
-              <select className="guest-count-select" id="party-size" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>
-                {[1, 2, 3, 4, 5].map((count) => <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>)}
-              </select>
-            </div>
-          )}
 
           {error && part === 1 && <p className="form-message error-message" role="alert">{error}</p>}
           <button className="submit-button" type="submit">Next<Icon name="right" /></button>
