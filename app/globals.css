@@ -1035,3 +1035,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page .notes-card>.eyebrow{display:none}
   .step-page .details-card .details-grid{gap:8px}
 }
+
+/* RSVP on one screen */
+.step-page .rsvp-form .form-heading p:not(.reply-by){display:none}
+@media (max-width:600px),(max-height:820px){
+  .step-page .rsvp-form{gap:7px}
+  .step-page .rsvp-form .field-hint,.step-page .rsvp-form .privacy-note,.step-page .rsvp-form .form-step,.step-page .rsvp-form .attendance-option small{display:none}
+  .step-page .rsvp-form textarea{min-height:0;height:56px}
+}
+/* One-screen RSVP: the invitation heading already says it, so save the height */
+@media (max-width:600px),(max-height:1000px){
+  .step-page .rsvp-form .form-heading h3{display:none}
+  .step-page .rsvp-form .form-heading{margin-bottom:0}
+}
+@media (max-width:600px) and (max-height:660px){
+  .step-page .rsvp-form{gap:5px}
+  .step-page .rsvp-form input:not([type=radio]){min-height:40px;height:40px}
+  .step-page .rsvp-form textarea{height:48px}
+}
+@media (max-width:600px) and (max-height:700px){.step-page .rsvp-form textarea{height:50px}}

@@ -1,8 +1,6 @@
 "use client";
 
-import { Icon } from "@/components/icon";
 import { FormEvent, useState, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { TurnstileChallenge } from "@/components/turnstile-challenge";
 
@@ -47,10 +45,6 @@ export function RsvpForm({
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [part, setPart] = useState<1 | 2>(1);
-  // "Previous step" sits beside "Back to details", which is outside this form.
-  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => setActionsSlot(document.getElementById("rsvp-actions")), []);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedAttendance, setSubmittedAttendance] = useState<boolean | null>(null);
@@ -60,30 +54,9 @@ export function RsvpForm({
   const [verificationError, setVerificationError] = useState("");
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
-  function goNext() {
-    setError("");
-    if (!attendance) {
-      setError("Please let us know whether you can attend.");
-      return;
-    }
-    setPart(2);
-  }
-
-  function goBack() {
-    setError("");
-    setVerificationError("");
-    setTurnstileToken(null);
-    setPart(1);
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading || !invitationToken || !invitation || invitation.is_redeemed || invitation.is_revoked || isClosed) return;
-
-    if (part === 1) {
-      goNext();
-      return;
-    }
 
     setError("");
     if (!attendance) {
@@ -228,13 +201,12 @@ export function RsvpForm({
       ) : (
         <>
           <div className="form-heading">
-            <span className="form-step">STEP {part} OF 2</span>
+            <span className="form-step">YOUR RSVP</span>
             <h3>You're invited, {invitation.guest_name}.</h3>
             <p>Just a few details and you’re all set.</p>
             {deadline && <p className="reply-by">Please reply by {deadline}.</p>}
           </div>
 
-          <div className="form-part" hidden={part !== 1}>
           <div className="field-group">
             <label htmlFor="guest-name">Invited guest</label>
             <input id="guest-name" name="name" value={invitation.guest_name} readOnly aria-readonly="true" />
@@ -257,12 +229,6 @@ export function RsvpForm({
             </div>
           </fieldset>
 
-
-          {error && part === 1 && <p className="form-message error-message" role="alert">{error}</p>}
-          <button className="submit-button" type="submit">Next<Icon name="right" /></button>
-          </div>
-
-          <div className="form-part" hidden={part !== 2}>
           <div className="field-group">
             <label htmlFor="guest-email">Email <span className="required-mark">*</span></label>
             <input id="guest-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
@@ -271,10 +237,9 @@ export function RsvpForm({
 
           <div className="field-group">
             <label htmlFor="guest-note">A message for the celebrant <span className="required-mark">*</span></label>
-            <textarea id="guest-note" name="note" rows={3} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
+            <textarea id="guest-note" name="note" rows={2} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
           </div>
 
-          {part === 2 && (
           <TurnstileChallenge
             siteKey={turnstileSiteKey}
             resetKey={turnstileResetKey}
@@ -284,23 +249,17 @@ export function RsvpForm({
             }}
             onVerificationError={setVerificationError}
           />
-          )}
           {verificationError && (
             <div className="form-message error-message verification-feedback" role="alert">
               <span>{verificationError}</span>
               <button className="retry-verification" type="button" onClick={retryVerification}>Retry verification</button>
             </div>
           )}
-          {error && part === 2 && <p className="form-message error-message" role="alert">{error}</p>}
+          {error && <p className="form-message error-message" role="alert">{error}</p>}
           <button className="submit-button" type="submit" disabled={loading || !attendance || !turnstileSiteKey || !turnstileToken}>
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
           </button>
           <p className="privacy-note">This personal invitation is single-use and can be redeemed from any device.</p>
-          {part === 2 && actionsSlot && createPortal(
-            <button className="secondary-link" type="button" onClick={goBack}><Icon name="left" />Previous step</button>,
-            actionsSlot
-          )}
-          </div>
         </>
       )}
     </form>
