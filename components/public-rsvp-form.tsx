@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/icon";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { TurnstileChallenge } from "@/components/turnstile-challenge";
 
 type SavedRsvp = {
@@ -71,6 +72,9 @@ export function PublicRsvpForm({
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [part, setPart] = useState<1 | 2>(1);
+  // "Previous step" sits beside "Back to details", which is outside this form.
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setActionsSlot(document.getElementById("rsvp-actions")), []);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<"checking" | "new" | "submitted" | "unavailable">("checking");
   const [honeypot, setHoneypot] = useState("");
@@ -361,7 +365,10 @@ export function PublicRsvpForm({
           </button>
 
           <p className="privacy-note">You can submit one RSVP from this browser. Please contact the host if you need to correct a submitted response.</p>
-          <button className="form-back" type="button" onClick={goBack}><Icon name="left" />Previous step</button>
+          {part === 2 && actionsSlot && createPortal(
+            <button className="secondary-link" type="button" onClick={goBack}><Icon name="left" />Previous step</button>,
+            actionsSlot
+          )}
           </div>
         </>
       )}

@@ -1,7 +1,8 @@
 "use client";
 
 import { Icon } from "@/components/icon";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { TurnstileChallenge } from "@/components/turnstile-challenge";
 
@@ -47,6 +48,9 @@ export function RsvpForm({
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [part, setPart] = useState<1 | 2>(1);
+  // "Previous step" sits beside "Back to details", which is outside this form.
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setActionsSlot(document.getElementById("rsvp-actions")), []);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedAttendance, setSubmittedAttendance] = useState<boolean | null>(null);
@@ -292,7 +296,10 @@ export function RsvpForm({
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
           </button>
           <p className="privacy-note">This personal invitation is single-use and can be redeemed from any device.</p>
-          <button className="form-back" type="button" onClick={goBack}><Icon name="left" />Previous step</button>
+          {part === 2 && actionsSlot && createPortal(
+            <button className="secondary-link" type="button" onClick={goBack}><Icon name="left" />Previous step</button>,
+            actionsSlot
+          )}
           </div>
         </>
       )}

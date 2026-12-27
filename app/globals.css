@@ -972,6 +972,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page>.event-section>.details-card,
   .step-page>.countdown-row>.countdown-card,
   .step-page>.good-to-know-section>.good-to-know-card{flex:1}
-  .step-page>.event-section>.details-card{display:flex;flex-direction:column;justify-content:center}
+  .step-page>.event-section>.details-card,
   .step-page>.countdown-row>.countdown-card{display:flex;flex-direction:column;justify-content:center}
 }
+
+/* RSVP step: "Back to details" and "Previous step" side by side */
+#rsvp-actions{flex-wrap:wrap}

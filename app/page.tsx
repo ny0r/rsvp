@@ -242,7 +242,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </section>
 
-      <div className="step-actions">
+      <div className="step-actions" id="rsvp-actions">
         <a className="secondary-link" href="#details"><Icon name="left" />Back to details</a>
       </div>
         </>
