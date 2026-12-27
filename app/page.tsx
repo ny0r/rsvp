@@ -191,9 +191,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {goodToKnowItems.length > 0 && (
         <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
-          <div className="good-to-know-card">
-            <p className="eyebrow">A FEW HELPFUL NOTES</p>
-            <h2 id="good-to-know-heading">Good to know.</h2>
+          <details className="good-to-know-card">
+            <summary>
+                        <h2 id="good-to-know-heading">Good to know.</h2>
+            </summary>
             <div className="good-to-know-grid">
               {goodToKnowItems.map((item) => (
                 <div className="good-to-know-item" key={item.label}>
@@ -202,7 +203,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 </div>
               ))}
             </div>
-          </div>
+          </details>
         </section>
       )}
 

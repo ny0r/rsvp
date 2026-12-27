@@ -46,6 +46,7 @@ export function RsvpForm({
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [part, setPart] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedAttendance, setSubmittedAttendance] = useState<boolean | null>(null);
@@ -56,9 +57,30 @@ export function RsvpForm({
   const [verificationError, setVerificationError] = useState("");
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
+  function goNext() {
+    setError("");
+    if (!attendance) {
+      setError("Please let us know whether you can attend.");
+      return;
+    }
+    setPart(2);
+  }
+
+  function goBack() {
+    setError("");
+    setVerificationError("");
+    setTurnstileToken(null);
+    setPart(1);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading || !invitationToken || !invitation || invitation.is_redeemed || invitation.is_revoked || isClosed) return;
+
+    if (part === 1) {
+      goNext();
+      return;
+    }
 
     setError("");
     if (!attendance) {
@@ -210,12 +232,13 @@ export function RsvpForm({
       ) : (
         <>
           <div className="form-heading">
-            <span className="form-step">01 / YOUR RSVP</span>
+            <span className="form-step">STEP {part} OF 2</span>
             <h3>You're invited, {invitation.guest_name}.</h3>
             <p>Just a few details and you’re all set.</p>
             {deadline && <p className="reply-by">Please reply by {deadline}.</p>}
           </div>
 
+          <div className="form-part" hidden={part !== 1}>
           <div className="field-group">
             <label htmlFor="guest-name">Invited guest</label>
             <input id="guest-name" name="name" value={invitation.guest_name} readOnly aria-readonly="true" />
@@ -253,6 +276,11 @@ export function RsvpForm({
             </div>
           )}
 
+          {error && part === 1 && <p className="form-message error-message" role="alert">{error}</p>}
+          <button className="submit-button" type="submit">Next →</button>
+          </div>
+
+          <div className="form-part" hidden={part !== 2}>
           <div className="field-group">
             <label htmlFor="guest-email">Email <span className="required-mark">*</span></label>
             <input id="guest-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
@@ -264,6 +292,7 @@ export function RsvpForm({
             <textarea id="guest-note" name="note" rows={3} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
           </div>
 
+          {part === 2 && (
           <TurnstileChallenge
             siteKey={turnstileSiteKey}
             resetKey={turnstileResetKey}
@@ -273,17 +302,20 @@ export function RsvpForm({
             }}
             onVerificationError={setVerificationError}
           />
+          )}
           {verificationError && (
             <div className="form-message error-message verification-feedback" role="alert">
               <span>{verificationError}</span>
               <button className="retry-verification" type="button" onClick={retryVerification}>Retry verification</button>
             </div>
           )}
-          {error && <p className="form-message error-message" role="alert">{error}</p>}
+          {error && part === 2 && <p className="form-message error-message" role="alert">{error}</p>}
           <button className="submit-button" type="submit" disabled={loading || !attendance || !turnstileSiteKey || !turnstileToken}>
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
           </button>
           <p className="privacy-note">This personal invitation is single-use and can be redeemed from any device.</p>
+          <button className="form-back" type="button" onClick={goBack}>← Previous step</button>
+          </div>
         </>
       )}
     </form>

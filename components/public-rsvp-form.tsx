@@ -70,6 +70,7 @@ export function PublicRsvpForm({
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [part, setPart] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<"checking" | "new" | "submitted" | "unavailable">("checking");
   const [honeypot, setHoneypot] = useState("");
@@ -124,9 +125,34 @@ export function PublicRsvpForm({
     return () => controller.abort();
   }, [verifySavedRsvp]);
 
+  function goNext() {
+    setError("");
+    if (name.trim().length < 2 || name.trim().length > 80) {
+      setError("Please enter your name (2 to 80 characters).");
+      return;
+    }
+    if (!attendance) {
+      setError("Please let us know whether you can attend.");
+      return;
+    }
+    setPart(2);
+  }
+
+  function goBack() {
+    setError("");
+    setVerificationError("");
+    setTurnstileToken(null);
+    setPart(1);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status !== "new" || loading || isClosed) return;
+
+    if (part === 1) {
+      goNext();
+      return;
+    }
 
     setError("");
     if (name.trim().length < 2 || name.trim().length > 80) {
@@ -226,7 +252,7 @@ export function PublicRsvpForm({
   return (
     <form className="rsvp-form" onSubmit={handleSubmit} noValidate>
       <div className="form-heading">
-        <span className="form-step">01 / YOUR RSVP</span>
+        <span className="form-step">{status === "new" && !isClosed ? "STEP " + part + " OF 2" : "YOUR RSVP"}</span>
         <h3>Count me in.</h3>
         <p>Just a few details and you’re all set.</p>
         {deadline && !isClosed && status === "new" && <p className="reply-by">Please reply by {deadline}.</p>}
@@ -274,6 +300,7 @@ export function PublicRsvpForm({
 
       {status === "new" && !isClosed && (
         <>
+          <div className="form-part" hidden={part !== 1}>
           <div className="field-group">
             <label htmlFor="guest-name">Your name <span className="required-mark">*</span></label>
             <input id="guest-name" name="name" autoComplete="name" required minLength={2} maxLength={80} value={name} onChange={(event) => setName(event.target.value)} placeholder="First and last name" />
@@ -304,6 +331,11 @@ export function PublicRsvpForm({
             </div>
           )}
 
+          {error && part === 1 && <p className="form-message error-message" role="alert">{error}</p>}
+          <button className="submit-button" type="submit">Next →</button>
+          </div>
+
+          <div className="form-part" hidden={part !== 2}>
           <div className="field-group">
             <label htmlFor="guest-email">Email <span className="required-mark">*</span></label>
             <input id="guest-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
@@ -320,6 +352,7 @@ export function PublicRsvpForm({
             <input id="website" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
           </div>
 
+          {part === 2 && (
           <TurnstileChallenge
             siteKey={turnstileSiteKey}
             resetKey={turnstileResetKey}
@@ -329,19 +362,22 @@ export function PublicRsvpForm({
             }}
             onVerificationError={setVerificationError}
           />
+          )}
           {verificationError && (
             <div className="form-message error-message verification-feedback" role="alert">
               <span>{verificationError}</span>
               <button className="retry-verification" type="button" onClick={retryVerification}>Retry verification</button>
             </div>
           )}
-          {error && <p className="form-message error-message" role="alert">{error}</p>}
+          {error && part === 2 && <p className="form-message error-message" role="alert">{error}</p>}
 
           <button className="submit-button" type="submit" disabled={loading || !turnstileSiteKey || !turnstileToken}>
             {loading ? "Sending your RSVP…" : "Send my RSVP"}
           </button>
 
           <p className="privacy-note">You can submit one RSVP from this browser. Please contact the host if you need to correct a submitted response.</p>
+          <button className="form-back" type="button" onClick={goBack}>← Previous step</button>
+          </div>
         </>
       )}
     </form>
