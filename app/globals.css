@@ -943,3 +943,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* Details card: one centered column */
 .step-page .details-card .details-grid{grid-template-columns:fit-content(100%);justify-content:center;gap:14px}
+
+/* Good to know: tiles that match the countdown card */
+.step-page .good-to-know-card.notes-card{box-sizing:border-box;width:100%;padding:22px 20px 20px;border:1px solid #f7cadd;border-radius:24px;background:#fffdf8;text-align:center}
+.notes-card>.eyebrow{margin:0 0 6px}
+.step-page .notes-card h2{margin:0 0 16px;font-size:24px;line-height:1.2}
+.notes-list{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.note-tile{display:flex;flex:1 1 calc(50% - 5px);min-width:0;box-sizing:border-box;flex-direction:column;align-items:center;gap:5px;padding:14px 10px;border-radius:12px;background:#ffdce9;color:#2f4380;overflow-wrap:anywhere}
+.note-tile:nth-child(4n+2),.note-tile:nth-child(4n+3){background:#d3e6f7}
+.note-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff}
+.note-icon .icon{width:18px;height:18px}
+.note-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.note-tile strong,.note-tile a{max-width:100%;font-size:15px;font-weight:600;line-height:1.45}
+.step-page .notes-card .note-tile a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* keep it compact so the buttons stay on screen */
+.step-page .good-to-know-card.notes-card{padding:14px 16px}
+.step-page .notes-card h2{margin-bottom:10px;font-size:22px}
+.notes-card .note-tile{gap:2px;padding:8px}
+.notes-card .note-icon{width:28px;height:28px}
+.notes-card .note-icon .icon{width:16px;height:16px}

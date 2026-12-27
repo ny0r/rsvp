@@ -118,10 +118,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     ? "tel:" + contactNumber.replace(/[^\d+]/g, "")
     : null;
   const goodToKnowItems = [
-    { label: "Dress code", value: settings?.dress_code?.trim() || "", href: null },
-    { label: "Gift preference", value: settings?.gift_preference?.trim() || "", href: null },
-    { label: "Parking / landmark", value: settings?.parking_landmark?.trim() || "", href: null },
-    { label: "Host contact", value: contactNumber, href: contactHref }
+    { label: "Dress code", icon: "shirt" as const, value: settings?.dress_code?.trim() || "", href: null },
+    { label: "Gift preference", icon: "gift" as const, value: settings?.gift_preference?.trim() || "", href: null },
+    { label: "Parking / landmark", icon: "pin" as const, value: settings?.parking_landmark?.trim() || "", href: null },
+    { label: "Host contact", icon: "phone" as const, value: contactNumber, href: contactHref }
   ].filter((item) => item.value);
   return (
     <main className="site-shell">
@@ -202,19 +202,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {goodToKnowItems.length > 0 && (
         <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
-          <details className="good-to-know-card" open>
-            <summary>
-                        <h2 id="good-to-know-heading">Good to know.</h2>
-            </summary>
-            <div className="good-to-know-grid">
+          <div className="good-to-know-card notes-card">
+            <p className="eyebrow">BEFORE YOU COME</p>
+            <h2 id="good-to-know-heading">Good to know.</h2>
+            <ul className="notes-list">
               {goodToKnowItems.map((item) => (
-                <div className="good-to-know-item" key={item.label}>
-                  <span className="good-to-know-label">{item.label}</span>
-                  {item.href ? <a href={item.href}>{item.value}</a> : <p>{item.value}</p>}
-                </div>
+                <li className="note-tile" key={item.label}>
+                  <span className="note-icon" aria-hidden="true"><Icon name={item.icon} /></span>
+                  <span className="note-label">{item.label}</span>
+                  {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
+                </li>
               ))}
-            </div>
-          </details>
+            </ul>
+          </div>
         </section>
       )}
 
