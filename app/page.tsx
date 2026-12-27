@@ -202,7 +202,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {goodToKnowItems.length > 0 && (
         <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
-          <details className="good-to-know-card">
+          <details className="good-to-know-card" open>
             <summary>
                         <h2 id="good-to-know-heading">Good to know.</h2>
             </summary>
