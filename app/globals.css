@@ -928,3 +928,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page>.rsvp-section,
   .step-page>.rsvp-section+.step-actions{zoom:1.2}
 }
+
+/* Cover screen: equal space above/below and left/right of the card */
+@media (min-width:901px){
+  .step-page .hero:has(.invite-open){min-height:100svh;padding:0}
+  .invite-open{transform:none;padding:14px}
+  .step-page:has(.invite-open){position:relative}
+  /* take "Host sign in" out of the flow so it doesn't push the card up */
+  .step-page .hero:has(.invite-open)+.footer{position:absolute;left:0;right:0;bottom:0;margin:0}
+}
+@media (min-width:901px) and (min-height:850px){
+  .invite-open{width:474px}
+}
