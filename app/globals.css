@@ -808,7 +808,7 @@ body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#ffdbea 0%,#fff3
 .field-group input,.field-group textarea,.field-group select{border-color:#f0bdd4}
 .good-to-know-item,.good-to-know-item:nth-child(odd){border-color:#f7cadd;background:#fff}
 @media(max-width:600px){
-  .site-shell:has(.step-page:not([hidden]) .invite-open) .footer{padding:4px 0}
+  .site-shell:has(.step-page:not([hidden]) .invite-open) .footer{padding:13px 0}
 }
 @media(max-width:600px){
   .step-page .invite-card{padding-top:32px;padding-bottom:32px}
