@@ -1,10 +1,11 @@
 "use client";
 
-import { MouseEvent, useEffect, useRef, useState } from "react";
+import { CSSProperties, MouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 
 const confetti = Array.from({ length: 16 }, (_, index) => index);
 
-export function Envelope() {
+// The cover card with an envelope behind it. Tapping it lifts the card, then shows the details.
+export function Envelope({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const timer = useRef<number | null>(null);
 
@@ -34,16 +35,18 @@ export function Envelope() {
   }
 
   return (
-    <a className={"envelope" + (open ? " open" : "")} href="#details" onClick={handleClick} aria-label="Open invitation">
-      <span className="envelope-art" aria-hidden="true">
-        <span className="envelope-back" />
-        <span className="envelope-letter"><span>You’re invited</span></span>
-        <span className="envelope-front" />
-        <span className="envelope-flap" />
-        <span className="envelope-seal">♡</span>
-        {confetti.map((index) => <i key={index} />)}
+    <div className={"invite-open" + (open ? " open" : "")}>
+      <span className="invite-envelope" aria-hidden="true" />
+      <div className="invite-card">{children}</div>
+      <a className="invite-link" href="#details" onClick={handleClick} aria-label="Open invitation" />
+      <a className="invite-hint" href="#details" onClick={handleClick}>Tap to open →</a>
+      <span className="invite-confetti" aria-hidden="true">
+        {confetti.map((index) => {
+          const angle = (2 * Math.PI * index) / confetti.length;
+          const reach = index % 2 ? 190 : 130;
+          return <i key={index} style={{ "--x": Math.round(Math.cos(angle) * reach) + "px", "--y": Math.round(Math.sin(angle) * reach) + "px" } as CSSProperties} />;
+        })}
       </span>
-      <span className="envelope-hint" aria-hidden="true">Tap to open</span>
-    </a>
+    </div>
   );
 }

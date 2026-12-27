@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DM_Serif_Display } from "next/font/google";
 import { Fredoka, Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -16,6 +17,13 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700"]
 });
 
+const serif = DM_Serif_Display({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+  weight: "400"
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://bday-ni-gem.vercel.app"),
   title: "Gem's Birthday",
@@ -26,7 +34,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${fredoka.variable} ${poppins.variable}`}>{children}</body>
+      <body className={`${fredoka.variable} ${poppins.variable} ${serif.variable}`}>{children}</body>
     </html>
   );
 }

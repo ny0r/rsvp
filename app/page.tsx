@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { EventCountdown } from "@/components/event-countdown";
 import { InvitationPages } from "@/components/invitation-pages";
 import { Envelope } from "@/components/envelope";
+import { FlowerBorder } from "@/components/flower-border";
 import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
@@ -128,20 +129,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         invite={
         <>
         <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
-          <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-line" /> YOU'RE ON THE GUEST LIST <span className="eyebrow-line" /></p>
+          <Envelope>
+            <FlowerBorder />
+            <p className="eyebrow">YOU'RE ON THE GUEST LIST</p>
             <h1 id="hero-title">A little party.<br /><em>A lot of love.</em></h1>
             <p className="hero-subtitle">Come celebrate {displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.</p>
             {(settings?.event_date || settings?.venue_name) && (
               <p className="hero-when">
-                {[formatEventDate(settings?.event_date), formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}
+                {formatEventDate(settings?.event_date) && <strong>{formatEventDate(settings?.event_date)}</strong>}
+                <span>{[formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
               </p>
             )}
-            <Envelope />
             <p className="hero-note">A day to remember, shared with you.</p>
-          </div>
+          </Envelope>
         </section>
         <footer className="footer">
           <div><GemLogo className="footer-gem" /><span>Made for moments worth celebrating.</span></div>
