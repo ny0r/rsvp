@@ -940,3 +940,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 @media (min-width:901px) and (min-height:850px){
   .invite-open{width:474px}
 }
+
+/* Details card: one centered column */
+.step-page .details-card .details-grid{grid-template-columns:fit-content(100%);justify-content:center;gap:14px}
