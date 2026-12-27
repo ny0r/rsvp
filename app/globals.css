@@ -679,7 +679,7 @@ body{font-family:var(--font-poppins),sans-serif}
   --w-pink:#ffcbe1;--w-rose:#f5a0c4;--w-butter:#faf2a8;--w-sun:#ffeb7a;--w-sky:#d0e6f7;--w-blue:#a4d1f2;
   --accent:var(--w-rose);--on-accent:#3f2440;--line:var(--w-sky);--lilac:var(--w-sky);--rose:var(--w-pink);
 }
-body,.admin-shell,.auth-shell{background:linear-gradient(135deg,var(--w-pink) 0%,var(--w-butter) 50%,var(--w-sky) 100%)}
+body,.admin-shell,.auth-shell{background:linear-gradient(160deg,var(--w-pink) 0%,#f7e2f0 45%,var(--w-sky) 100%)}
 .hero h1 em,.rsvp-intro h2 em{color:#a0427a}
 .primary-link,.submit-button,.filter-button,.mini-save,.host-add-button,.host-save-button{background:var(--w-rose);color:var(--on-accent)}
 .secondary-link,.host-edit-label,.saved-indicator button{border:1px solid var(--w-blue);background:#fff;color:#23486b}
