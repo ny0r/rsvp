@@ -972,9 +972,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page>.event-section>.details-card,
   .step-page>.countdown-row>.countdown-card,
   .step-page>.good-to-know-section>.good-to-know-card{flex:1}
-  .step-page>.event-section>.details-card,
+  .step-page>.event-section>.details-card{display:flex;flex-direction:column;justify-content:center}
   .step-page>.countdown-row>.countdown-card{display:flex;flex-direction:column;justify-content:center}
 }
 
-/* RSVP step: "Back to details" and "Previous step" side by side */
-#rsvp-actions{flex-wrap:wrap}
+/* Details step: full-width cards, with the same gap across and down */
+@media (min-width:901px){
+  .step-page>.event-section>.details-card,
+  .step-page>.countdown-row>.countdown-card,
+  .step-page>.good-to-know-section>.good-to-know-card{width:100%;max-width:none;margin-left:0;margin-right:0}
+  .step-page>.countdown-row>.countdown-card>.countdown-units{box-sizing:border-box;width:100%;max-width:none;margin-left:0;margin-right:0}
+  .step-page>.good-to-know-section>.good-to-know-card{margin-top:14px}
+  .step-page:has(>.event-section){column-gap:14px}
+}
+@media (min-width:1440px) and (min-height:850px){
+  .step-page:has(>.event-section){column-gap:18px}
+}
