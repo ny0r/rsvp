@@ -237,7 +237,7 @@ export function RsvpForm({
 
           <div className="field-group">
             <label htmlFor="guest-note">A message for the celebrant <span className="required-mark">*</span></label>
-            <textarea id="guest-note" name="note" rows={2} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share a birthday wish or a few kind words…" />
+            <textarea id="guest-note" name="note" rows={2} maxLength={500} required value={note} onChange={(event) => setNote(event.target.value)} placeholder="Your birthday wish…" />
           </div>
 
           <TurnstileChallenge
