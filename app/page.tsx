@@ -134,12 +134,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <p className="eyebrow">YOU'RE ON THE GUEST LIST</p>
             <h1 id="hero-title">A little party.<br /><em>A lot of love.</em></h1>
             <p className="hero-subtitle">Come celebrate {displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.</p>
+            {settings?.celebrant_name?.trim() && <p className="invite-name">{displayDetails.title}</p>}
             {(settings?.event_date || settings?.venue_name) && (
               <p className="hero-when">
                 {formatEventDate(settings?.event_date) && <strong>{formatEventDate(settings?.event_date)}</strong>}
                 <span>{[formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
               </p>
             )}
+            {settings?.venue_address?.trim() && <p className="invite-address">{settings.venue_address.trim()}</p>}
+            {formatEventDate(settings?.rsvp_deadline) && <p className="invite-rsvp">Kindly RSVP by {formatEventDate(settings?.rsvp_deadline)}</p>}
             <p className="hero-note">A day to remember, shared with you.</p>
           </Envelope>
         </section>

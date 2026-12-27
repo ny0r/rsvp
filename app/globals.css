@@ -773,3 +773,40 @@ a:active,button:active{filter:brightness(.94)}
   .step-page .rsvp-panel{padding-top:6px;padding-bottom:6px}
   .step-page .rsvp-form,.step-page .form-part{gap:6px}
 }
+
+/* Page 1 is only the invitation: no header or page dots around the card */
+.site-shell:has(.step-page:not([hidden]) .invite-open) .topbar,
+.site-shell:has(.step-page:not([hidden]) .invite-open) .step-dots{display:none}
+.site-shell:has(.step-page:not([hidden]) .invite-open) .footer{justify-content:center;border-top:0}
+.site-shell:has(.step-page:not([hidden]) .invite-open) .footer>div{display:none}
+.step-page .invite-card .invite-name{margin:0 0 6px;color:#c94f8a;font:400 30px/1.2 var(--font-serif),Georgia,serif;overflow-wrap:anywhere}
+.step-page .invite-card .hero-subtitle{margin-bottom:8px}
+.step-page .invite-card .invite-address{margin:4px 0 0;color:#5f7146;font-size:12px;line-height:1.5}
+.step-page .invite-card .invite-rsvp{margin:14px 0 0;color:#2f4380;font:italic 15px var(--font-serif),Georgia,serif}
+.step-page .invite-card .hero-note{margin-top:4px;font-size:12px}
+@media(max-height:700px){
+  .step-page .invite-card .invite-name{font-size:24px;margin-bottom:2px}
+  .step-page .invite-card .invite-rsvp{margin-top:8px;font-size:13px}
+  .step-page .invite-card .hero-note{display:none}
+}
+@media(min-width:901px) and (min-height:850px){
+  .invite-open{width:460px}
+  .invite-card{min-height:640px;padding:60px 56px}
+  .step-page .invite-card h1{font-size:50px}
+}
+
+/* Calmer colors after the cover: pink, navy and white */
+body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#ffdbea 0%,#fff3f8 55%,#fffdf8 100%)}
+.step-dots a::before{background:#f7cadd}
+.step-dots a[aria-current=step]::before{background:var(--w-rose)}
+.details-card,.countdown-card,.good-to-know-card,.rsvp-panel{border-color:#f7cadd;background:#fffdf8}
+.detail-item .detail-icon,.detail-item:nth-child(n) .detail-icon{background:#ffe3ef;color:#2f4380}
+.countdown-unit,.countdown-unit:nth-child(n){border:0;background:#ffeef5}
+.step-page .countdown-unit strong,.step-page .countdown-unit span{color:#2f4380}
+.step-page .secondary-link{border-color:var(--w-rose);color:#2f4380}
+.step-page .details-card h2,.step-page .countdown-card h3,.step-page .good-to-know-card h2,.step-page .form-heading h3{color:#2f4380}
+.field-group input,.field-group textarea,.field-group select{border-color:#f0bdd4}
+.good-to-know-item,.good-to-know-item:nth-child(odd){border-color:#f7cadd;background:#fff}
+@media(max-width:600px){
+  .site-shell:has(.step-page:not([hidden]) .invite-open) .footer{padding:4px 0}
+}
