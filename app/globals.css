@@ -849,3 +849,13 @@ body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#c4e2fa 0%,#dcee
 .step-page .rsvp-panel{border-top:8px solid #ffe45c}
 .step-page .secondary-link{border:2px solid #a4d1f2;background:#d0e6f7}
 .attendance-option.selected{border-color:#f2cf3c;background:#fff6bf}
+
+/* Less yellow: a softer shade, kept for the main buttons and small touches */
+.invite-card>.invite-hint,.step-page .primary-link,.step-page .details-card .event-links a,.submit-button,.step-page .submit-button{border-color:#f5dc78;background:#ffee99;box-shadow:0 6px 16px #2f43801a}
+.step-page .invite-card .eyebrow{background:#d0e6f7}
+.step-page .invite-card .invite-name{background:none}
+.countdown-unit,.countdown-unit:nth-child(n){background:#ffdcea}
+.countdown-unit:nth-child(even){background:#d0e6f7}
+.step-dots a[aria-current=step]::before{background:#f5a0c4;box-shadow:none}
+.step-page .rsvp-panel{border-top:3px solid #ffcbe1}
+.attendance-option.selected{border-color:#f5a0c4;background:#fff0f7}
