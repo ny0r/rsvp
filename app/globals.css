@@ -810,3 +810,6 @@ body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#ffdbea 0%,#fff3
 @media(max-width:600px){
   .site-shell:has(.step-page:not([hidden]) .invite-open) .footer{padding:4px 0}
 }
+@media(max-width:600px){
+  .step-page .invite-card{padding-top:32px;padding-bottom:32px}
+}
