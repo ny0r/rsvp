@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
+import { wordingFields, type Wording } from "@/lib/invite-wording";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -137,6 +138,13 @@ export async function updateEventSettings(formData: FormData) {
     redirect("/admin?error=event-invalid#event-settings");
   }
 
+  const wording: Wording = {};
+  for (const field of wordingFields) {
+    const value = optionalText(formData.get(field.name), field.max);
+    if (value === undefined) redirect("/admin?error=event-invalid#event-settings");
+    wording[field.column] = value;
+  }
+
   if (eventDate && rsvpDeadline && rsvpDeadline > eventDate) {
     redirect("/admin?error=event-deadline#event-settings");
   }
@@ -158,6 +166,9 @@ export async function updateEventSettings(formData: FormData) {
   }, { onConflict: "id" });
 
   if (error) redirect("/admin?error=event-save#event-settings");
+
+  const { error: wordingError } = await supabase.from("rsvp_event_settings").update(wording).eq("id", 1);
+  if (wordingError && Object.values(wording).some(Boolean)) redirect("/admin?error=event-wording#event-settings");
 
   revalidatePath("/", "page");
   revalidatePath("/admin");

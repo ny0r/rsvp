@@ -19,6 +19,7 @@ import { InvitationManager, type ManagedGuestInvitation } from "@/components/inv
 import { DatePicker, TimePicker } from "@/components/picker";
 import { requireAdmin } from "@/lib/admin-auth";
 import { daysLeftToReply } from "@/lib/event";
+import { wordingColumns, wordingFields, type Wording } from "@/lib/invite-wording";
 
 type Props = {
   searchParams: Promise<{
@@ -84,6 +85,8 @@ export default async function AdminPage({ searchParams }: Props) {
       .order("created_at", { ascending: false })
       .limit(100)
   ]);
+  const wordingResult = await supabase.from("rsvp_event_settings").select(wordingColumns).eq("id", 1).maybeSingle();
+  const wording = (wordingResult.data ?? {}) as Wording;
   const headcount = (headcountResult.data ?? []).reduce((sum, row) => sum + row.party_size, 0);
 
   const rows = rowsResult.data ?? [];
@@ -192,16 +195,25 @@ export default async function AdminPage({ searchParams }: Props) {
 
         <details className="response-section event-settings-section admin-fold" id="event-settings" open={Boolean(params.error?.startsWith("event-") || params.success === "event-saved" || eventSettingsResult.error)}>
           <summary>
-            <div><h2 id="event-settings-heading">Event details</h2><span className="fold-note">What guests see on the invitation</span></div>
+            <div><h2 id="event-settings-heading">Invitation and event details</h2><span className="fold-note">Front page wording, date, venue and more</span></div>
             <span className="fold-arrow" aria-hidden="true" />
           </summary>
           {params.error === "event-invalid" && <p className="form-message error-message" role="alert">Please check the event details. Text may be too long, or a date or time may be invalid.</p>}
           {params.error === "event-deadline" && <p className="form-message error-message" role="alert">The RSVP deadline must be on or before the event date.</p>}
+          {params.error === "event-wording" && <p className="form-message error-message" role="alert">Event details were saved, but the front page wording was not. Run the front page wording SQL in Supabase, then save again.</p>}
+          {wordingResult.error && <p className="form-message error-message" role="alert">Front page wording cannot be saved yet. Run the front page wording SQL in Supabase first.</p>}
           {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
           {params.success === "event-saved" && <p className="form-message success-message" role="status">Event details saved. The public invitation has been updated.</p>}
           {eventSettingsResult.error && <p className="form-message error-message" role="alert">Event details could not be loaded. Check the event settings migration and public read policy.</p>}
           <form action={updateEventSettings} className="event-settings-form">
             <div className="event-settings-grid">
+              {wordingFields.map((field) => (
+                <div className={field.name === "inviteMessage" ? "event-settings-field event-settings-wide" : "event-settings-field"} key={field.name}>
+                  <label htmlFor={"event-" + field.name}>{field.label}</label>
+                  <input id={"event-" + field.name} name={field.name} type="text" maxLength={field.max} defaultValue={wording[field.column] ?? ""} placeholder={field.fallback || "Come celebrate with good people and good food."} />
+                </div>
+              ))}
+              <p className="event-settings-help event-settings-wide">Leave a wording box empty to keep the text shown in grey.</p>
               <div className="event-settings-field">
                 <label htmlFor="event-celebrant-name">Birthday celebrant’s name</label>
                 <input id="event-celebrant-name" name="celebrantName" type="text" maxLength={100} defaultValue={eventSettings?.celebrant_name ?? ""} placeholder="e.g. Alex" />
@@ -246,7 +258,7 @@ export default async function AdminPage({ searchParams }: Props) {
             </div>
             <div className="event-settings-actions">
               <p>Save your changes at any time. The countdown starts once both the event date and time are set.</p>
-              <button className="filter-button event-save-button" type="submit">Save event details</button>
+              <button className="filter-button event-save-button" type="submit">Save invitation</button>
             </div>
           </form>
         </details>

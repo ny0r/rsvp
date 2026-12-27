@@ -895,3 +895,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .attendance-option:has(input:focus-visible),.search-field:focus-within{outline:3px solid #2f4380;outline-offset:2px}
 .invite-link:focus-visible{outline-offset:4px;border-radius:18px}
 .steps:focus,.steps:focus-visible{outline:0}
+
+/* Desktop: scale the whole page so it fills large windows. */
+.step-page{--z:1}
+@media(min-width:1200px) and (min-height:720px){.step-page{--z:1.12}}
+@media(min-width:1500px) and (min-height:860px){.step-page{--z:1.3}}
+@media(min-width:2300px) and (min-height:1200px){.step-page{--z:1.7}}
+@media(min-width:1200px) and (min-height:720px){
+.step-page{zoom:var(--z)}
+.invite-open{transform:translateY(1.6svh)!important}
+.step-page .hero{min-height:calc((100svh - 170px)/var(--z))}
+.step-page:has(>.event-section){min-height:calc((100svh - 100px)/var(--z))}
+.invite-card{min-height:min(600px,calc((100svh - 230px)/var(--z)))!important}
+.step-page:has(>.rsvp-section):not([hidden]){display:flex;flex-direction:column;justify-content:center;min-height:calc((100svh - 130px)/var(--z))}
+.step-page:has(>.rsvp-section)>.rsvp-section{width:100%}
+}
+.step-page:has(.form-part:not([hidden])>.form-back)>.step-actions{display:none}
+.form-back{display:inline-flex;align-items:center;gap:6px}

@@ -10,6 +10,7 @@ import { Envelope } from "@/components/envelope";
 import { FlowerBorder } from "@/components/flower-border";
 import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
+import { wordingColumns, type Wording } from "@/lib/invite-wording";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +69,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline, dress_code, gift_preference, parking_landmark, host_contact_number")
     .eq("id", 1)
     .maybeSingle();
+
+  // Read separately so the page still loads if the wording columns are not added yet.
+  const { data: wordingRow } = await supabase.from("rsvp_event_settings").select(wordingColumns).eq("id", 1).maybeSingle();
+  const wording = (wordingRow ?? {}) as Wording;
 
   const displayDetails = {
     title: settings?.celebrant_name?.trim() || eventPlaceholders.title,
@@ -132,9 +137,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <section className="hero" id="top" aria-labelledby="hero-title">
           <Envelope>
             <FlowerBorder />
-            <p className="eyebrow">YOU'RE ON THE GUEST LIST</p>
-            <h1 id="hero-title">A little party.<br /><em>A lot of love.</em></h1>
-            <p className="hero-subtitle">Come celebrate {displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.</p>
+            <p className="eyebrow">{wording.invite_eyebrow || "YOU'RE ON THE GUEST LIST"}</p>
+            <h1 id="hero-title">{wording.invite_headline || "A little party."}<br /><em>{wording.invite_headline_accent || "A lot of love."}</em></h1>
+            <p className="hero-subtitle">{wording.invite_message || <>Come celebrate {displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.</>}</p>
             {settings?.celebrant_name?.trim() && <p className="invite-name">{displayDetails.title}</p>}
             {(settings?.event_date || settings?.venue_name) && (
               <p className="hero-when">
@@ -144,7 +149,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             )}
             {settings?.venue_address?.trim() && <p className="invite-address">{settings.venue_address.trim()}</p>}
             {formatEventDate(settings?.rsvp_deadline) && <p className="invite-rsvp">Kindly RSVP by {formatEventDate(settings?.rsvp_deadline)}</p>}
-            <p className="hero-note">A day to remember, shared with you.</p>
+            <p className="hero-note">{wording.invite_note || "A day to remember, shared with you."}</p>
           </Envelope>
         </section>
         <footer className="footer">
