@@ -1,10 +1,36 @@
 "use client";
 
-import type { FormEvent, ReactNode } from "react";
+import { FormEvent, ReactNode, useRef } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 export function DeleteRsvpForm({ id, action, children }: { id: string; action: (formData: FormData) => Promise<void>; children: ReactNode }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const confirmed = useRef(false);
+
   function confirmDelete(event: FormEvent<HTMLFormElement>) {
-    if (!window.confirm("Delete this RSVP permanently? This cannot be undone.")) event.preventDefault();
+    if (confirmed.current) {
+      confirmed.current = false;
+      return;
+    }
+    event.preventDefault();
+    dialogRef.current?.showModal();
   }
-  return <form action={action} onSubmit={confirmDelete} className="inline-form"><input type="hidden" name="id" value={id} /><button className="text-button danger-button" type="submit">{children}</button></form>;
+
+  return (
+    <form ref={formRef} action={action} onSubmit={confirmDelete} className="inline-form">
+      <input type="hidden" name="id" value={id} />
+      <button className="text-button danger-button" type="submit">{children}</button>
+      <ConfirmDialog
+        ref={dialogRef}
+        title="Delete this RSVP?"
+        message="It will be removed permanently. This cannot be undone."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          confirmed.current = true;
+          formRef.current?.requestSubmit();
+        }}
+      />
+    </form>
+  );
 }

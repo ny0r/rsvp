@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useRouter } from "next/navigation";
 import { createGuestInvitation, revokeGuestInvitation } from "@/app/admin/actions";
 
@@ -19,6 +20,8 @@ export function InvitationManager({ invitations }: { invitations: ManagedGuestIn
   const [error, setError] = useState("");
   const [generated, setGenerated] = useState<{ guestName: string; url: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [revoking, setRevoking] = useState<{ id: string; name: string } | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,8 +59,8 @@ export function InvitationManager({ invitations }: { invitations: ManagedGuestIn
     }
   }
 
-  async function handleRevoke(invitationId: string, guestName: string) {
-    if (busy || !window.confirm("Revoke the unused invitation for " + guestName + "? The old link will stop working.")) return;
+  async function handleRevoke(invitationId: string) {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -146,7 +149,7 @@ export function InvitationManager({ invitations }: { invitations: ManagedGuestIn
                 </div>
                 <span className={"invitation-status invitation-status-" + status.toLowerCase()}>{status}</span>
                 {!invitation.redeemed_at && !invitation.revoked_at && (
-                  <button className="invitation-revoke-button" type="button" disabled={busy} onClick={() => void handleRevoke(invitation.id, invitation.guest_name)}>
+                  <button className="invitation-revoke-button" type="button" disabled={busy} onClick={() => { setRevoking({ id: invitation.id, name: invitation.guest_name }); dialogRef.current?.showModal(); }}>
                     Revoke
                   </button>
                 )}
@@ -157,6 +160,13 @@ export function InvitationManager({ invitations }: { invitations: ManagedGuestIn
       )}
 
       <p className="invitation-manager-note">Each link can be redeemed once, including across different devices. Unused links can be revoked. If a link is lost, revoke it and create a replacement.</p>
+      <ConfirmDialog
+        ref={dialogRef}
+        title="Revoke this invitation?"
+        message={"The unused link for " + (revoking?.name ?? "this guest") + " will stop working."}
+        confirmLabel="Revoke"
+        onConfirm={() => { if (revoking) void handleRevoke(revoking.id); }}
+      />
     </section>
   );
 }
