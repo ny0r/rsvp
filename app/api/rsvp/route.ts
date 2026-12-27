@@ -50,8 +50,8 @@ export async function POST(request: NextRequest) {
   if (!note || note.length > 500) {
     return jsonError("Please include a birthday message for the celebrant (up to 500 characters).", 400);
   }
-  if (attending === true && (!Number.isInteger(partySize) || partySize < 1 || partySize > 10)) {
-    return jsonError("Please choose a valid number of guests.", 400);
+  if (attending === true && partySize !== 1) {
+    return jsonError("Each response is for one guest.", 400);
   }
 
 

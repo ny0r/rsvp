@@ -10,28 +10,30 @@ import { Envelope } from "@/components/envelope";
 import { FlowerBorder } from "@/components/flower-border";
 import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
+import { getShareSummary } from "@/lib/share-preview";
 import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bday-ni-gem.vercel.app";
 const OG_TITLE = "You're invited to Gem's Birthday 💎";
-const OG_DESCRIPTION = "February 13, 2027 · 6:00 PM · Andok's. Tap to RSVP.";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const share = await getShareSummary();
+  const description = share.line ? share.line + ". Tap to RSVP." : "Tap to see the details and RSVP.";
   const imageUrl = new URL("/gem-birthday-og", SITE_URL).toString();
   return {
     metadataBase: new URL(SITE_URL),
     title: OG_TITLE,
-    description: OG_DESCRIPTION,
+    description,
     alternates: { canonical: SITE_URL + "/" },
     robots: { index: false, follow: false },
     openGraph: {
-      type: "website", url: SITE_URL + "/", title: OG_TITLE, description: OG_DESCRIPTION,
+      type: "website", url: SITE_URL + "/", title: OG_TITLE, description,
       siteName: "Gem's Birthday", locale: "en_PH",
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: "Gem's Birthday invitation — February 13, 2027" }]
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: "Gem's Birthday invitation" + (share.date ? " — " + share.date : "") }]
     },
-    twitter: { card: "summary_large_image", title: OG_TITLE, description: OG_DESCRIPTION, images: [imageUrl] }
+    twitter: { card: "summary_large_image", title: OG_TITLE, description, images: [imageUrl] }
   };
 }
 

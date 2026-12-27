@@ -485,7 +485,8 @@ test("RSVP forms send one person and server routes still enforce limits", async 
   assert.doesNotMatch(inviteForm, /party-size/);
   assert.match(inviteApi, /partySize = attending === true \? Number\(data\.partySize \?\? 1\) : 0/);
   assert.match(publicForm, /partySize: attendance === "yes" \? 1 : 0/);
-  assert.match(publicApi, /partySize < 1 \|\| partySize > 5/);
+  assert.match(publicApi, /attending === true && partySize !== 1/);
+  assert.match(inviteApi, /attending === true && partySize !== 1/);
   assert.match(migration, /p_party_size > v_invitation\.max_party_size/);
   assert.match(migration, /p_party_size > 5/);
   assert.match(migration, /v_party_size := 0/);
@@ -514,7 +515,8 @@ test("public server metadata uses safe static previews and a 1200 by 630 image r
   const home = await read("../app/page.tsx");
   const og = await read("../app/gem-birthday-og/route.tsx");
   assert.match(home, /You're invited to Gem's Birthday 💎/);
-  assert.match(home, /February 13, 2027 · 6:00 PM · Andok's\. Tap to RSVP\./);
+  assert.match(home, /getShareSummary\(\)/);
+  assert.match(og, /getShareSummary\(\)/);
   assert.match(home, /openGraph:/);
   assert.match(home, /twitter:[\s\S]*?summary_large_image/);
   assert.match(home, /\/gem-birthday-og/);
