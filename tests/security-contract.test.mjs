@@ -515,8 +515,8 @@ test("public server metadata uses safe static previews and a 1200 by 630 image r
   const home = await read("../app/page.tsx");
   const og = await read("../app/gem-birthday-og/route.tsx");
   assert.match(home, /You're invited to Gem's Birthday 💎/);
-  assert.match(home, /getShareSummary\(\)/);
-  assert.match(og, /getShareSummary\(\)/);
+  assert.match(home, /getShareDate\(\)/);
+  assert.match(og, /getShareDate\(\)/);
   assert.match(home, /openGraph:/);
   assert.match(home, /twitter:[\s\S]*?summary_large_image/);
   assert.match(home, /\/gem-birthday-og/);

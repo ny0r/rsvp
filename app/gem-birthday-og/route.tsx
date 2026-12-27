@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getShareSummary } from "@/lib/share-preview";
+import { getShareDate } from "@/lib/share-preview";
 
 export const dynamic = "force-dynamic";
 export const contentType = "image/png";
@@ -25,7 +25,7 @@ function Sparkle({ size = 34 }: { size?: number }) {
   );
 }
 export async function GET() {
-  const share = await getShareSummary();
+  const shareDate = await getShareDate();
   return new ImageResponse(
     <div style={{
       width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
@@ -53,7 +53,7 @@ export async function GET() {
           Gem's Birthday <span style={{ fontSize: 64, marginLeft: 15 }}>💎</span>
         </div>
         <div style={{ width: 570, height: 3, marginTop: 20, marginBottom: 19, background: "linear-gradient(90deg, transparent, #b99bd7, transparent)", display: "flex" }} />
-        <div style={{ fontSize: 32, fontWeight: 500, letterSpacing: .2, color: "#5c4b6c", display: "flex" }}>{share.line || "Tap to see the details and RSVP"}</div>
+        <div style={{ fontSize: 32, fontWeight: 500, letterSpacing: .2, color: "#5c4b6c", display: "flex" }}>{shareDate || "Tap to see the details and RSVP"}</div>
       </div>
     </div>,
     { width: 1200, height: 630 }
