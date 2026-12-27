@@ -37,9 +37,11 @@ export function Envelope({ children }: { children: ReactNode }) {
   return (
     <div className={"invite-open" + (open ? " open" : "")}>
       <span className="invite-envelope" aria-hidden="true" />
-      <div className="invite-card">{children}</div>
+      <div className="invite-card">
+        {children}
+        <a className="invite-hint" href="#details" onClick={handleClick}>Tap to open <span aria-hidden="true">♡</span></a>
+      </div>
       <a className="invite-link" href="#details" onClick={handleClick} aria-label="Open invitation" />
-      <a className="invite-hint" href="#details" onClick={handleClick}>Tap to open →</a>
       <span className="invite-confetti" aria-hidden="true">
         {confetti.map((index) => {
           const angle = (2 * Math.PI * index) / confetti.length;

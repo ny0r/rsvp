@@ -813,3 +813,20 @@ body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#ffdbea 0%,#fff3
 @media(max-width:600px){
   .step-page .invite-card{padding-top:32px;padding-bottom:32px}
 }
+
+/* Tap to open: a pill button inside the card */
+.invite-card>.invite-hint{z-index:3;align-self:center;gap:8px;margin-top:14px;padding:0 24px;border:3px solid #faf2a8;border-radius:99px;background:#2f4380;color:#fff;font-size:12px;letter-spacing:.12em;box-shadow:0 6px 16px #2f438033;animation:invite-pulse 2s ease-in-out infinite}
+.invite-card>.invite-hint span{color:#ffeb7a;font-size:15px}
+.invite-link{inset:0}
+@keyframes invite-pulse{50%{transform:scale(1.05)}}
+@media(max-height:700px){.invite-card>.invite-hint{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.invite-card>.invite-hint{animation:none}}
+
+/* Pastel yellow accents */
+.step-page .invite-card .eyebrow{align-self:center;padding:4px 12px;border-radius:99px;background:#faf2a8}
+.step-page .invite-card .invite-name{align-self:center;padding:0 16px;background:linear-gradient(transparent 62%,#faf2a8 62% 92%,transparent 92%)}
+.step-dots a[aria-current=step]::before{box-shadow:0 0 0 3px #faf2a8}
+.detail-item:nth-child(even) .detail-icon{background:#fdf6bd}
+.countdown-unit:nth-child(even){background:#fdf6bd}
+.good-to-know-card{border-color:#f3e68c;background:#fffce3}
+.step-page .rsvp-panel{border-top:5px solid #faf2a8}
