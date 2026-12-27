@@ -830,3 +830,22 @@ body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#ffdbea 0%,#fff3
 .countdown-unit:nth-child(even){background:#fdf6bd}
 .good-to-know-card{border-color:#f3e68c;background:#fffce3}
 .step-page .rsvp-panel{border-top:5px solid #faf2a8}
+
+/* Three main colors: pastel blue, pink, and yellow for whatever should stand out */
+body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#c4e2fa 0%,#dceefc 30%,#ffe0ee 70%,#ffcbe1 100%)}
+.invite-envelope{background-color:#a4d1f2}
+.step-page .invite-card{border:6px solid #ffcbe1}
+.invite-card>.invite-hint,.step-page .primary-link,.step-page .details-card .event-links a,.submit-button,.step-page .submit-button{border:2px solid #f2cf3c;background:#ffe45c;color:#2f4380;box-shadow:0 6px 16px #e0b80040}
+.invite-card>.invite-hint span{color:#d9619a}
+.step-page .invite-card .eyebrow{background:#ffeb7a}
+.step-page .invite-card .invite-name{background:linear-gradient(transparent 55%,#ffeb7a 55% 94%,transparent 94%)}
+.step-dots a::before{background:#fff}
+.step-dots a[aria-current=step]::before{background:#ffe45c;box-shadow:0 0 0 2px #e9c31f}
+.details-card,.countdown-card,.rsvp-panel{border:3px solid #ffcbe1}
+.detail-item .detail-icon,.detail-item:nth-child(n) .detail-icon{background:#d0e6f7}
+.detail-item:nth-child(even) .detail-icon{background:#ffcbe1}
+.countdown-unit,.countdown-unit:nth-child(n){background:#ffeb7a}
+.good-to-know-card{border:3px solid #a4d1f2;background:#eaf5fd}
+.step-page .rsvp-panel{border-top:8px solid #ffe45c}
+.step-page .secondary-link{border:2px solid #a4d1f2;background:#d0e6f7}
+.attendance-option.selected{border-color:#f2cf3c;background:#fff6bf}
