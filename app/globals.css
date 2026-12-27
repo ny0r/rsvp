@@ -739,3 +739,37 @@ body,.admin-shell,.auth-shell{background:linear-gradient(160deg,var(--w-pink) 0%
   .invite-open{width:400px}
   .invite-card{min-height:min(520px,calc(100svh - 230px))}
 }
+
+/* Readability and touch comfort */
+a,button,summary,label{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #2f4380;outline-offset:3px}
+a:active,button:active{filter:brightness(.94)}
+.topbar .brand{min-height:44px}
+.step-dots a{width:44px;height:44px;margin:-8px -6px}
+.step-page .footer a{display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;color:#4f3d66}
+.step-page .footer span{color:#5c4d63;font-size:12px}
+.invite-hint{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-top:6px;padding-bottom:6px}
+.step-page .primary-link,.step-page .secondary-link,.step-page .details-card .event-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:12px}
+.step-page .good-to-know-card summary{min-height:44px;margin-top:-6px;margin-bottom:-6px}
+.step-page .good-to-know-card a{display:inline-flex;align-items:center;min-height:44px}
+.step-page .detail-label,.step-page .good-to-know-label{font-size:12px;letter-spacing:.08em}
+.step-page .countdown-unit strong{color:#2f4380}
+.step-page .countdown-unit span{color:#3f2440;font-size:11px;letter-spacing:.04em}
+.step-page .form-step,.step-page .rsvp-form .privacy-note{font-size:12px}
+/* 16px fields stop phones from zooming in when a guest taps them */
+.step-page .rsvp-form .field-group input,.step-page .rsvp-form .field-group textarea,.step-page .rsvp-form .field-group select{min-height:44px;font-size:16px}
+.step-page .form-back{min-height:44px;margin:-6px 0}
+.step-page .retry-verification{min-height:44px}
+@media(max-width:600px) and (max-height:660px){
+  .step-page .details-card{padding:10px 12px}
+  .step-page .details-card .section-heading{margin-bottom:6px}
+  .step-page .details-grid{gap:6px 10px}
+  .step-page .countdown-row .countdown-card{padding:8px}
+  .step-page .countdown-card h3{margin-bottom:4px}
+  .step-page .good-to-know-card{margin-top:6px;padding:6px 14px}
+  .step-page .step-actions{padding:8px 0}
+}
+@media(min-width:901px) and (max-height:700px){
+  .step-page .rsvp-panel{padding-top:6px;padding-bottom:6px}
+  .step-page .rsvp-form,.step-page .form-part{gap:6px}
+}
