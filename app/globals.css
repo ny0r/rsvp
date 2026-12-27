@@ -45,7 +45,7 @@ button{text-align:center}
 .stats-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 
 /* Pastel gradient background */
-body{min-height:100vh;background:linear-gradient(135deg, #e6d8f8 0%, #fbdce8 35%, #fde8d7 65%, #d9ecfb 100%)}
+body{min-height:100vh;min-height:100svh;background:linear-gradient(135deg, #e6d8f8 0%, #fbdce8 35%, #fde8d7 65%, #d9ecfb 100%)}
 .admin-shell,.auth-shell{background:transparent}
 
 /* Dropdowns */
@@ -532,7 +532,7 @@ body{font-family:var(--font-poppins),sans-serif}
 .envelope-flap{z-index:3;left:0;top:0;width:100%;height:96px;background:#d9cbe3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s ease,z-index 0s .25s}
 .envelope-seal{z-index:4;left:calc(50% - 23px);top:70px;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;line-height:46px;transition:opacity .2s}
 .envelope-hint{color:#716478;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;animation:envelope-pulse 2s ease-in-out infinite}
-.envelope.open .envelope-flap{z-index:0;transform:rotateX(180deg)}
+.envelope.open .envelope-flap{z-index:0;transform:rotateX(180deg) scaleY(.5)}
 .envelope.open .envelope-seal{opacity:0}
 .envelope.open .envelope-letter{transform:translateY(-62px)}
 .envelope-art i{position:absolute;z-index:5;left:50%;top:45%;width:8px;height:12px;border-radius:2px;background:#e9b879;opacity:0}
