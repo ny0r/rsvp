@@ -41,6 +41,13 @@ type HomePageProps = {
   searchParams: Promise<{ invite?: string | string[] }>;
 };
 
+// Shrinks front card text that is longer than what comfortably fits, down to 60% of its normal size.
+function fitText(text: string | null | undefined, comfortable: number) {
+  const length = text?.trim().length ?? 0;
+  if (length <= comfortable) return undefined;
+  return { zoom: Math.max(0.6, Math.sqrt(comfortable / length)), overflowWrap: "anywhere" as const };
+}
+
 export default async function HomePage({ searchParams }: HomePageProps) {
   const params = await searchParams;
   const invitationToken = typeof params.invite === "string" ? params.invite : null;
@@ -147,19 +154,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <Envelope>
             <FlowerBorder />
             {coverPhoto && <img className="invite-photo" src={coverPhoto} alt={"Photo of " + (settings?.celebrant_name?.trim() || "the celebrant")} />}
-            <p className="eyebrow">{cover?.cover_badge || "YOU'RE ON THE GUEST LIST"}</p>
-            <h1 id="hero-title">{cover?.cover_headline_1 || "A little party."}<br /><em>{cover?.cover_headline_2 || "A lot of love."}</em></h1>
-            <p className="hero-subtitle">{cover?.cover_message || `Come celebrate ${displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.`}</p>
-            {settings?.celebrant_name?.trim() && <p className="invite-name">{displayDetails.title}</p>}
+            <p className="eyebrow" style={fitText(cover?.cover_badge, 28)}>{cover?.cover_badge || "YOU'RE ON THE GUEST LIST"}</p>
+            <h1 id="hero-title"><span style={fitText(cover?.cover_headline_1, 18)}>{cover?.cover_headline_1 || "A little party."}</span><br /><em style={fitText(cover?.cover_headline_2, 18)}>{cover?.cover_headline_2 || "A lot of love."}</em></h1>
+            <p className="hero-subtitle" style={fitText(cover?.cover_message, 90)}>{cover?.cover_message || `Come celebrate ${displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.`}</p>
+            {settings?.celebrant_name?.trim() && <p className="invite-name" style={fitText(displayDetails.title, 14)}>{displayDetails.title}</p>}
             {(settings?.event_date || settings?.venue_name) && (
               <p className="hero-when">
                 {formatEventDate(settings?.event_date) && <strong>{formatEventDate(settings?.event_date)}</strong>}
-                <span>{[formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
+                <span style={fitText(settings?.venue_name, 22)}>{[formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
               </p>
             )}
-            {settings?.venue_address?.trim() && <p className="invite-address">{settings.venue_address.trim()}</p>}
+            {settings?.venue_address?.trim() && <p className="invite-address" style={fitText(settings.venue_address, 60)}>{settings.venue_address.trim()}</p>}
             {formatEventDate(settings?.rsvp_deadline) && <p className="invite-rsvp">Kindly RSVP by {formatEventDate(settings?.rsvp_deadline)}</p>}
-            <p className="hero-note">{cover?.cover_closing || "A day to remember, shared with you."}</p>
+            <p className="hero-note" style={fitText(cover?.cover_closing, 48)}>{cover?.cover_closing || "A day to remember, shared with you."}</p>
           </Envelope>
         </section>
         <footer className="footer">
