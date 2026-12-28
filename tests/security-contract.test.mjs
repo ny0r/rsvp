@@ -362,17 +362,16 @@ test("RSVP heading stays anchored while the attendance form expands", async () =
 });
 
 
-test("birthday typography loads Fredoka for headings and Poppins for readable interface text", async () => {
+test("birthday typography loads Pacifico for headings and Quicksand for readable interface text", async () => {
   const layout = await read("../app/layout.tsx");
   const css = await read("../app/globals.css");
-  assert.match(layout, /import \{ Fredoka, Poppins \} from "next\/font\/google"/);
-  assert.match(layout, /variable: "--font-fredoka"/);
-  assert.match(layout, /variable: "--font-poppins"/);
-  assert.match(layout, /fredoka\.variable.*poppins\.variable/);
-  assert.match(css, /body\{[^}]*font-family:var\(--font-poppins\),sans-serif/);
-  assert.match(css, /var\(--font-fredoka\),sans-serif/);
+  assert.match(layout, /import \{ Pacifico, Quicksand \} from "next\/font\/google"/);
+  assert.match(layout, /variable: "--font-script"/);
+  assert.match(layout, /variable: "--font-body"/);
+  assert.match(layout, /script\.variable.*body\.variable/);
+  assert.match(css, /body\{[^}]*font-family:var\(--font-body\),sans-serif/);
+  assert.match(css, /var\(--font-script\),cursive/);
 });
-
 
 test("public RSVP Turnstile uses flexible sizing and a full-width responsive container", async () => {
   const challenge = await read("../components/turnstile-challenge.tsx");
