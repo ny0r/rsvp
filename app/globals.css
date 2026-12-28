@@ -1267,3 +1267,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page:has(>.rsvp-section)>.step-actions{padding:8px 0}
 }
 @media (min-width:601px) and (max-width:900px){.step-page .rsvp-section{display:block;width:100%}.step-page .rsvp-panel{margin:0 auto}}
+/* Move and zoom the front page photo before saving */
+.photo-crop{position:relative;width:220px;height:220px;overflow:hidden;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #f5a0c4;cursor:grab;touch-action:none;user-select:none}
+.photo-crop:active{cursor:grabbing}
+.photo-crop img{position:absolute;max-width:none;pointer-events:none}
+.photo-zoom{display:flex;align-items:center;gap:10px;width:min(260px,100%)}
+.photo-zoom input{flex:1;min-width:0;accent-color:#c94f87}
+.photo-zoom button{width:44px;height:44px;flex:none;border:1px solid #a4d1f2;border-radius:12px;background:#fff;color:#2f4380;font:700 20px var(--font-body),sans-serif;cursor:pointer}
