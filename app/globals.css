@@ -1076,3 +1076,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .photo-preview{width:110px;height:110px;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #f5a0c4}
 .photo-actions{display:flex;gap:10px}
 .photo-actions .submit-button{width:auto;min-height:44px;margin:0;padding-inline:22px}
+/* With a photo the card needs more height and breathing room */
+.step-page .invite-card:has(.invite-photo){min-height:min(680px,calc((100svh - 130px)/var(--z,1)))!important;justify-content:center;padding-top:40px;padding-bottom:40px}
+.invite-card:has(.invite-photo) .invite-photo{margin-bottom:14px}
+.invite-card:has(.invite-photo) h1{margin-block:8px}
+.invite-card:has(.invite-photo) .invite-name{margin-block:6px}
+.invite-card:has(.invite-photo) .hero-when{margin-block:8px;line-height:1.9}
+.invite-card:has(.invite-photo) .invite-rsvp{margin-block:8px 6px}
+.invite-card:has(.invite-photo) .invite-hint{margin-top:14px}
+@media (max-width:600px) and (max-height:700px){
+  .step-page .invite-card:has(.invite-photo){padding-top:28px;padding-bottom:28px}
+}
