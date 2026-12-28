@@ -1139,3 +1139,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page .invite-card{--gap:5px}
   .step-page .invite-card>.invite-name{font-size:34px}
 }
+/* Tighter card so it stays clear of "Host sign in" */
+.step-page .invite-card{--gap:clamp(5px,1.05svh,10px)}
+.step-page .invite-card:has(.invite-photo){min-height:min(620px,calc((100svh - 170px)/var(--z,1)))!important;padding-top:28px;padding-bottom:28px}
+@media (max-height:720px){
+  .step-page .invite-card{--gap:4px}
+  .step-page .invite-card:has(.invite-photo){padding-top:14px;padding-bottom:14px}
+}
+/* Photo picker button in the site's style */
+.photo-editor input[type=file]{font:500 13px var(--font-poppins),sans-serif;color:var(--muted)}
+.photo-editor input[type=file]::file-selector-button{min-height:44px;margin-right:12px;padding:0 18px;border:1px solid #a4d1f2;border-radius:12px;background:#fff;color:#2f4380;font:700 13px var(--font-poppins),sans-serif;cursor:pointer}
+.photo-editor input[type=file]::file-selector-button:hover{background:#d0e6f7}
+.photo-editor input[type=file]:focus-visible::file-selector-button{outline:3px solid #2f4380;outline-offset:2px}
