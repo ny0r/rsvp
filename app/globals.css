@@ -832,7 +832,7 @@ body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#ffdbea 0%,#fff3
 .step-page .rsvp-panel{border-top:5px solid #faf2a8}
 
 /* Three main colors: pastel blue, pink, and yellow for whatever should stand out */
-body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#c4e2fa 0%,#dceefc 30%,#ffe0ee 70%,#ffcbe1 100%)}
+body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#fff3a6 0%,#fff7c9 30%,#ffe0ee 70%,#ffcbe1 100%)}
 .invite-envelope{background-color:#a4d1f2}
 .step-page .invite-card{border:6px solid #ffcbe1}
 .invite-card>.invite-hint,.step-page .primary-link,.step-page .details-card .event-links a,.submit-button,.step-page .submit-button{border:2px solid #f2cf3c;background:#ffe45c;color:#2f4380;box-shadow:0 6px 16px #e0b80040}
