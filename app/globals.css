@@ -1054,3 +1054,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page .rsvp-form textarea{height:48px}
 }
 @media (max-width:600px) and (max-height:700px){.step-page .rsvp-form textarea{height:50px}}
+
+/* Host page: keep "Joyfully accepting" clear of the blue background */
+.stats-grid .stat-card:nth-child(2){background:#f8bdd5;border-color:#dc6f9f}
+.saved-dialog .secondary-link{width:100%;min-height:44px}

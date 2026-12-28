@@ -19,6 +19,7 @@ import { InvitationManager, type ManagedGuestInvitation } from "@/components/inv
 import { DatePicker, TimePicker } from "@/components/picker";
 import { requireAdmin } from "@/lib/admin-auth";
 import { daysLeftToReply } from "@/lib/event";
+import { SavedDialog } from "@/components/saved-dialog";
 
 type Props = {
   searchParams: Promise<{
@@ -198,7 +199,7 @@ export default async function AdminPage({ searchParams }: Props) {
           {params.error === "event-wording" && <p className="form-message error-message" role="alert">Event details were saved, but the front page wording was not. Please try again.</p>}
           {coverResult.error && <p className="form-message error-message" role="alert">The front page wording could not be loaded. Run the editable cover text migration in Supabase.</p>}
           {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
-          {params.success === "event-saved" && <p className="form-message success-message" role="status">Event details saved. The public invitation has been updated.</p>}
+          {params.success === "event-saved" && <SavedDialog title="Saved!" message="Your invitation has been updated." />}
           {eventSettingsResult.error && <p className="form-message error-message" role="alert">Event details could not be loaded. Check the event settings migration and public read policy.</p>}
           <form action={updateEventSettings} className="event-settings-form">
             <div className="event-settings-grid">
