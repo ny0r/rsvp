@@ -262,8 +262,8 @@ export default async function AdminPage({ searchParams }: Props) {
                 <textarea id="event-parking-landmark" name="parkingLandmark" rows={2} maxLength={240} defaultValue={eventSettings?.parking_landmark ?? ""} />
               </div>
               <div className="event-settings-field">
-                <label htmlFor="event-host-contact-number">Host contact number</label>
-                <input id="event-host-contact-number" name="hostContactNumber" type="tel" maxLength={40} autoComplete="tel" defaultValue={eventSettings?.host_contact_number ?? ""} />
+                <label htmlFor="event-host-contact-number">Host contact (Messenger link or phone)</label>
+                <input id="event-host-contact-number" name="hostContactNumber" type="text" maxLength={40} autoComplete="off" placeholder="m.me/yourusername" defaultValue={eventSettings?.host_contact_number ?? ""} />
               </div>
               <div className="event-settings-field">
                 <label htmlFor="event-rsvp-deadline">Please reply by</label>

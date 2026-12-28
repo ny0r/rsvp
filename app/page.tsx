@@ -115,15 +115,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     { label: "Please reply by", value: displayDetails.deadline, icon: "heart" as const }
   ];
   const contactNumber = settings?.host_contact_number?.trim() || "";
+  // Accepts "m.me/name" or a Facebook profile link and turns it into a Messenger link.
+  const messengerName = contactNumber.match(/^(?:https?:\/\/)?(?:www\.)?(?:m\.me|facebook\.com)\/([A-Za-z0-9.]+)\/?$/i)?.[1];
   const contactDigits = contactNumber.replace(/\D/g, "");
-  const contactHref = contactDigits.length >= 7 && contactDigits.length <= 15
+  const contactHref = messengerName ? "https://m.me/" + messengerName : contactDigits.length >= 7 && contactDigits.length <= 15
     ? "tel:" + contactNumber.replace(/[^\d+]/g, "")
     : null;
   const goodToKnowItems = [
     { label: "Dress code", icon: "shirt" as const, value: settings?.dress_code?.trim() || "", href: null },
     { label: "Gift preference", icon: "gift" as const, value: settings?.gift_preference?.trim() || "", href: null },
     { label: "Parking / landmark", icon: "pin" as const, value: settings?.parking_landmark?.trim() || "", href: null },
-    { label: "Host contact", icon: "phone" as const, value: contactNumber, href: contactHref }
+    { label: "Host contact", icon: "phone" as const, value: messengerName ? "Message on Messenger" : contactNumber, href: contactHref }
   ].filter((item) => item.value);
   return (
     <main className="site-shell">
