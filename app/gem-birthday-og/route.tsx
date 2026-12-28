@@ -36,14 +36,14 @@ export async function GET() {
         <div key={left + "-" + top} style={{ position: "absolute", left, top, display: "flex", fontSize: size, transform: `rotate(${tilt}deg)` }}>{emoji}</div>
       ))}
       <div style={{
-        width: 760, height: 500, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+        width: 760, height: 530, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
         borderRadius: 44, background: "#fffdf8", border: "6px solid #f7cadd",
         boxShadow: "0 24px 60px rgba(47,67,128,.18)", textAlign: "center"
       }}>
-        <div style={{ display: "flex", fontSize: 86 }}>💎</div>
+        <div style={{ display: "flex", fontSize: 68 }}>💎</div>
         <div style={{ display: "flex", alignItems: "center", marginTop: 8, fontSize: 30, letterSpacing: 6, color: "#5b6c9c" }}>YOU’RE INVITED TO</div>
-        <div style={{ display: "flex", marginTop: 4, fontFamily: "Pacifico", fontSize: 82 }}>Gem’s Birthday</div>
-        <div style={{ display: "flex", alignItems: "center", marginTop: 26, padding: "16px 40px", borderRadius: 999, background: "#ffee9c", fontSize: 40 }}>
+        <div style={{ display: "flex", marginTop: 4, fontFamily: "Pacifico", fontSize: 82, lineHeight: 1.35 }}>Gem’s Birthday</div>
+        <div style={{ display: "flex", alignItems: "center", marginTop: 28, padding: "14px 40px", borderRadius: 999, background: "#ffee9c", fontSize: 40 }}>
           <span style={{ display: "flex", marginRight: 18 }}>✨</span>
           {shareDate || "Tap to RSVP"}
           <span style={{ display: "flex", marginLeft: 18 }}>✨</span>
