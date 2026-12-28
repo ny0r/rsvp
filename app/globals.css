@@ -1128,3 +1128,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .step-page>.step-actions{padding:8px 0}
   .step-page .details-card{padding-top:10px;padding-bottom:10px}
 }
+/* Front card: one even gap between the lines, and a large name */
+.step-page .invite-card{--gap:clamp(7px,1.6svh,15px);justify-content:center}
+.step-page .invite-card>:is(.invite-photo,.eyebrow,h1,.hero-subtitle,.invite-name,.hero-when,.invite-address,.invite-rsvp,.hero-note,.invite-hint){margin-top:0!important;margin-bottom:var(--gap)!important}
+.step-page .invite-card>.invite-hint{margin-bottom:0!important}
+.step-page .invite-card .hero-when{line-height:1.5}
+.step-page .invite-card>.invite-name{font-size:clamp(38px,6.4svh,60px);line-height:1.1}
+@media (max-width:600px){.step-page .invite-card>.invite-name{font-size:clamp(36px,6svh,48px)}}
+@media (max-height:720px){
+  .step-page .invite-card{--gap:5px}
+  .step-page .invite-card>.invite-name{font-size:34px}
+}
