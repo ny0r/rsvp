@@ -78,6 +78,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     .eq("id", 1)
     .maybeSingle();
 
+  // Read on its own so the page still loads before the photo column is added.
+  const { data: photoRow } = await supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle();
+  const coverPhoto: string | null = photoRow?.cover_photo ?? null;
   const displayDetails = {
     title: settings?.celebrant_name?.trim() || eventPlaceholders.title,
     date: formatEventDate(settings?.event_date) || eventPlaceholders.date,
@@ -143,6 +146,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <section className="hero" id="top" aria-labelledby="hero-title">
           <Envelope>
             <FlowerBorder />
+            {coverPhoto && <img className="invite-photo" src={coverPhoto} alt={"Photo of " + (settings?.celebrant_name?.trim() || "the celebrant")} />}
             <p className="eyebrow">{cover?.cover_badge || "YOU'RE ON THE GUEST LIST"}</p>
             <h1 id="hero-title">{cover?.cover_headline_1 || "A little party."}<br /><em>{cover?.cover_headline_2 || "A lot of love."}</em></h1>
             <p className="hero-subtitle">{cover?.cover_message || `Come celebrate ${displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.`}</p>

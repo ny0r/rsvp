@@ -21,6 +21,7 @@ import { DatePicker, TimePicker } from "@/components/picker";
 import { requireAdmin } from "@/lib/admin-auth";
 import { daysLeftToReply } from "@/lib/event";
 import { SavedDialog } from "@/components/saved-dialog";
+import { PhotoEditor } from "@/components/photo-editor";
 
 type Props = {
   searchParams: Promise<{
@@ -90,6 +91,8 @@ export default async function AdminPage({ searchParams }: Props) {
     .eq("id", 1)
     .maybeSingle();
   const coverText = coverResult.data;
+  const photoResult = await supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle();
+  const coverPhoto: string | null = photoResult.data?.cover_photo ?? null;
 
   const rows = rowsResult.data ?? [];
   const hostEmails = hostEmailsResult.data ?? [];
@@ -202,6 +205,10 @@ export default async function AdminPage({ searchParams }: Props) {
           {params.error === "event-save" && <p className="form-message error-message" role="alert">Event details could not be saved. Please try again.</p>}
           {params.success === "event-saved" && <SavedDialog title="Saved!" message="Your invitation has been updated." />}
           {eventSettingsResult.error && <p className="form-message error-message" role="alert">Event details could not be loaded. Check the event settings migration and public read policy.</p>}
+          {params.error === "event-photo" && <p className="form-message error-message" role="alert">The photo could not be saved. Save your event details once, then try the photo again.</p>}
+          {photoResult.error
+            ? <p className="form-message error-message" role="alert">To add a front page photo, run the cover photo SQL in Supabase first.</p>
+            : <PhotoEditor key={coverPhoto?.length ?? 0} photo={coverPhoto} />}
           <form action={updateEventSettings} className="event-settings-form">
             <div className="event-settings-grid">
               {!coverResult.error && (

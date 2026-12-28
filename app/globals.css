@@ -1058,3 +1058,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 /* Host page: keep "Joyfully accepting" clear of the blue background */
 .stats-grid .stat-card:nth-child(2){background:#f8bdd5;border-color:#dc6f9f}
 .saved-dialog .secondary-link{width:100%;min-height:44px}
+
+/* Front card photo */
+.invite-card .invite-photo{width:clamp(72px,15svh,150px);aspect-ratio:1;flex:none;margin:0 auto 8px;border:4px solid #fff;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #f5a0c4}
+.invite-card:has(.invite-photo) .eyebrow{margin-top:0}
+@media (max-height:760px){
+  .invite-card:has(.invite-photo) .hero-note{display:none}
+  .invite-card:has(.invite-photo) h1{font-size:28px;margin-block:4px}
+}
+@media (max-height:700px){
+  .invite-card:has(.invite-photo) .invite-address,.invite-card:has(.invite-photo) .hero-subtitle{display:none}
+}
+.photo-editor{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.photo-editor>*{margin:0}
+.photo-editor label{font-size:12px;font-weight:700}
+.photo-editor input[type=file]{max-width:100%}
+.photo-preview{width:110px;height:110px;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #f5a0c4}
+.photo-actions{display:flex;gap:10px}
+.photo-actions .submit-button{width:auto;min-height:44px;margin:0;padding-inline:22px}

@@ -189,6 +189,25 @@ export async function updateEventSettings(formData: FormData) {
   redirect("/admin?success=event-saved#event-settings");
 }
 
+export async function updateCoverPhoto(formData: FormData) {
+  const remove = formData.get("remove") === "1";
+  const photo = formData.get("photo");
+  if (!remove && (typeof photo !== "string" || photo.length > 200000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo))) {
+    redirect("/admin?error=event-photo#event-settings");
+  }
+
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.from("rsvp_event_settings")
+    .update({ cover_photo: remove ? null : String(photo), updated_at: new Date().toISOString() })
+    .eq("id", 1)
+    .select("id");
+  if (error || !data?.length) redirect("/admin?error=event-photo#event-settings");
+
+  revalidatePath("/", "page");
+  revalidatePath("/admin");
+  redirect("/admin?success=event-saved#event-settings");
+}
+
 export async function updateAttendance(formData: FormData) {
   const id = formData.get("id");
   const attendingValue = formData.get("attending");
