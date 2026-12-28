@@ -1251,3 +1251,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 :is(.hero h1,.hero h1 em,.invite-card h1,.invite-card h1 em,.invite-name,.section-heading h2,.details-intro h3,.rsvp-intro h2,.rsvp-intro h2 em,.form-heading h3,.auth-card h1,.admin-heading-row h1,.admin-heading h1,.response-heading h2,.empty-state h3,.host-access-heading h2,.countdown-card h2,.countdown-card h3,.rsvp-complete h3,.admin-fold>summary h2,.good-to-know-card h2,.confirm-dialog h3){font-family:var(--font-script),cursive!important;font-weight:400!important;font-style:normal!important;letter-spacing:0!important}
 .step-page .invite-card h1{line-height:1.35}
 .step-page .invite-card>.invite-name{line-height:1.45}
+
+/* Quicksand is light, so the small lines on the front card are darker and bolder */
+.step-page .invite-card :is(.hero-subtitle,.invite-address){color:#4a4458;font-weight:600}
+.step-page .invite-card :is(.hero-note,.invite-rsvp){font-weight:700}
+.step-page .invite-card .hero-note{color:#7a2f55}
+/* RSVP at tablet width: compact enough to fit one screen */
+@media (min-width:601px) and (max-width:900px){
+  .step-page .rsvp-section{padding-top:0;padding-bottom:0;gap:8px}
+  .step-page .rsvp-intro{display:none}
+  .step-page .rsvp-panel{width:min(520px,100%);margin-inline:auto;padding-top:14px;padding-bottom:14px}
+  .step-page .rsvp-form{gap:7px}
+  .step-page .rsvp-form .field-hint,.step-page .rsvp-form .privacy-note,.step-page .rsvp-form .form-step,.step-page .rsvp-form .attendance-option small{display:none}
+  .step-page .rsvp-form textarea{min-height:0;height:56px}
+  .step-page:has(>.rsvp-section)>.step-actions{padding:8px 0}
+}
+@media (min-width:601px) and (max-width:900px){.step-page .rsvp-section{display:block;width:100%}.step-page .rsvp-panel{margin:0 auto}}

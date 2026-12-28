@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getShareDate } from "@/lib/share-preview";
 
@@ -20,11 +22,15 @@ const DECORATIONS: [string, number, number, number, number][] = [
 
 export async function GET() {
   const shareDate = await getShareDate();
+  // Same fonts as the site. The image renderer needs the font files themselves.
+  const [pacifico, quicksand] = await Promise.all(
+    ["pacifico.ttf", "quicksand.ttf"].map((file) => readFile(join(process.cwd(), "app/gem-birthday-og", file)))
+  );
   return new ImageResponse(
     <div style={{
       width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
       position: "relative", background: "linear-gradient(135deg, #c9e4fb 0%, #fdf1f6 50%, #ffcde0 100%)",
-      color: "#2f4380", fontFamily: "Arial, sans-serif"
+      color: "#2f4380", fontFamily: "Quicksand"
     }}>
       {DECORATIONS.map(([emoji, left, top, size, tilt]) => (
         <div key={left + "-" + top} style={{ position: "absolute", left, top, display: "flex", fontSize: size, transform: `rotate(${tilt}deg)` }}>{emoji}</div>
@@ -36,7 +42,7 @@ export async function GET() {
       }}>
         <div style={{ display: "flex", fontSize: 86 }}>💎</div>
         <div style={{ display: "flex", alignItems: "center", marginTop: 8, fontSize: 30, letterSpacing: 6, color: "#5b6c9c" }}>YOU’RE INVITED TO</div>
-        <div style={{ display: "flex", marginTop: 12, fontSize: 92, letterSpacing: -2 }}>Gem’s Birthday</div>
+        <div style={{ display: "flex", marginTop: 4, fontFamily: "Pacifico", fontSize: 82 }}>Gem’s Birthday</div>
         <div style={{ display: "flex", alignItems: "center", marginTop: 26, padding: "16px 40px", borderRadius: 999, background: "#ffee9c", fontSize: 40 }}>
           <span style={{ display: "flex", marginRight: 18 }}>✨</span>
           {shareDate || "Tap to RSVP"}
@@ -44,6 +50,13 @@ export async function GET() {
         </div>
       </div>
     </div>,
-    { width: 1200, height: 630 }
+    {
+      width: 1200,
+      height: 630,
+      fonts: [
+        { name: "Quicksand", data: quicksand, weight: 700, style: "normal" },
+        { name: "Pacifico", data: pacifico, weight: 400, style: "normal" }
+      ]
+    }
   );
 }
