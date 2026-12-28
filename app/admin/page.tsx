@@ -13,6 +13,7 @@ import {
 } from "@/app/admin/actions";
 import { DeleteHostEmailForm } from "@/components/delete-host-email-form";
 import { CopyInviteButton } from "@/components/copy-invite-button";
+import { ShareInviteButton } from "@/components/share-invite-button";
 import { DeleteRsvpForm } from "@/components/delete-rsvp-form";
 import { GemLogo } from "@/components/gem-logo";
 import { InvitationManager, type ManagedGuestInvitation } from "@/components/invitation-manager";
@@ -113,7 +114,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="admin-content">
         <div className="admin-heading-row">
           <div><p className="eyebrow">PRIVATE EVENT MANAGEMENT</p><h1>Guest responses</h1><p>Review replies and keep the guest list up to date.</p></div>
-          <div className="admin-top-actions admin-heading-actions"><CopyInviteButton /><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
+          <div className="admin-top-actions admin-heading-actions"><ShareInviteButton /><CopyInviteButton /><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
         </div>
 
         {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "add" ? "That guest could not be added. Check that the add-guest migration has been run in Supabase." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
