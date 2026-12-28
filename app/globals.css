@@ -1087,3 +1087,44 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 @media (max-width:600px) and (max-height:700px){
   .step-page .invite-card:has(.invite-photo){padding-top:28px;padding-bottom:28px}
 }
+/* In-between widths (narrowed desktop window, tablet): details in two compact columns */
+@media (min-width:601px) and (max-width:900px){
+  .step-page:has(>.event-section){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center;column-gap:14px;min-height:calc(100svh - 120px)}
+  .step-page[hidden]:has(>.event-section){display:none}
+  .step-page>.event-section{grid-column:1;grid-row:1/span 2;align-self:center;padding:0}
+  .step-page>.countdown-row{grid-column:2;grid-row:1;align-self:end;padding:0}
+  .step-page>.countdown-row:has(+.step-actions){grid-row:1/span 2;align-self:center}
+  .step-page>.good-to-know-section{grid-column:2;grid-row:2;align-self:start;padding:0}
+  .step-page>.step-actions{grid-column:1/-1;padding:12px 0}
+  .step-page .details-card{padding:14px}
+  .step-page .details-card .section-heading{margin:0 0 10px;padding-bottom:8px}
+  .step-page .details-card .section-heading h2{margin:0;font-size:22px}
+  .step-page .details-card .section-heading>p:last-child,.step-page .details-intro{display:none}
+  .step-page .details-card .details-grid{grid-template-columns:1fr;justify-content:stretch;gap:8px;padding:0 0 10px}
+  .step-page .details-card .detail-item{gap:8px;min-width:0}
+  .step-page .details-card .detail-item strong{overflow-wrap:anywhere}
+  .step-page .details-card .detail-icon{width:28px;height:28px;flex:0 0 28px}
+  .step-page .details-card .event-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .step-page .countdown-row .countdown-card{margin:0;padding:12px}
+  .step-page .countdown-card h2,.step-page .countdown-card h3{font-size:18px}
+  .step-page .good-to-know-card{margin-top:10px;padding:10px}
+  .step-page .notes-card h2{margin-bottom:6px;font-size:18px}
+  .step-page .notes-card .note-icon,.step-page .notes-card>.eyebrow{display:none}
+  .step-page .notes-card .note-tile{padding:6px}
+  .step-page .notes-card .note-tile strong,.step-page .notes-card .note-tile a{font-size:13px;overflow-wrap:anywhere}
+}
+/* Short windows: let the front card and details shrink a little more */
+@media (min-width:601px) and (max-height:700px) and (min-height:521px){
+  .step-page .invite-card:has(.invite-photo){padding-top:22px;padding-bottom:22px}
+  .step-page .invite-card:has(.invite-photo) .invite-photo{width:64px;margin-bottom:6px}
+  .step-page .invite-card:has(.invite-photo) :is(h1,.invite-name,.hero-when,.invite-rsvp){margin-block:3px}
+  .step-page .invite-card:has(.invite-photo) .invite-hint{margin-top:6px}
+}
+@media (min-width:901px) and (max-height:700px){
+  .step-page .details-card .details-grid{gap:5px;padding-bottom:6px}
+}
+@media (min-width:601px) and (max-height:720px) and (min-height:521px){
+  .step-page .invite-card:has(.invite-photo){min-height:calc((100svh - 156px)/var(--z,1))!important;padding-top:14px;padding-bottom:14px}
+  .step-page>.step-actions{padding:8px 0}
+  .step-page .details-card{padding-top:10px;padding-bottom:10px}
+}
