@@ -239,6 +239,32 @@ export async function updateDressPhoto(formData: FormData) {
   redirect("/admin?success=event-saved#event-settings");
 }
 
+export async function updateOutfit(formData: FormData) {
+  const side = formData.get("side") === "gents" ? "gents" : "ladies";
+  const remove = formData.get("remove") === "1";
+  const photo = formData.get("photo");
+  const name = optionalText(formData.get("outfit"), 80);
+  const hasPhoto = typeof photo === "string" && photo !== "";
+  if (name === undefined || (hasPhoto && (photo.length > 300000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)))) {
+    redirect("/admin?error=event-outfit#event-settings");
+  }
+
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.from("rsvp_event_settings")
+    .update({
+      [side + "_outfit"]: name,
+      ...(remove ? { [side + "_photo"]: null } : hasPhoto ? { [side + "_photo"]: photo } : {}),
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", 1)
+    .select("id");
+  if (error || !data?.length) redirect("/admin?error=event-outfit#event-settings");
+
+  revalidatePath("/", "page");
+  revalidatePath("/admin");
+  redirect("/admin?success=event-saved#event-settings");
+}
+
 export async function updatePalette(formData: FormData) {
   const colors = String(formData.get("colors") ?? "").split(/[\s,]+/).filter(Boolean).map((c) => "#" + c.replace(/^#/, "").toUpperCase());
   const photo = String(formData.get("photo") ?? "");

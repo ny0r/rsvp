@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, PointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { updateDressPhoto } from "@/app/admin/actions";
+import { updateDressPhoto, updateOutfit } from "@/app/admin/actions";
 
 const LIMIT = 300000;
 
@@ -71,7 +71,11 @@ function cut(image: HTMLImageElement, ratio: number, view: View, size: number) {
   return "";
 }
 
-export function DressPhotoEditor({ photo }: { photo: string | null }) {
+type Outfit = { side: "ladies" | "gents"; title: string; name: string };
+
+// With "outfit", the form saves one side of the outfit guide: its photo and the name shown under it.
+export function DressPhotoEditor({ photo, outfit }: { photo: string | null; outfit?: Outfit }) {
+  const fileId = (outfit?.side ?? "dress") + "-photo-file";
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [shape, setShape] = useState(0);
   const [size, setSize] = useState<number>(1000);
@@ -119,8 +123,11 @@ export function DressPhotoEditor({ photo }: { photo: string | null }) {
   const { wide, tall } = image ? spread(image, ratio, view.zoom) : { wide: 1, tall: 1 };
 
   return (
-    <form action={updateDressPhoto} className="photo-editor">
-      <p className="event-settings-help"><strong>Colorway and dress code photo.</strong> It shows under Good to know on the RSVP page.</p>
+    <form action={outfit ? updateOutfit : updateDressPhoto} className="photo-editor">
+      <p className="event-settings-help">{outfit
+        ? <><strong>{outfit.title}.</strong> Photo and outfit name under “Strictly follow” on the second page.</>
+        : <><strong>Colorway and dress code photo.</strong> It shows under “Strictly follow” on the second page.</>}</p>
+      {outfit && <input type="hidden" name="side" value={outfit.side} />}
       {image ? (
         <>
           <div className="dress-crop" style={{ aspectRatio: ratio, width: `min(100%, ${Math.round(360 * ratio)}px)` }}
@@ -149,12 +156,18 @@ export function DressPhotoEditor({ photo }: { photo: string | null }) {
           <button type="button" className="secondary-link" onClick={() => load(photo)}>Crop or zoom this photo</button>
         </>
       )}
-      <label htmlFor="dress-photo-file">{photo ? "Change photo" : "Choose a photo"}</label>
-      <input id="dress-photo-file" type="file" accept="image/*" onChange={choose} />
+      <label htmlFor={fileId}>{photo ? "Change photo" : "Choose a photo"}</label>
+      <input id={fileId} type="file" accept="image/*" onChange={choose} />
       {error && <p className="form-message error-message" role="alert">{error}</p>}
       <input type="hidden" name="photo" value={picked} />
+      {outfit && (
+        <>
+          <label htmlFor={outfit.side + "-outfit"}>What {outfit.title.toLowerCase()} wear</label>
+          <input id={outfit.side + "-outfit"} name="outfit" type="text" maxLength={80} defaultValue={outfit.name} />
+        </>
+      )}
       <div className="photo-actions">
-        {picked && <button className="submit-button" type="submit">Save photo</button>}
+        {(picked || outfit) && <button className="submit-button" type="submit">{outfit ? "Save " + outfit.title.toLowerCase() : "Save photo"}</button>}
         {photo && !picked && <button className="secondary-link" type="submit" name="remove" value="1">Remove photo</button>}
       </div>
     </form>

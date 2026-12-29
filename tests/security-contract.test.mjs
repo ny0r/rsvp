@@ -546,12 +546,11 @@ test("optional Good to know fields are host-editable and the public card hides w
   assert.match(actions, /parking_landmark: parkingLandmark/);
   assert.match(actions, /host_contact_number: hostContactNumber/);
   assert.match(home, /const hasGoodToKnow = Boolean\(/);
-  assert.match(home, /showKnow=\{hasGoodToKnow\}/);
-  assert.match(home, /href=\{hasGoodToKnow \? "#know" : "#rsvp"\}/);
+  assert.doesNotMatch(home, /showKnow/);
+  assert.match(home, /href="#rsvp"/);
   assert.doesNotMatch(home, /The host will add more details soon\./);
   const pages = await read("../components/invitation-pages.tsx");
-  assert.match(pages, /const visibleSteps = showKnow \? steps : steps\.filter/);
-  assert.match(pages, /requestedHash === "know"/);
+  assert.match(pages, /hash === "know"\) return "details"/);
   assert.match(home, /href=\{item\.href\}/);
   assert.match(migration, /add column if not exists host_contact_number text/);
 });

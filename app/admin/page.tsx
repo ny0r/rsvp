@@ -98,6 +98,8 @@ export default async function AdminPage({ searchParams }: Props) {
   const ageResult = await supabase.from("rsvp_event_settings").select("celebrant_age").eq("id", 1).maybeSingle();
   const dressResult = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
   const dressPhoto: string | null = dressResult.data?.dress_code_photo ?? null;
+  const outfitResult = await supabase.from("rsvp_event_settings").select("ladies_photo, ladies_outfit, gents_photo, gents_outfit").eq("id", 1).maybeSingle();
+  const outfit = outfitResult.data;
   const paletteResult = await supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle();
 
   const rows = rowsResult.data ?? [];
@@ -216,9 +218,18 @@ export default async function AdminPage({ searchParams }: Props) {
             ? <p className="form-message error-message" role="alert">To add a front page photo, run the cover photo SQL in Supabase first.</p>
             : <PhotoEditor key={coverPhoto?.length ?? 0} photo={coverPhoto} />}
           {params.error === "event-dress-photo" && <p className="form-message error-message" role="alert">The dress code photo could not be saved. Save your event details once, then try again.</p>}
-          {dressResult.error
-            ? <p className="form-message error-message" role="alert">To add a dress code photo, run the dress code photo SQL in Supabase first.</p>
-            : <DressPhotoEditor key={dressPhoto?.length ?? 0} photo={dressPhoto} />}
+          {params.error === "event-outfit" && <p className="form-message error-message" role="alert">The outfit could not be saved. Save your event details once, then try again.</p>}
+          {outfitResult.error ? (
+            <>
+              <p className="form-message error-message" role="alert">To add the Ladies and Gentlemen photos, run the outfit guide SQL in Supabase first.</p>
+              {!dressResult.error && <DressPhotoEditor key={dressPhoto?.length ?? 0} photo={dressPhoto} />}
+            </>
+          ) : (
+            <>
+              <DressPhotoEditor key={"ladies" + (outfit?.ladies_photo?.length ?? 0) + (outfit?.ladies_outfit ?? "")} photo={outfit?.ladies_photo ?? null} outfit={{ side: "ladies", title: "Ladies", name: outfit?.ladies_outfit ?? "" }} />
+              <DressPhotoEditor key={"gents" + (outfit?.gents_photo?.length ?? 0) + (outfit?.gents_outfit ?? "")} photo={outfit?.gents_photo ?? null} outfit={{ side: "gents", title: "Gentlemen", name: outfit?.gents_outfit ?? "" }} />
+            </>
+          )}
           {params.error === "event-palette" && <p className="form-message error-message" role="alert">The palette could not be saved. Use 6-digit hex codes, up to 8.</p>}
           {paletteResult.error
             ? <p className="form-message error-message" role="alert">To add a color palette, run the color palette SQL in Supabase first.</p>
@@ -284,10 +295,8 @@ export default async function AdminPage({ searchParams }: Props) {
                 <label htmlFor="event-gift-preference">Gift preference</label>
                 <input id="event-gift-preference" name="giftPreference" type="text" maxLength={160} defaultValue={eventSettings?.gift_preference ?? ""} />
               </div>
-              <div className="event-settings-field event-settings-wide">
-                <label htmlFor="event-parking-landmark">Parking / landmark</label>
-                <textarea id="event-parking-landmark" name="parkingLandmark" rows={2} maxLength={240} defaultValue={eventSettings?.parking_landmark ?? ""} />
-              </div>
+              {/* Parking was removed from the invitation; saving clears any old value. */}
+              <input type="hidden" name="parkingLandmark" value="" />
               <div className="event-settings-field">
                 <label htmlFor="event-host-contact-number">Host contact (Messenger link or phone)</label>
                 <input id="event-host-contact-number" name="hostContactNumber" type="text" maxLength={40} autoComplete="off" placeholder="m.me/yourusername" defaultValue={eventSettings?.host_contact_number ?? ""} />

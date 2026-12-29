@@ -93,6 +93,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const { data: dressRow } = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
   const dressPhoto: string | null = dressRow?.dress_code_photo ?? null;
   const { data: paletteRow } = await supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle();
+  // Read on its own so the page still works before the outfit SQL has been run.
+  const { data: outfitRow } = await supabase.from("rsvp_event_settings").select("ladies_photo, ladies_outfit, gents_photo, gents_outfit").eq("id", 1).maybeSingle();
   const paletteColors: string[] = paletteRow?.palette_colors?.split(",") ?? [];
   const palettePhoto: string | null = paletteRow?.palette_photo ?? null;
   // Read on its own so the page still loads before the age column is added.
@@ -130,11 +132,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const goodToKnowItems = [
     { label: "Dress code", icon: "shirt" as const, value: settings?.dress_code?.trim() || "", href: null },
     { label: "Gift preference", icon: "gift" as const, value: settings?.gift_preference?.trim() || "", href: null },
-    { label: "Parking / landmark", icon: "pin" as const, value: settings?.parking_landmark?.trim() || "", href: null },
     { label: "Host contact", icon: "phone" as const, value: messengerName ? "Message on Messenger" : contactNumber, href: contactHref }
   ].filter((item) => item.value);
+  const outfits = [
+    { label: "Ladies", icon: "female" as const, photo: outfitRow?.ladies_photo ?? null, name: outfitRow?.ladies_outfit?.trim() ?? "" },
+    { label: "Gentlemen", icon: "male" as const, photo: outfitRow?.gents_photo ?? null, name: outfitRow?.gents_outfit?.trim() ?? "" }
+  ].filter((outfit) => outfit.photo || outfit.name);
   const hasGoodToKnow = Boolean(
-    goodToKnowItems.length > 0 || dressPhoto || paletteColors.length > 0 || palettePhoto
+    outfits.length > 0 || goodToKnowItems.length > 0 || dressPhoto || paletteColors.length > 0 || palettePhoto
   );
   return (
     <main className="site-shell">
@@ -147,7 +152,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </header>
 
       <InvitationPages
-        showKnow={hasGoodToKnow}
         invite={
         <>
         <section className="hero" id="top" aria-labelledby="hero-title">
@@ -191,29 +195,31 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         )}
       </div>
 
-      <div className="step-actions">
-        <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
-        <a className="primary-link" href={hasGoodToKnow ? "#know" : "#rsvp"}>
-          {hasGoodToKnow ? "See gift registry" : "RSVP"}<Icon name="right" />
-        </a>
-      </div>
-        </>
-        }
-        know={
-        <>
+      {hasGoodToKnow && (
         <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
           <div className="good-to-know-card notes-card">
             <p className="eyebrow">BEFORE YOU COME</p>
-            <h2 id="good-to-know-heading">Good to know.</h2>
+            <h2 id="good-to-know-heading">Strictly follow</h2>
             {(() => {
-              const title = (icon: "shirt" | "palette" | "gift" | "pin" | "phone", label: string) => (
+              const title = (icon: "shirt" | "palette" | "gift" | "phone", label: string) => (
                 <span className="note-label"><Icon name={icon} /> {label}</span>
               );
-              const [dress, ...others] = ["Dress code", "Gift preference", "Parking / landmark", "Host contact"]
+              const [dress, ...others] = ["Dress code", "Gift preference", "Host contact"]
                 .map((label) => goodToKnowItems.find((item) => item.label === label));
               return (
                 <>
-                  {(dress || dressPhoto) && (
+                  {outfits.length > 0 && (
+                    <div className="outfits">
+                      {outfits.map((outfit) => (
+                        <div className={"info-section outfit outfit-" + outfit.icon} key={outfit.label}>
+                          <span className="note-label"><Icon name={outfit.icon} /> {outfit.label}</span>
+                          {outfit.photo && <img className="dress-photo" src={outfit.photo} alt={outfit.label + " outfit guide"} />}
+                          {outfit.name && <strong>{outfit.name}</strong>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {outfits.length === 0 && (dress || dressPhoto) && (
                     <div className="info-section">
                       {title("shirt", "Dress code")}
                       {dressPhoto && <img className="dress-photo" src={dressPhoto} alt="Colorway and dress code guide" />}
@@ -229,7 +235,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   )}
                   {others.map((item) => item && (
                     <div className="info-section" key={item.label}>
-                      {title(item.icon as "gift" | "pin" | "phone", item.label)}
+                      {title(item.icon as "gift" | "phone", item.label)}
                       {item.href ? <a className="primary-link contact-button" href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
                     </div>
                   ))}
@@ -238,9 +244,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             })()}
           </div>
         </section>
+      )}
 
       <div className="step-actions">
-        <a className="secondary-link" href="#details"><Icon name="left" />Back</a>
+        <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
         <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>
       </div>
         </>
@@ -263,7 +270,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </section>
 
       <div className="step-actions" id="rsvp-actions">
-        <a className="secondary-link" href="#know"><Icon name="left" />Back</a>
+        <a className="secondary-link" href="#details"><Icon name="left" />Back</a>
       </div>
         </>
         }
