@@ -2,10 +2,10 @@
 
 import { ReactNode, useEffect, useRef, useState } from "react";
 
-const steps = ["invite", "details", "rsvp"] as const;
+const steps = ["invite", "details", "know", "rsvp"] as const;
 type Step = (typeof steps)[number];
 
-const labels: Record<Step, string> = { invite: "Invitation", details: "Details", rsvp: "RSVP" };
+const labels: Record<Step, string> = { invite: "Invitation", details: "Details", know: "Good to know", rsvp: "RSVP" };
 
 function stepFromHash(): Step {
   const hash = window.location.hash.slice(1);
@@ -14,7 +14,7 @@ function stepFromHash(): Step {
 
 // The steps live in the URL hash, so the phone's back button works
 // and the ?invite= token stays in the address.
-export function InvitationPages({ invite, details, rsvp }: Record<Step, ReactNode>) {
+export function InvitationPages({ invite, details, know, rsvp }: Record<Step, ReactNode>) {
   const [current, setCurrent] = useState<Step>("invite");
   // The RSVP form loads on first visit, then stays mounted so typed answers are kept.
   const [rsvpOpened, setRsvpOpened] = useState(false);
@@ -38,7 +38,7 @@ export function InvitationPages({ invite, details, rsvp }: Record<Step, ReactNod
     return () => window.removeEventListener("hashchange", change);
   }, []);
 
-  const content: Record<Step, ReactNode> = { invite, details, rsvp: rsvpOpened ? rsvp : null };
+  const content: Record<Step, ReactNode> = { invite, details, know, rsvp: rsvpOpened ? rsvp : null };
 
   return (
     <div className="steps" ref={containerRef} tabIndex={-1}>

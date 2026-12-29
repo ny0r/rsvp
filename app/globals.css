@@ -1279,7 +1279,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 }
 .page-summary{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;color:#2f4380;text-align:center;font-weight:600;overflow-wrap:anywhere}
 .page-summary strong{font-size:18px}
-.rsvp-summary{grid-column:1/-1}
 /* Good to know on the RSVP page, with the colorway photo */
 .step-page>.good-to-know-section{width:min(560px,100%);margin:12px auto 0}
 .dress-photo{display:block;max-width:100%;max-height:420px;margin:0 auto 12px;border-radius:12px;object-fit:contain}
+
+/* Good to know has its own page */
+.step-page>.good-to-know-section{margin:auto}
+/* RSVP page: one centered column */
+.step-page .rsvp-section{display:flex;flex-direction:column;align-items:center;gap:10px}
+.step-page .rsvp-section .rsvp-intro{text-align:center}
+.step-page .rsvp-section .rsvp-panel{box-sizing:border-box;width:min(520px,100%);margin:0 auto}
+/* Big top sparkles get a pink glow so they stand out on the yellow */
+.gem-garden .garden-sparkle.big-sparkle{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #f06aa8) drop-shadow(0 0 12px #f06aa8aa)}
+.step-page .good-to-know-card.notes-card h2{display:block!important}

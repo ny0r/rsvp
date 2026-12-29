@@ -225,6 +225,32 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <div className="step-actions">
         <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
+        <a className="primary-link" href="#know">Good to know<Icon name="right" /></a>
+      </div>
+        </>
+        }
+        know={
+        <>
+        <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
+          <div className="good-to-know-card notes-card">
+            <p className="eyebrow">BEFORE YOU COME</p>
+            <h2 id="good-to-know-heading">Good to know.</h2>
+            {dressPhoto && <img className="dress-photo" src={dressPhoto} alt="Colorway and dress code guide" />}
+            {goodToKnowItems.length === 0 && !dressPhoto && <p>The host will add more details soon.</p>}
+            <ul className="notes-list">
+              {goodToKnowItems.map((item) => (
+                <li className="note-tile" key={item.label}>
+                  <span className="note-icon" aria-hidden="true"><Icon name={item.icon} /></span>
+                  <span className="note-label">{item.label}</span>
+                  {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+      <div className="step-actions">
+        <a className="secondary-link" href="#details"><Icon name="left" />Back</a>
         <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>
       </div>
         </>
@@ -251,27 +277,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </section>
 
-      {(goodToKnowItems.length > 0 || dressPhoto) && (
-        <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
-          <div className="good-to-know-card notes-card">
-            <p className="eyebrow">BEFORE YOU COME</p>
-            <h2 id="good-to-know-heading">Good to know.</h2>
-            {dressPhoto && <img className="dress-photo" src={dressPhoto} alt="Colorway and dress code guide" />}
-            <ul className="notes-list">
-              {goodToKnowItems.map((item) => (
-                <li className="note-tile" key={item.label}>
-                  <span className="note-icon" aria-hidden="true"><Icon name={item.icon} /></span>
-                  <span className="note-label">{item.label}</span>
-                  {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       <div className="step-actions" id="rsvp-actions">
-        <a className="secondary-link" href="#details"><Icon name="left" />Back to details</a>
+        <a className="secondary-link" href="#know"><Icon name="left" />Back</a>
       </div>
         </>
         }
