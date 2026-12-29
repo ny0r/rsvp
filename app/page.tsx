@@ -6,6 +6,7 @@ import { PublicRsvpForm } from "@/components/public-rsvp-form";
 import { createClient } from "@/lib/supabase/server";
 import { CelebrationEnded } from "@/components/celebration-ended";
 import { EventEndWatcher } from "@/components/event-end-watcher";
+import { readPalette } from "@/lib/palette";
 import { photoUrl } from "@/lib/photos";
 import { EventCountdown } from "@/components/event-countdown";
 import { InvitationPages } from "@/components/invitation-pages";
@@ -97,6 +98,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     { data: photoRow },
     { data: dressRow },
     { data: paletteRow },
+    { data: paletteTextRow },
     { data: outfitRow },
     { data: ageRow }
   ] = await Promise.all([
@@ -111,13 +113,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle(),
     supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle(),
     supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle(),
+    supabase.from("rsvp_event_settings").select("palette_title, palette_names").eq("id", 1).maybeSingle(),
     supabase.from("rsvp_event_settings").select("ladies_photo, ladies_outfit, gents_photo, gents_outfit").eq("id", 1).maybeSingle(),
     supabase.from("rsvp_event_settings").select("celebrant_age").eq("id", 1).maybeSingle()
   ]);
   const coverPhoto = photoUrl("cover", photoRow?.cover_photo);
   const dressPhoto = photoUrl("dress", dressRow?.dress_code_photo);
   const palettePhoto = photoUrl("palette", paletteRow?.palette_photo);
-  const paletteColors: string[] = paletteRow?.palette_colors?.split(",") ?? [];
+  const palette = readPalette({ ...paletteRow, ...paletteTextRow });
   const age: number | null = ageRow?.celebrant_age ?? null;
   const celebrant = settings?.celebrant_name?.trim() || "Jaime";
   const displayDetails = {
@@ -159,8 +162,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     { label: "Gentlemen", icon: "male" as const, photo: photoUrl("gents", outfitRow?.gents_photo), name: outfitRow?.gents_outfit?.trim() ?? "" }
   ].filter((outfit) => outfit.photo || outfit.name);
   const hasGoodToKnow = Boolean(
-    outfits.length > 0 || goodToKnowItems.length > 0 || dressPhoto || paletteColors.length > 0 || palettePhoto
+    outfits.length > 0 || goodToKnowItems.some((item) => item.label === "Dress code") || dressPhoto || palette.swatches.length > 0 || palettePhoto
   );
+  // Gift preference and host contact have their own page.
+  const extras = goodToKnowItems.filter((item) => item.label !== "Dress code");
   return (
     <main className="site-shell">
       <GemGarden />
@@ -206,14 +211,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         details={
         <>
       <div className="countdown-row">
-        <EventCountdown targetIso={countdownTarget} />
-        {(mapUrl || calendarUrl) && (
-          <div className="event-links">
-            {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
-            {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
-            {calendarUrl && <a className="secondary-link" href="/calendar">iPhone Calendar</a>}
-          </div>
-        )}
+        <EventCountdown targetIso={countdownTarget}>
+          {(mapUrl || calendarUrl) && (
+            <div className="event-links">
+              {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+              {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+              {calendarUrl && <a className="secondary-link" href="/calendar">iPhone Calendar</a>}
+            </div>
+          )}
+        </EventCountdown>
       </div>
 
       {hasGoodToKnow && (
@@ -222,11 +228,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <p className="eyebrow">BEFORE YOU COME</p>
             <h2 id="good-to-know-heading">Strictly follow</h2>
             {(() => {
-              const title = (icon: "shirt" | "palette" | "gift" | "phone", label: string) => (
+              const title = (icon: "shirt" | "palette", label: string) => (
                 <span className="note-label"><Icon name={icon} /> {label}</span>
               );
-              const [dress, ...others] = ["Dress code", "Gift preference", "Host contact"]
-                .map((label) => goodToKnowItems.find((item) => item.label === label));
+              const dress = goodToKnowItems.find((item) => item.label === "Dress code");
               return (
                 <>
                   {outfits.length > 0 && (
@@ -247,19 +252,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                       {dress && <strong>{dress.value}</strong>}
                     </div>
                   )}
-                  {(paletteColors.length > 0 || palettePhoto) && (
+                  {(palette.swatches.length > 0 || palettePhoto) && (
                     <div className="info-section palette">
+                      {palette.title && <h3 className="palette-title">{palette.title}</h3>}
                       {title("palette", "Color palette")}
-                      {paletteColors.length > 0 && <ul>{paletteColors.map((color, index) => <li key={index} style={{ background: color }} role="img" aria-label={color} />)}</ul>}
+                      {palette.swatches.length > 0 && (
+                        <ul className="swatches">
+                          {palette.swatches.map((swatch, index) => (
+                            <li key={index}>
+                              <span className="swatch" style={{ background: swatch.color }} aria-hidden="true" />
+                              <span>{swatch.name || <span className="sr-only">{swatch.color}</span>}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       {palettePhoto && <img className="dress-photo" src={palettePhoto} alt="Color palette" />}
                     </div>
                   )}
-                  {others.map((item) => item && (
-                    <div className="info-section" key={item.label}>
-                      {title(item.icon as "gift" | "phone", item.label)}
-                      {item.href ? <a className="primary-link contact-button" href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
-                    </div>
-                  ))}
                 </>
               );
             })()}
@@ -269,6 +278,27 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <div className="step-actions">
         <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
+        {extras.length > 0
+          ? <a className="primary-link" href="#gifts">See gift registry<Icon name="right" /></a>
+          : <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>}
+      </div>
+        </>
+        }
+        showGifts={extras.length > 0}
+        gifts={
+        <>
+      <section className="good-to-know-section" aria-label="Gift preference and host contact">
+        <div className="good-to-know-card notes-card">
+          {extras.map((item) => (
+            <div className="info-section" key={item.label}>
+              <span className="note-label"><Icon name={item.icon as "gift" | "phone"} /> {item.label}</span>
+              {item.href ? <a className="primary-link contact-button" href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
+            </div>
+          ))}
+        </div>
+      </section>
+      <div className="step-actions">
+        <a className="secondary-link" href="#details"><Icon name="left" />Back</a>
         <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>
       </div>
         </>
@@ -291,7 +321,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </section>
 
       <div className="step-actions" id="rsvp-actions">
-        <a className="secondary-link" href="#details"><Icon name="left" />Back</a>
+        <a className="secondary-link" href={extras.length > 0 ? "#gifts" : "#details"}><Icon name="left" />Back</a>
       </div>
         </>
         }

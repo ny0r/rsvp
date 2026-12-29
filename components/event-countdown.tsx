@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { CardGemGarden } from "@/components/gem-garden";
 
 type Remaining = {
@@ -18,7 +18,7 @@ const units: { key: keyof Pick<Remaining, "days" | "hours" | "minutes" | "second
   { key: "seconds", label: "Seconds" }
 ];
 
-export function EventCountdown({ targetIso }: { targetIso: string | null }) {
+export function EventCountdown({ targetIso, children }: { targetIso: string | null; children?: ReactNode }) {
   const [remaining, setRemaining] = useState<Remaining | null>(null);
 
   useEffect(() => {
@@ -77,6 +77,7 @@ export function EventCountdown({ targetIso }: { targetIso: string | null }) {
         </div>
       )}
       <p className="countdown-timezone">Countdown follows Philippine time (PHT).</p>
+      {children}
     </div>
   );
 }

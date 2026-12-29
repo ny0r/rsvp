@@ -266,7 +266,12 @@ export async function updateOutfit(formData: FormData) {
 }
 
 export async function updatePalette(formData: FormData) {
-  const colors = String(formData.get("colors") ?? "").split(/[\s,]+/).filter(Boolean).map((c) => "#" + c.replace(/^#/, "").toUpperCase());
+  const names = formData.getAll("colorName").map((name) => String(name).replace(/,/g, " ").trim().slice(0, 20));
+  const rows = formData.getAll("color")
+    .map((value, index) => ({ code: String(value).trim().replace(/^#/, "").toUpperCase(), name: names[index] ?? "" }))
+    .filter((row) => row.code);
+  const colors = rows.map((row) => "#" + row.code);
+  const title = String(formData.get("title") ?? "").trim().slice(0, 30);
   const photo = String(formData.get("photo") ?? "");
   const badPhoto = photo !== "" && (photo.length > 300000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo));
   if (badPhoto || colors.length > 8 || colors.some((c) => !/^#[0-9A-F]{6}$/.test(c))) {
@@ -276,7 +281,9 @@ export async function updatePalette(formData: FormData) {
   const supabase = await requireAdmin();
   const { data, error } = await supabase.from("rsvp_event_settings")
     .update({
+      palette_title: title,
       palette_colors: colors.join(",") || null,
+      palette_names: rows.map((row) => row.name).join(","),
       ...(photo ? { palette_photo: photo } : formData.get("removePhoto") === "1" ? { palette_photo: null } : {}),
       updated_at: new Date().toISOString()
     })
