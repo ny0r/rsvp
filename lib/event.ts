@@ -98,3 +98,9 @@ export function isRsvpClosed(
   const eventStarted = Number.isFinite(eventStart) && eventStart <= now.getTime();
   return deadlinePassed || eventStarted;
 }
+
+// The celebration is over once the countdown reaches zero.
+export function hasEventEnded(eventStartsAtIso: string | null | undefined, now = new Date()) {
+  const eventStart = eventStartsAtIso ? Date.parse(eventStartsAtIso) : Number.NaN;
+  return Number.isFinite(eventStart) && eventStart <= now.getTime();
+}

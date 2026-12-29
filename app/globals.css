@@ -1360,3 +1360,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .invitation-create-form>.invitation-create-field:first-child{margin-bottom:12px}
   .invitation-create-button{grid-row:5;grid-column:2}
 }
+/* Closing page, shown after the countdown reaches zero */
+body{transition:opacity .9s ease}
+body.page-leaving{opacity:0}
+.ended-shell{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:28px 16px;box-sizing:border-box}
+.ended-card{position:relative;z-index:1;width:min(680px,100%);box-sizing:border-box;padding:clamp(28px,6vw,52px) clamp(20px,6vw,56px);text-align:center;background:#fffdf8ee;border:1px solid #f8c9dc;border-radius:28px;box-shadow:0 18px 50px #b0648a22;font-family:var(--font-body),sans-serif;color:#4a3f55;animation:ended-in 1.4s ease both}
+.ended-card .ended-gem{width:40px;height:40px;margin:0 auto 12px;display:block}
+.ended-card .eyebrow{margin:0 0 8px;text-align:center}
+.ended-card h1{margin:0 0 18px;font-family:var(--font-script),cursive;font-weight:400;font-style:normal;font-size:clamp(29px,7vw,44px);line-height:1.45;letter-spacing:0;color:#2f3f7d;text-wrap:balance}
+.ended-card p{margin:0 0 16px;font-size:clamp(14.5px,3.8vw,16px);line-height:1.8;text-wrap:pretty}
+.ended-card .ended-lead{font-size:clamp(16px,4.4vw,19px);font-weight:600;color:#2f3f7d;text-wrap:balance}
+.ended-card .ended-sign{margin-top:26px}
+.ended-card .ended-sign span{display:block;font-family:var(--font-script),cursive;font-size:30px;line-height:1.7;color:#c94f8a}
+.ended-card .ended-last{margin:20px 0 0;padding-top:18px;border-top:1px solid #f3dbe6;font-weight:700;color:#2f3f7d;text-wrap:balance}
+@keyframes ended-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body{transition:none}.ended-card{animation:none}}

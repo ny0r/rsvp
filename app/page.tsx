@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { RsvpForm, type GuestInvitationSummary } from "@/components/rsvp-form";
 import { PublicRsvpForm } from "@/components/public-rsvp-form";
 import { createClient } from "@/lib/supabase/server";
+import { CelebrationEnded } from "@/components/celebration-ended";
+import { EventEndWatcher } from "@/components/event-end-watcher";
 import { photoUrl } from "@/lib/photos";
 import { EventCountdown } from "@/components/event-countdown";
 import { InvitationPages } from "@/components/invitation-pages";
@@ -13,7 +15,7 @@ import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { getCelebrantName, getShareDate } from "@/lib/share-preview";
 import { eventPlaceholders, formatEventDate,
-  formatEventWeekday, formatEventTime, formatEventTimeInWords, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
+  formatEventWeekday, formatEventTime, formatEventTimeInWords, getEventStartsAtIso, hasEventEnded, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +23,12 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bday-ni-gem.vercel
 
 export async function generateMetadata(): Promise<Metadata> {
   const shareDate = await getShareDate();
+  const ended = await getEventEnded();
   const siteName = (await getCelebrantName()) + "’s Birthday";
   const OG_TITLE = "You're invited to " + siteName + " 💎";
-  const description = shareDate ? shareDate + ". Tap to RSVP." : "Tap to see the details and RSVP.";
+  const description = ended
+    ? "The celebration has ended. Thank you for being part of it."
+    : shareDate ? shareDate + ". Tap to RSVP." : "Tap to see the details and RSVP.";
   const imageUrl = new URL("/gem-birthday-og", SITE_URL).toString();
   return {
     metadataBase: new URL(SITE_URL),
@@ -38,6 +43,16 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: { card: "summary_large_image", title: OG_TITLE, description, images: [imageUrl] }
   };
+}
+
+async function getEventEnded() {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("rsvp_event_settings").select("event_date, event_time").eq("id", 1).maybeSingle();
+    return hasEventEnded(getEventStartsAtIso(data?.event_date, data?.event_time));
+  } catch {
+    return false;
+  }
 }
 
 type HomePageProps = {
@@ -114,6 +129,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     deadline: formatEventDate(settings?.rsvp_deadline) || eventPlaceholders.deadline
   };
   const countdownTarget = getEventStartsAtIso(settings?.event_date, settings?.event_time);
+  if (hasEventEnded(countdownTarget)) return <CelebrationEnded name={celebrant} />;
   const rsvpClosed = isRsvpClosed(settings?.rsvp_deadline, countdownTarget);
   const place = [settings?.venue_name, settings?.venue_address].map((part) => part?.trim()).filter(Boolean).join(", ");
   const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place) : null;
@@ -148,6 +164,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   return (
     <main className="site-shell">
       <GemGarden />
+      {countdownTarget && <EventEndWatcher msLeft={Date.parse(countdownTarget) - Date.now()} />}
       <header className="topbar">
         <a className="brand" href="#invite" aria-label={celebrant + "’s Birthday home"}>
           <GemLogo className="brand-gem" />
