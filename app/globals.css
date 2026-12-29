@@ -1311,3 +1311,5 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .step-page .rsvp-section .rsvp-intro h2{margin:0;font-size:clamp(30px,8.4vw,60px);line-height:1.25;white-space:nowrap}
 .step-page .rsvp-section{gap:4px}
 .step-page .rsvp-section .rsvp-intro .eyebrow{margin-bottom:0}
+/* RSVP heading: keep the script descenders clear of the form */
+.step-page .rsvp-section .rsvp-intro h2{margin:6px 0 14px;font-size:clamp(28px,7.6vw,48px);line-height:1.4}
