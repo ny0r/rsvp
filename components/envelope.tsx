@@ -6,7 +6,7 @@ import { CSSProperties, MouseEvent, ReactNode, useEffect, useRef, useState } fro
 const confetti = Array.from({ length: 16 }, (_, index) => index);
 
 // The cover card with an envelope behind it. Tapping it lifts the card, then shows the details.
-export function Envelope({ children }: { children: ReactNode }) {
+export function Envelope({ children, note }: { children: ReactNode; note?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const timer = useRef<number | null>(null);
 
@@ -40,7 +40,8 @@ export function Envelope({ children }: { children: ReactNode }) {
       <span className="invite-envelope" aria-hidden="true" />
       <div className="invite-card">
         {children}
-        <a className="invite-hint" href="#details" onClick={handleClick}>Tap to open<Icon name="right" /></a>
+        <a className="invite-hint" href="#details" onClick={handleClick}>Tap to see relevant details<Icon name="right" /></a>
+        {note}
       </div>
       <a className="invite-link" href="#details" onClick={handleClick} aria-label="Open invitation" />
       <span className="invite-confetti" aria-hidden="true">

@@ -137,6 +137,13 @@ export async function updateEventSettings(formData: FormData) {
     redirect("/admin?error=event-invalid#event-settings");
   }
 
+  // The age box is only in the form when the age column exists.
+  const ageText = String(formData.get("celebrantAge") ?? "").trim();
+  const age = ageText ? Number(ageText) : null;
+  if (age !== null && (!Number.isInteger(age) || age < 1 || age > 120)) {
+    redirect("/admin?error=event-invalid#event-settings");
+  }
+
   // The wording boxes are only in the form when the saved wording loaded.
   let cover: Record<string, string | null> | null = null;
   if (formData.has("coverBadge")) {
@@ -178,6 +185,11 @@ export async function updateEventSettings(formData: FormData) {
   }, { onConflict: "id" });
 
   if (error) redirect("/admin?error=event-save#event-settings");
+
+  if (formData.has("celebrantAge")) {
+    const { error: ageError } = await supabase.from("rsvp_event_settings").update({ celebrant_age: age }).eq("id", 1);
+    if (ageError) redirect("/admin?error=event-save#event-settings");
+  }
 
   if (cover) {
     const { error: coverError } = await supabase.from("rsvp_event_settings").update(cover).eq("id", 1);

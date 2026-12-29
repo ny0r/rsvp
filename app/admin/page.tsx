@@ -95,6 +95,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const coverText = coverResult.data;
   const photoResult = await supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle();
   const coverPhoto: string | null = photoResult.data?.cover_photo ?? null;
+  const ageResult = await supabase.from("rsvp_event_settings").select("celebrant_age").eq("id", 1).maybeSingle();
   const dressResult = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
   const dressPhoto: string | null = dressResult.data?.dress_code_photo ?? null;
   const paletteResult = await supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle();
@@ -115,14 +116,14 @@ export default async function AdminPage({ searchParams }: Props) {
   return (
     <main className="admin-shell">
       <header className="admin-topbar">
-        <Link className="brand" href="/"><GemLogo className="brand-gem" /><span>Gem's Birthday</span></Link>
+        <Link className="brand" href="/"><GemLogo className="brand-gem" /><span>{eventSettings?.celebrant_name?.trim() || "Jaime"}’s Birthday</span></Link>
         <div className="admin-top-actions"><span className="admin-chip">HOST DASHBOARD</span><form action={adminSignOut}><button className="text-button" type="submit">Sign out</button></form></div>
       </header>
 
       <section className="admin-content">
         <div className="admin-heading-row">
           <div><p className="eyebrow">PRIVATE EVENT MANAGEMENT</p><h1>Guest responses</h1><p>Review replies and keep the guest list up to date.</p></div>
-          <div className="admin-top-actions admin-heading-actions"><ShareInviteButton /><CopyInviteButton /><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
+          <div className="admin-top-actions admin-heading-actions"><ShareInviteButton name={eventSettings?.celebrant_name?.trim() || "Jaime"} /><CopyInviteButton /><a className="secondary-link" href="/admin/export" download>Download guest list</a><Link className="secondary-link" href="/">View invitation</Link></div>
         </div>
 
         {params.error && !params.error.startsWith("host-") && !params.error.startsWith("event-") && <p className="form-message error-message" role="alert">{params.error === "delete" ? "That response could not be deleted." : params.error === "add" ? "That guest could not be added. Check that the add-guest migration has been run in Supabase." : params.error === "save" ? "That response could not be updated." : "Please check the submitted details."}</p>}
@@ -226,26 +227,24 @@ export default async function AdminPage({ searchParams }: Props) {
             <div className="event-settings-grid">
               {!coverResult.error && (
                 <>
-                  <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> Leave a box empty to use the original text.</p>
+                  <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> Leave a box empty to use the usual text.</p>
+                  {/* The front card has no top label. The save action expects this name with the other wording boxes. */}
+                  <input type="hidden" name="coverBadge" value="" />
                   <div className="event-settings-field">
-                    <label htmlFor="coverBadge">Top label</label>
-                    <input id="coverBadge" name="coverBadge" type="text" maxLength={60} defaultValue={coverText?.cover_badge ?? ""} placeholder="YOU'RE ON THE GUEST LIST" />
+                    <label htmlFor="coverHeadline1">Party name</label>
+                    <input id="coverHeadline1" name="coverHeadline1" type="text" maxLength={40} defaultValue={coverText?.cover_headline_1 ?? ""} placeholder="Intimate Dinner Party" />
                   </div>
                   <div className="event-settings-field">
-                    <label htmlFor="coverHeadline1">Headline, first line</label>
-                    <input id="coverHeadline1" name="coverHeadline1" type="text" maxLength={40} defaultValue={coverText?.cover_headline_1 ?? ""} placeholder="A little party." />
-                  </div>
-                  <div className="event-settings-field">
-                    <label htmlFor="coverHeadline2">Headline, second line</label>
-                    <input id="coverHeadline2" name="coverHeadline2" type="text" maxLength={40} defaultValue={coverText?.cover_headline_2 ?? ""} placeholder="A lot of love." />
+                    <label htmlFor="coverHeadline2">Line above the celebrant’s name</label>
+                    <input id="coverHeadline2" name="coverHeadline2" type="text" maxLength={40} defaultValue={coverText?.cover_headline_2 ?? ""} placeholder="to celebrate" />
                   </div>
                   <div className="event-settings-field">
                     <label htmlFor="coverClosing">Closing line</label>
                     <input id="coverClosing" name="coverClosing" type="text" maxLength={100} defaultValue={coverText?.cover_closing ?? ""} placeholder="A day to remember, shared with you." />
                   </div>
                   <div className="event-settings-field event-settings-wide">
-                    <label htmlFor="coverMessage">Message</label>
-                    <textarea id="coverMessage" name="coverMessage" rows={2} maxLength={200} defaultValue={coverText?.cover_message ?? ""} placeholder="Come celebrate Gem with good people, good food, and a little bit of magic." />
+                    <label htmlFor="coverMessage">Line above the party name</label>
+                    <textarea id="coverMessage" name="coverMessage" rows={2} maxLength={200} defaultValue={coverText?.cover_message ?? ""} placeholder="You’re invited to an" />
                   </div>
                   <p className="event-settings-help event-settings-wide"><strong>Event details.</strong></p>
                 </>
@@ -254,6 +253,12 @@ export default async function AdminPage({ searchParams }: Props) {
                 <label htmlFor="event-celebrant-name">Birthday celebrant’s name</label>
                 <input id="event-celebrant-name" name="celebrantName" type="text" maxLength={100} defaultValue={eventSettings?.celebrant_name ?? ""} placeholder="e.g. Alex" />
               </div>
+              {!ageResult.error && (
+                <div className="event-settings-field">
+                  <label htmlFor="event-celebrant-age">Age they are turning</label>
+                  <input id="event-celebrant-age" name="celebrantAge" type="number" min={1} max={120} defaultValue={ageResult.data?.celebrant_age ?? ""} placeholder="e.g. 31" />
+                </div>
+              )}
               <div className="event-settings-field">
                 <label htmlFor="event-date">Event date</label>
                 <DatePicker id="event-date" name="eventDate" defaultValue={eventSettings?.event_date ?? ""} />

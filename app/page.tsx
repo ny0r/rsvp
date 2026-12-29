@@ -10,16 +10,18 @@ import { Envelope } from "@/components/envelope";
 import { FlowerBorder } from "@/components/flower-border";
 import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
-import { getShareDate } from "@/lib/share-preview";
-import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
+import { getCelebrantName, getShareDate } from "@/lib/share-preview";
+import { eventPlaceholders, formatEventDate,
+  formatEventWeekday, formatEventTime, formatEventTimeInWords, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bday-ni-gem.vercel.app";
-const OG_TITLE = "You're invited to Gem's Birthday 💎";
 
 export async function generateMetadata(): Promise<Metadata> {
   const shareDate = await getShareDate();
+  const siteName = (await getCelebrantName()) + "’s Birthday";
+  const OG_TITLE = "You're invited to " + siteName + " 💎";
   const description = shareDate ? shareDate + ". Tap to RSVP." : "Tap to see the details and RSVP.";
   const imageUrl = new URL("/gem-birthday-og", SITE_URL).toString();
   return {
@@ -30,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: false, follow: false },
     openGraph: {
       type: "website", url: SITE_URL + "/", title: OG_TITLE, description,
-      siteName: "Gem's Birthday", locale: "en_PH",
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: "Gem's Birthday invitation" + (shareDate ? " — " + shareDate : "") }]
+      siteName, locale: "en_PH",
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: siteName + " invitation" + (shareDate ? " — " + shareDate : "") }]
     },
     twitter: { card: "summary_large_image", title: OG_TITLE, description, images: [imageUrl] }
   };
@@ -93,6 +95,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const { data: paletteRow } = await supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle();
   const paletteColors: string[] = paletteRow?.palette_colors?.split(",") ?? [];
   const palettePhoto: string | null = paletteRow?.palette_photo ?? null;
+  // Read on its own so the page still loads before the age column is added.
+  const { data: ageRow } = await supabase.from("rsvp_event_settings").select("celebrant_age").eq("id", 1).maybeSingle();
+  const age: number | null = ageRow?.celebrant_age ?? null;
+  const celebrant = settings?.celebrant_name?.trim() || "Jaime";
   const displayDetails = {
     title: settings?.celebrant_name?.trim() || eventPlaceholders.title,
     date: formatEventDate(settings?.event_date) || eventPlaceholders.date,
@@ -104,12 +110,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const countdownTarget = getEventStartsAtIso(settings?.event_date, settings?.event_time);
   const rsvpClosed = isRsvpClosed(settings?.rsvp_deadline, countdownTarget);
   const place = [settings?.venue_name, settings?.venue_address].map((part) => part?.trim()).filter(Boolean).join(", ");
-  const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(settings?.venue_address?.trim() || place) : null;
+  const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place) : null;
   const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, "");
   const calendarUrl = countdownTarget
     ? "https://calendar.google.com/calendar/render?" + new URLSearchParams({
         action: "TEMPLATE",
-        text: (settings?.celebrant_name?.trim() || "Gem") + "'s Birthday",
+        text: celebrant + "'s Birthday",
         dates: stamp(Date.parse(countdownTarget)) + "/" + stamp(Date.parse(countdownTarget) + 3 * 60 * 60 * 1000),
         location: place
       })
@@ -146,9 +152,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <main className="site-shell">
       <GemGarden />
       <header className="topbar">
-        <a className="brand" href="#invite" aria-label="Gem's Birthday home">
+        <a className="brand" href="#invite" aria-label={celebrant + "’s Birthday home"}>
           <GemLogo className="brand-gem" />
-          <span>Gem's Birthday</span>
+          <span>{celebrant}’s Birthday</span>
         </a>
       </header>
 
@@ -156,22 +162,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         invite={
         <>
         <section className="hero" id="top" aria-labelledby="hero-title">
-          <Envelope>
+          <Envelope note={<p className="hero-note" style={fitText(cover?.cover_closing, 48)}>{cover?.cover_closing || "A day to remember, shared with you."}</p>}>
             <FlowerBorder />
             {coverPhoto && <img className="invite-photo" src={coverPhoto} alt={"Photo of " + (settings?.celebrant_name?.trim() || "the celebrant")} />}
-            <p className="eyebrow" style={fitText(cover?.cover_badge, 28)}>{cover?.cover_badge || "YOU'RE ON THE GUEST LIST"}</p>
-            <h1 id="hero-title"><span style={fitText(cover?.cover_headline_1, 18)}>{cover?.cover_headline_1 || "A little party."}</span><br /><em style={fitText(cover?.cover_headline_2, 18)}>{cover?.cover_headline_2 || "A lot of love."}</em></h1>
-            <p className="hero-subtitle" style={fitText(cover?.cover_message, 90)}>{cover?.cover_message || `Come celebrate ${displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.`}</p>
-            {settings?.celebrant_name?.trim() && <p className="invite-name" style={fitText(displayDetails.title, 14)}>{displayDetails.title}</p>}
+            <div className="card-group">
+              <p style={fitText(cover?.cover_message, 40)}>{cover?.cover_message || "You’re invited to an"}</p>
+              <p className="card-party" style={fitText(cover?.cover_headline_1, 22)}>{cover?.cover_headline_1 || "Intimate Dinner Party"}</p>
+              <p style={fitText(cover?.cover_headline_2, 40)}>{cover?.cover_headline_2 || "to celebrate"}</p>
+              <p className="card-name" id="hero-title" role="heading" aria-level={1} style={fitText(settings?.celebrant_name, 12)}>{settings?.celebrant_name?.trim() || "Jaime"}</p>
+              {age && <p>turning {age}</p>}
+            </div>
             {(settings?.event_date || settings?.venue_name) && (
-              <p className="hero-when">
-                {formatEventDate(settings?.event_date) && <strong>{formatEventDate(settings?.event_date)}</strong>}
-                <span style={fitText(settings?.venue_name, 22)}>{[formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
-              </p>
+              <div className="card-group">
+                {formatEventDate(settings?.event_date) && <p><strong>{formatEventWeekday(settings?.event_date)}, {formatEventDate(settings?.event_date)}</strong></p>}
+                {formatEventTime(settings?.event_time) && <p>{formatEventTimeInWords(settings?.event_time)}</p>}
+                {settings?.venue_name?.trim() && <p style={fitText(settings.venue_name, 28)}>at {settings.venue_name.trim()}</p>}
+                {settings?.venue_address?.trim() && <p style={fitText(settings.venue_address, 60)}>{settings.venue_address.trim()}</p>}
+              </div>
             )}
-            {settings?.venue_address?.trim() && <p className="invite-address" style={fitText(settings.venue_address, 60)}>{settings.venue_address.trim()}</p>}
-            {formatEventDate(settings?.rsvp_deadline) && <p className="invite-rsvp">Kindly RSVP by {formatEventDate(settings?.rsvp_deadline)}</p>}
-            <p className="hero-note" style={fitText(cover?.cover_closing, 48)}>{cover?.cover_closing || "A day to remember, shared with you."}</p>
+            {formatEventDate(settings?.rsvp_deadline) && <p className="card-rsvp">RSVP is a must on or before {formatEventDate(settings?.rsvp_deadline)}.</p>}
           </Envelope>
         </section>
         <footer className="footer">
@@ -188,7 +197,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <div className="section-heading">
               <p className="eyebrow">THE DETAILS</p>
               <h2 id="event-heading">Mark your calendar.</h2>
-              {settings?.celebrant_name?.trim() && <p className="page-summary"><strong>{displayDetails.title}</strong></p>}
+              {settings?.celebrant_name?.trim() && <p className="page-summary"><strong>{cover?.cover_headline_1 || "Intimate Dinner Party"}</strong><span>for {displayDetails.title}</span></p>}
               <p>Here’s everything you need to know before the confetti flies.</p>
             </div>
             <div className="details-intro">
@@ -224,33 +233,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <div className="step-actions">
         <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
-        <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>
+        <a className="primary-link" href="#know">Good to know<Icon name="right" /></a>
       </div>
         </>
         }
-        rsvp={
+        know={
         <>
-      <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-heading">
-        <div className="rsvp-intro">
-          <p className="eyebrow">KINDLY REPLY</p>
-          <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
-        </div>
-        <div className="page-summary rsvp-summary">
-          {settings?.celebrant_name?.trim() && <strong>{displayDetails.title}</strong>}
-          <span>{[formatEventDate(settings?.event_date), formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
-          
-        </div>
-        <div className="rsvp-panel">
-          <CardGemGarden variant="rsvp" />
-          {invitationToken ? (
-            <RsvpForm invitationToken={invitationToken} invitation={invitation} invitationLookupFailed={invitationLookupFailed} closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
-          ) : (
-            <PublicRsvpForm closed={rsvpClosed} contactUrl={contactHref ?? (process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null)} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
-          )}
-        </div>
-      </section>
-
-      {(goodToKnowItems.length > 0 || dressPhoto || paletteColors.length > 0 || palettePhoto) && (
         <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
           <div className="good-to-know-card notes-card">
             <p className="eyebrow">BEFORE YOU COME</p>
@@ -263,6 +251,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 {palettePhoto && <img className="dress-photo" src={palettePhoto} alt="Color palette" />}
               </div>
             )}
+            {goodToKnowItems.length === 0 && !dressPhoto && !paletteColors.length && !palettePhoto && <p>The host will add more details soon.</p>}
             <ul className="notes-list">
               {goodToKnowItems.map((item) => (
                 <li className="note-tile" key={item.label}>
@@ -274,10 +263,32 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </ul>
           </div>
         </section>
-      )}
+
+      <div className="step-actions">
+        <a className="secondary-link" href="#details"><Icon name="left" />Back</a>
+        <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>
+      </div>
+        </>
+        }
+        rsvp={
+        <>
+      <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-heading">
+        <div className="rsvp-intro">
+          <p className="eyebrow">KINDLY REPLY</p>
+          <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
+        </div>
+        <div className="rsvp-panel">
+          <CardGemGarden variant="rsvp" />
+          {invitationToken ? (
+            <RsvpForm invitationToken={invitationToken} invitation={invitation} invitationLookupFailed={invitationLookupFailed} closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
+          ) : (
+            <PublicRsvpForm closed={rsvpClosed} contactUrl={contactHref ?? (process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null)} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
+          )}
+        </div>
+      </section>
 
       <div className="step-actions" id="rsvp-actions">
-        <a className="secondary-link" href="#details"><Icon name="left" />Back to details</a>
+        <a className="secondary-link" href="#know"><Icon name="left" />Back</a>
       </div>
         </>
         }
