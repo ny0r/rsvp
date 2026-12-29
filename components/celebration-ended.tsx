@@ -1,7 +1,7 @@
 import { GemGarden } from "@/components/gem-garden";
 import { GemLogo } from "@/components/gem-logo";
 
-// The only page shown after the countdown reaches zero.
+// The only page shown from midnight after the party.
 export function CelebrationEnded({ name }: { name: string }) {
   return (
     <main className="site-shell ended-shell">

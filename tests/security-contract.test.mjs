@@ -587,9 +587,9 @@ test("replying for another person still passes the security check and attempt li
   assert.ok(route.indexOf("verifyTurnstileToken(turnstileToken", skip) > skip);
 });
 
-test("after the countdown the site shows only the closing page", async () => {
+test("from midnight after the party the site shows only the closing page", async () => {
   const home = await read("../app/page.tsx");
-  assert.match(home, /if \(hasEventEnded\(countdownTarget\)\) return <CelebrationEnded/);
+  assert.match(home, /if \(hasEventEnded\(closingTime\)\) return <CelebrationEnded/);
   const closing = await read("../components/celebration-ended.tsx");
   assert.doesNotMatch(closing, /RsvpForm|EventCountdown|InvitationPages/);
   const rules = await read("../supabase/migrations/20261226141048_rsvp_event_start_cutoff_and_rpc_hardening.sql");

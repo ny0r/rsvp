@@ -16,7 +16,7 @@ import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { getCelebrantName, getShareDate } from "@/lib/share-preview";
 import { eventPlaceholders, formatEventDate,
-  formatEventWeekday, formatEventTime, formatEventTimeInWords, getEventStartsAtIso, hasEventEnded, isRsvpClosed } from "@/lib/event";
+  formatEventWeekday, formatEventTime, formatEventTimeInWords, getClosingTimeIso, getEventStartsAtIso, hasEventEnded, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +49,8 @@ export async function generateMetadata(): Promise<Metadata> {
 async function getEventEnded() {
   try {
     const supabase = await createClient();
-    const { data } = await supabase.from("rsvp_event_settings").select("event_date, event_time").eq("id", 1).maybeSingle();
-    return hasEventEnded(getEventStartsAtIso(data?.event_date, data?.event_time));
+    const { data } = await supabase.from("rsvp_event_settings").select("event_date").eq("id", 1).maybeSingle();
+    return hasEventEnded(getClosingTimeIso(data?.event_date));
   } catch {
     return false;
   }
@@ -132,7 +132,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     deadline: formatEventDate(settings?.rsvp_deadline) || eventPlaceholders.deadline
   };
   const countdownTarget = getEventStartsAtIso(settings?.event_date, settings?.event_time);
-  if (hasEventEnded(countdownTarget)) return <CelebrationEnded name={celebrant} />;
+  const closingTime = getClosingTimeIso(settings?.event_date);
+  if (hasEventEnded(closingTime)) return <CelebrationEnded name={celebrant} />;
   const rsvpClosed = isRsvpClosed(settings?.rsvp_deadline, countdownTarget);
   const place = [settings?.venue_name, settings?.venue_address].map((part) => part?.trim()).filter(Boolean).join(", ");
   const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place) : null;
@@ -169,7 +170,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   return (
     <main className="site-shell">
       <GemGarden />
-      {countdownTarget && <EventEndWatcher msLeft={Date.parse(countdownTarget) - Date.now()} />}
+      {closingTime && <EventEndWatcher msLeft={Date.parse(closingTime) - Date.now()} />}
       <header className="topbar">
         <a className="brand" href="#invite" aria-label={celebrant + "’s Birthday home"}>
           <GemLogo className="brand-gem" />

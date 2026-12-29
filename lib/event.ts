@@ -99,8 +99,13 @@ export function isRsvpClosed(
   return deadlinePassed || eventStarted;
 }
 
-// The celebration is over once the countdown reaches zero.
-export function hasEventEnded(eventStartsAtIso: string | null | undefined, now = new Date()) {
-  const eventStart = eventStartsAtIso ? Date.parse(eventStartsAtIso) : Number.NaN;
-  return Number.isFinite(eventStart) && eventStart <= now.getTime();
+// The closing page appears at midnight (Philippine time) after the party day.
+export function getClosingTimeIso(date: string | null | undefined) {
+  const startOfDay = getEventStartsAtIso(date, "00:00");
+  return startOfDay ? new Date(Date.parse(startOfDay) + 86_400_000).toISOString() : null;
+}
+
+export function hasEventEnded(closingTimeIso: string | null | undefined, now = new Date()) {
+  const closingTime = closingTimeIso ? Date.parse(closingTimeIso) : Number.NaN;
+  return Number.isFinite(closingTime) && closingTime <= now.getTime();
 }
