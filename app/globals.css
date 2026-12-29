@@ -1295,3 +1295,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .palette .note-label{display:flex;align-items:center;gap:6px}
 .palette ul{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0;padding:0;list-style:none}
 .palette li{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0002}
+
+/* Good to know: one title style, fixed order, no tile backgrounds */
+.notes-card .info-section{display:grid;justify-items:center;gap:8px;margin:18px 0 0;text-align:center}
+.notes-card .info-section .note-label{display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.notes-card .info-section .note-label .icon{width:18px;height:18px}
+.notes-card .info-section :is(strong,a){color:#2f4380;font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.notes-card .info-section a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}

@@ -243,24 +243,38 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <div className="good-to-know-card notes-card">
             <p className="eyebrow">BEFORE YOU COME</p>
             <h2 id="good-to-know-heading">Good to know.</h2>
-            {dressPhoto && <img className="dress-photo" src={dressPhoto} alt="Colorway and dress code guide" />}
-            {(paletteColors.length > 0 || palettePhoto) && (
-              <div className="palette">
-                <span className="note-label"><Icon name="palette" /> Color palette</span>
-                {paletteColors.length > 0 && <ul>{paletteColors.map((color, index) => <li key={index} style={{ background: color }} role="img" aria-label={color} />)}</ul>}
-                {palettePhoto && <img className="dress-photo" src={palettePhoto} alt="Color palette" />}
-              </div>
-            )}
+            {(() => {
+              const title = (icon: "shirt" | "palette" | "gift" | "pin" | "phone", label: string) => (
+                <span className="note-label"><Icon name={icon} /> {label}</span>
+              );
+              const [dress, ...others] = ["Dress code", "Gift preference", "Parking / landmark", "Host contact"]
+                .map((label) => goodToKnowItems.find((item) => item.label === label));
+              return (
+                <>
+                  {(dress || dressPhoto) && (
+                    <div className="info-section">
+                      {title("shirt", "Dress code")}
+                      {dressPhoto && <img className="dress-photo" src={dressPhoto} alt="Colorway and dress code guide" />}
+                      {dress && <strong>{dress.value}</strong>}
+                    </div>
+                  )}
+                  {(paletteColors.length > 0 || palettePhoto) && (
+                    <div className="info-section palette">
+                      {title("palette", "Color palette")}
+                      {paletteColors.length > 0 && <ul>{paletteColors.map((color, index) => <li key={index} style={{ background: color }} role="img" aria-label={color} />)}</ul>}
+                      {palettePhoto && <img className="dress-photo" src={palettePhoto} alt="Color palette" />}
+                    </div>
+                  )}
+                  {others.map((item) => item && (
+                    <div className="info-section" key={item.label}>
+                      {title(item.icon as "gift" | "pin" | "phone", item.label)}
+                      {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
+                    </div>
+                  ))}
+                </>
+              );
+            })()}
             {goodToKnowItems.length === 0 && !dressPhoto && !paletteColors.length && !palettePhoto && <p>The host will add more details soon.</p>}
-            <ul className="notes-list">
-              {goodToKnowItems.map((item) => (
-                <li className="note-tile" key={item.label}>
-                  <span className="note-icon" aria-hidden="true"><Icon name={item.icon} /></span>
-                  <span className="note-label">{item.label}</span>
-                  {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
