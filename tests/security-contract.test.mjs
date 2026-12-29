@@ -178,16 +178,18 @@ test("email and celebrant message are required in the form, API, and database", 
   assert.match(sql, /INVALID_NOTE_REQUIRED/);
 });
 
-test("Gem's Birthday branding and button layout are consistent", async () => {
+test("birthday branding follows the editable celebrant name and button layout is consistent", async () => {
   const home = await read("../app/page.tsx");
   const admin = await read("../app/admin/page.tsx");
   const login = await read("../app/admin/login/page.tsx");
   const logo = await read("../components/gem-logo.tsx");
   const css = await read("../app/globals.css");
-  assert.match(home, /Gem's Birthday/);
+  assert.match(home, /const siteName = \(await getCelebrantName\(\)\) \+ "’s Birthday"/);
+  assert.match(home, /const OG_TITLE = "You're invited to " \+ siteName \+ " 💎"/);
   assert.doesNotMatch(home, /className="top-link"/);
-  assert.match(admin, /Gem's Birthday/);
-  assert.match(login, /Gem's Birthday/);
+  assert.ok(admin.includes('|| "Jaime"}’s Birthday</span>'));
+  assert.ok(login.includes("const name = await getCelebrantName();"));
+  assert.ok(login.includes("{name}’s Birthday"));
   assert.match(logo, /viewBox="0 0 40 40"/);
   assert.match(css, /justify-content:center;gap:0;text-align:center/);
 });
@@ -394,7 +396,8 @@ test("background garden shows white sparkles only, with mobile reduction and mot
   assert.match(garden, /aria-hidden="true"/);
   assert.doesNotMatch(garden, /className=\{`garden-gem/);
   assert.match(css, /\.gem-garden \.garden-sparkle\{[^}]*fill:#fff;stroke:none/);
-  assert.equal((garden.match(/\[\d+(\.\d)?,\d+(\.\d)?,\d+\]/g) || []).length, 70);
+  const sparkleCount = (garden.match(/\[\d+(\.\d)?,\d+(\.\d)?,\d+\]/g) || []).length;
+  assert.ok(sparkleCount >= 40 && sparkleCount <= 50, "The background should contain 40 to 50 sparkles.");
   assert.doesNotMatch(garden, /garden-confetti/);
   assert.match(css, /\.gem-lavender\{color:/);
   assert.match(css, /\.gem-pink\{color:/);
@@ -471,22 +474,30 @@ test("Turnstile uses flexible width with compact fallback and exposes retryable 
   assert.doesNotMatch(css, /\.rsvp-form>\.turnstile-wrap iframe\{max-width:100%\}/);
 });
 
-test("RSVP forms send one person and server routes still enforce limits", async () => {
+test("invitation party counts follow the host-set allowance while public RSVP stays one person", async () => {
   const inviteForm = await read("../components/rsvp-form.tsx");
   const publicForm = await read("../components/public-rsvp-form.tsx");
   const inviteApi = await read("../app/api/rsvp/route.ts");
   const publicApi = await read("../app/api/rsvp/public/route.ts");
-  const migration = await read("../supabase/migrations/20261226155024_rsvp_confirmation_party_limits_and_good_to_know.sql");
-  assert.match(inviteForm, /partySize: attendance === "yes" \? 1 : 0/);
-  assert.doesNotMatch(inviteForm, /party-size/);
-  assert.match(inviteApi, /partySize = attending === true \? Number\(data\.partySize \?\? 1\) : 0/);
+  const manager = await read("../components/invitation-manager.tsx");
+  const actions = await read("../app/admin/actions.ts");
+  const invitationMigration = await read("../supabase/migrations/20261226141953_individual_guest_invitations.sql");
+  const partyMigration = await read("../supabase/migrations/20261226155024_rsvp_confirmation_party_limits_and_good_to_know.sql");
+  assert.match(manager, /name="maxPartySize"/);
+  assert.match(manager, /Array.from\(\{ length: 10 \}/);
+  assert.match(actions, /maxPartySizeValue > 10/);
+  assert.match(inviteForm, /invitation\.max_party_size > 1/);
+  assert.match(inviteForm, /How many are coming, including you\?/);
+  assert.match(inviteForm, /partySize: attendance === "yes" \? partySize : 0/);
+  assert.match(inviteApi, /Number\.isInteger\(partySize\)/);
+  assert.doesNotMatch(inviteApi, /partySize !== 1/);
+  assert.match(invitationMigration, /max_party_size between 1 and 10/);
+  assert.match(invitationMigration, /p_party_size > v_invitation\.max_party_size/);
   assert.match(publicForm, /partySize: attendance === "yes" \? 1 : 0/);
   assert.match(publicApi, /attending === true && partySize !== 1/);
-  assert.match(inviteApi, /attending === true && partySize !== 1/);
-  assert.match(migration, /p_party_size > v_invitation\.max_party_size/);
-  assert.match(migration, /p_party_size > 5/);
-  assert.match(migration, /v_party_size := 0/);
-});
+  assert.match(partyMigration, /p_party_size > 5/);
+  assert.match(partyMigration, /v_party_size := 0/);
+});;
 
 test("successful confirmations persist and contain event details and acceptance-only actions", async () => {
   const publicForm = await read("../components/public-rsvp-form.tsx");
@@ -510,7 +521,8 @@ test("successful confirmations persist and contain event details and acceptance-
 test("public server metadata uses safe static previews and a 1200 by 630 image route", async () => {
   const home = await read("../app/page.tsx");
   const og = await read("../app/gem-birthday-og/route.tsx");
-  assert.match(home, /You're invited to Gem's Birthday 💎/);
+  assert.match(home, /const siteName = \(await getCelebrantName\(\)\) \+ "’s Birthday"/);
+  assert.match(home, /const OG_TITLE = "You're invited to " \+ siteName \+ " 💎"/);
   assert.match(home, /getShareDate\(\)/);
   assert.match(og, /getShareDate\(\)/);
   assert.match(home, /openGraph:/);
@@ -534,7 +546,13 @@ test("optional Good to know fields are host-editable and the public card hides w
   assert.match(actions, /gift_preference: giftPreference/);
   assert.match(actions, /parking_landmark: parkingLandmark/);
   assert.match(actions, /host_contact_number: hostContactNumber/);
-  assert.match(home, /goodToKnowItems\.length > 0/);
+  assert.match(home, /const hasGoodToKnow = Boolean\(/);
+  assert.match(home, /showKnow=\{hasGoodToKnow\}/);
+  assert.match(home, /href=\{hasGoodToKnow \? "#know" : "#rsvp"\}/);
+  assert.doesNotMatch(home, /The host will add more details soon\./);
+  const pages = await read("../components/invitation-pages.tsx");
+  assert.match(pages, /const visibleSteps = showKnow \? steps : steps\.filter/);
+  assert.match(pages, /requestedHash === "know"/);
   assert.match(home, /href=\{item\.href\}/);
   assert.match(migration, /add column if not exists host_contact_number text/);
 });
