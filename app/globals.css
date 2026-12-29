@@ -1300,3 +1300,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 /* Keep "Saturday, February 13, 2027" on one line on phones */
 @media (max-width:600px){.step-page .invite-card .hero-when strong{font-size:min(18px,5vw);white-space:nowrap}}
 @media (max-width:400px){.step-page .invite-card>.invite-hint{white-space:nowrap;letter-spacing:.04em;padding-inline:16px}}
+/* Invitation wording in blocks: one gap between blocks, one line spacing inside them */
+.step-page .invite-card{--g:clamp(6px,1.7svh,16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--g)!important}
+.step-page .invite-card>:is(.eyebrow,.invite-photo,.card-group,.card-rsvp,.invite-hint,.hero-note){margin:0!important}
+.step-page .invite-card .card-group{display:flex;flex-direction:column;align-items:center;gap:2px}
+.step-page .invite-card .card-group p{margin:0;color:#2f4380;font:500 13px/1.45 var(--font-body),sans-serif;text-align:center;text-wrap:balance}
+.step-page .invite-card .card-group strong{font-weight:700}
+.step-page .invite-card .card-group p.card-party{font:400 clamp(22px,min(3.8svh,6.6vw),34px)/1.35 var(--font-script),cursive}
+.step-page .invite-card .card-group p.card-name{color:#c94f8a;font:400 clamp(36px,min(6.4svh,13vw),58px)/1.25 var(--font-script),cursive}
+.step-page .invite-card .card-rsvp{color:#2f4380;font:italic 700 13px/1.45 var(--font-body),sans-serif;text-align:center;text-wrap:balance}
+@media (max-height:700px){.step-page .invite-card{--g:6px;padding-block:12px!important}.step-page .invite-card:has(.invite-photo) .invite-photo{width:60px}.step-page .invite-card .card-group{gap:0}.step-page .invite-card .card-group p{font-size:12px;line-height:1.35}.step-page .invite-card .card-group p.card-party{font-size:22px;line-height:1.35}.step-page .invite-card .card-group p.card-name{font-size:34px;line-height:1.2}}
+/* Keep the first and last lines clear of the flower border */
+.step-page .invite-card{--g:clamp(6px,1.5svh,14px);padding-block:46px!important}
+.step-page .invite-card:has(.invite-photo) .invite-photo{width:clamp(64px,11svh,108px)}
+@media (max-height:700px){.step-page .invite-card{--g:5px;padding-block:36px!important}.step-page .invite-card:has(.invite-photo) .invite-photo{width:52px}}

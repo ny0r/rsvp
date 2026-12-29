@@ -40,7 +40,7 @@ export function Envelope({ children, note }: { children: ReactNode; note?: React
       <span className="invite-envelope" aria-hidden="true" />
       <div className="invite-card">
         {children}
-        <a className="invite-hint" href="#details" onClick={handleClick}>Tap to see more details<Icon name="right" /></a>
+        <a className="invite-hint" href="#details" onClick={handleClick}>Tap to see relevant details<Icon name="right" /></a>
         {note}
       </div>
       <a className="invite-link" href="#details" onClick={handleClick} aria-label="Open invitation" />

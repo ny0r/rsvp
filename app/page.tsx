@@ -156,20 +156,22 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <FlowerBorder />
             <p className="eyebrow" style={fitText(cover?.cover_badge, 28)}>{cover?.cover_badge || "YOU'RE ON THE GUEST LIST"}</p>
             {coverPhoto && <img className="invite-photo" src={coverPhoto} alt={"Photo of " + (settings?.celebrant_name?.trim() || "the celebrant")} />}
-            {(cover?.cover_headline_1 || cover?.cover_headline_2) && (
-              <h1><span style={fitText(cover.cover_headline_1, 18)}>{cover.cover_headline_1}</span><br /><em style={fitText(cover.cover_headline_2, 18)}>{cover.cover_headline_2}</em></h1>
-            )}
-            <p className="hero-subtitle" style={fitText(cover?.cover_message, 90)}>{cover?.cover_message || "Come celebrate with"}</p>
-            <p className="invite-name" id="hero-title" role="heading" aria-level={1} style={fitText(settings?.celebrant_name, 14)}>{settings?.celebrant_name?.trim() || "Gem"}</p>
+            <div className="card-group">
+              <p style={fitText(cover?.cover_message, 40)}>{cover?.cover_message || "You’re invited to an"}</p>
+              <p className="card-party" style={fitText(cover?.cover_headline_1, 22)}>{cover?.cover_headline_1 || "Intimate Dinner Party"}</p>
+              <p style={fitText(cover?.cover_headline_2, 40)}>{cover?.cover_headline_2 || "to celebrate"}</p>
+              <p className="card-name" id="hero-title" role="heading" aria-level={1} style={fitText(settings?.celebrant_name, 12)}>{settings?.celebrant_name?.trim() || "Jaime"}</p>
+              <p>turning 31</p>
+            </div>
             {(settings?.event_date || settings?.venue_name) && (
-              <p className="hero-when">
-                {formatEventDate(settings?.event_date) && <strong>{formatEventWeekday(settings?.event_date)}, {formatEventDate(settings?.event_date)}</strong>}
-                {formatEventTime(settings?.event_time) && <span>{formatEventTimeInWords(settings?.event_time)}</span>}
-                {settings?.venue_name?.trim() && <span style={fitText(settings.venue_name, 28)}>at {settings.venue_name.trim()}</span>}
-              </p>
+              <div className="card-group">
+                {formatEventDate(settings?.event_date) && <p><strong>{formatEventWeekday(settings?.event_date)}, {formatEventDate(settings?.event_date)}</strong></p>}
+                {formatEventTime(settings?.event_time) && <p>{formatEventTimeInWords(settings?.event_time)}</p>}
+                {settings?.venue_name?.trim() && <p style={fitText(settings.venue_name, 28)}>at {settings.venue_name.trim()}</p>}
+                {settings?.venue_address?.trim() && <p style={fitText(settings.venue_address, 60)}>{settings.venue_address.trim()}</p>}
+              </div>
             )}
-            {settings?.venue_address?.trim() && <p className="invite-address" style={fitText(settings.venue_address, 60)}>{settings.venue_address.trim()}</p>}
-            {formatEventDate(settings?.rsvp_deadline) && <p className="invite-rsvp">Kindly RSVP on or before {formatEventDate(settings?.rsvp_deadline)}</p>}
+            {formatEventDate(settings?.rsvp_deadline) && <p className="card-rsvp">RSVP is a must on or before {formatEventDate(settings?.rsvp_deadline)}.</p>}
           </Envelope>
         </section>
         <footer className="footer">

@@ -213,18 +213,18 @@ export default async function AdminPage({ searchParams }: Props) {
             <div className="event-settings-grid">
               {!coverResult.error && (
                 <>
-                  <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> Headlines are hidden when empty. Other empty boxes use the usual text.</p>
+                  <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> Leave a box empty to use the usual text.</p>
                   <div className="event-settings-field">
                     <label htmlFor="coverBadge">Top label</label>
                     <input id="coverBadge" name="coverBadge" type="text" maxLength={60} defaultValue={coverText?.cover_badge ?? ""} placeholder="YOU'RE ON THE GUEST LIST" />
                   </div>
                   <div className="event-settings-field">
                     <label htmlFor="coverHeadline1">Headline, first line</label>
-                    <input id="coverHeadline1" name="coverHeadline1" type="text" maxLength={40} defaultValue={coverText?.cover_headline_1 ?? ""} placeholder="Optional" />
+                    <input id="coverHeadline1" name="coverHeadline1" type="text" maxLength={40} defaultValue={coverText?.cover_headline_1 ?? ""} placeholder="Intimate Dinner Party" />
                   </div>
                   <div className="event-settings-field">
                     <label htmlFor="coverHeadline2">Headline, second line</label>
-                    <input id="coverHeadline2" name="coverHeadline2" type="text" maxLength={40} defaultValue={coverText?.cover_headline_2 ?? ""} placeholder="Optional" />
+                    <input id="coverHeadline2" name="coverHeadline2" type="text" maxLength={40} defaultValue={coverText?.cover_headline_2 ?? ""} placeholder="to celebrate" />
                   </div>
                   <div className="event-settings-field">
                     <label htmlFor="coverClosing">Closing line</label>
@@ -232,7 +232,7 @@ export default async function AdminPage({ searchParams }: Props) {
                   </div>
                   <div className="event-settings-field event-settings-wide">
                     <label htmlFor="coverMessage">Message</label>
-                    <textarea id="coverMessage" name="coverMessage" rows={2} maxLength={200} defaultValue={coverText?.cover_message ?? ""} placeholder="Come celebrate with" />
+                    <textarea id="coverMessage" name="coverMessage" rows={2} maxLength={200} defaultValue={coverText?.cover_message ?? ""} placeholder="You’re invited to an" />
                   </div>
                   <p className="event-settings-help event-settings-wide"><strong>Event details.</strong></p>
                 </>
