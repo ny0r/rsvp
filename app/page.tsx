@@ -154,7 +154,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <section className="hero" id="top" aria-labelledby="hero-title">
           <Envelope note={<p className="hero-note" style={fitText(cover?.cover_closing, 48)}>{cover?.cover_closing || "A day to remember, shared with you."}</p>}>
             <FlowerBorder />
-            <p className="eyebrow" style={fitText(cover?.cover_badge, 28)}>{cover?.cover_badge || "YOU'RE ON THE GUEST LIST"}</p>
             {coverPhoto && <img className="invite-photo" src={coverPhoto} alt={"Photo of " + (settings?.celebrant_name?.trim() || "the celebrant")} />}
             <div className="card-group">
               <p style={fitText(cover?.cover_message, 40)}>{cover?.cover_message || "You’re invited to an"}</p>

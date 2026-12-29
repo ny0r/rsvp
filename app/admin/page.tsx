@@ -214,10 +214,8 @@ export default async function AdminPage({ searchParams }: Props) {
               {!coverResult.error && (
                 <>
                   <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> Leave a box empty to use the usual text.</p>
-                  <div className="event-settings-field">
-                    <label htmlFor="coverBadge">Top label</label>
-                    <input id="coverBadge" name="coverBadge" type="text" maxLength={60} defaultValue={coverText?.cover_badge ?? ""} placeholder="YOU'RE ON THE GUEST LIST" />
-                  </div>
+                  {/* The front card has no top label. The save action expects this name with the other wording boxes. */}
+                  <input type="hidden" name="coverBadge" value="" />
                   <div className="event-settings-field">
                     <label htmlFor="coverHeadline1">Headline, first line</label>
                     <input id="coverHeadline1" name="coverHeadline1" type="text" maxLength={40} defaultValue={coverText?.cover_headline_1 ?? ""} placeholder="Intimate Dinner Party" />
