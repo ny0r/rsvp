@@ -88,6 +88,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   // Read on its own so the page still loads before the photo column is added.
   const { data: photoRow } = await supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle();
   const coverPhoto: string | null = photoRow?.cover_photo ?? null;
+  const { data: dressRow } = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
+  const dressPhoto: string | null = dressRow?.dress_code_photo ?? null;
   const displayDetails = {
     title: settings?.celebrant_name?.trim() || eventPlaceholders.title,
     date: formatEventDate(settings?.event_date) || eventPlaceholders.date,
@@ -183,6 +185,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <div className="section-heading">
               <p className="eyebrow">THE DETAILS</p>
               <h2 id="event-heading">Mark your calendar.</h2>
+              {settings?.celebrant_name?.trim() && <p className="page-summary"><strong>{displayDetails.title}</strong></p>}
               <p>Here’s everything you need to know before the confetti flies.</p>
             </div>
             <div className="details-intro">
@@ -216,24 +219,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <EventCountdown targetIso={countdownTarget} />
       </div>
 
-      {goodToKnowItems.length > 0 && (
-        <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
-          <div className="good-to-know-card notes-card">
-            <p className="eyebrow">BEFORE YOU COME</p>
-            <h2 id="good-to-know-heading">Good to know.</h2>
-            <ul className="notes-list">
-              {goodToKnowItems.map((item) => (
-                <li className="note-tile" key={item.label}>
-                  <span className="note-icon" aria-hidden="true"><Icon name={item.icon} /></span>
-                  <span className="note-label">{item.label}</span>
-                  {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       <div className="step-actions">
         <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
         <a className="primary-link" href="#rsvp">RSVP<Icon name="right" /></a>
@@ -246,6 +231,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
           <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
+        </div>
+        <div className="page-summary rsvp-summary">
+          {settings?.celebrant_name?.trim() && <strong>{displayDetails.title}</strong>}
+          <span>{[formatEventDate(settings?.event_date), formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
           
         </div>
         <div className="rsvp-panel">
@@ -257,6 +246,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           )}
         </div>
       </section>
+
+      {(goodToKnowItems.length > 0 || dressPhoto) && (
+        <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
+          <div className="good-to-know-card notes-card">
+            <p className="eyebrow">BEFORE YOU COME</p>
+            <h2 id="good-to-know-heading">Good to know.</h2>
+            {dressPhoto && <img className="dress-photo" src={dressPhoto} alt="Colorway and dress code guide" />}
+            <ul className="notes-list">
+              {goodToKnowItems.map((item) => (
+                <li className="note-tile" key={item.label}>
+                  <span className="note-icon" aria-hidden="true"><Icon name={item.icon} /></span>
+                  <span className="note-label">{item.label}</span>
+                  {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <div className="step-actions" id="rsvp-actions">
         <a className="secondary-link" href="#details"><Icon name="left" />Back to details</a>
