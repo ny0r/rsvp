@@ -17,7 +17,14 @@ export async function POST(request: NextRequest) {
 
   let body: unknown = null;
   try {
-    body = await request.json();
+    const text = await request.text();
+    if (text.length > 2_000) {
+      return NextResponse.json(
+        { error: "The request is too large." },
+        { status: 413, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+    body = JSON.parse(text);
   } catch {
     // A cookie-backed lookup can proceed without a JSON body.
   }
