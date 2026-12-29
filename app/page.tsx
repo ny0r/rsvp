@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { RsvpForm, type GuestInvitationSummary } from "@/components/rsvp-form";
 import { PublicRsvpForm } from "@/components/public-rsvp-form";
 import { createClient } from "@/lib/supabase/server";
+import { photoUrl } from "@/lib/photos";
 import { EventCountdown } from "@/components/event-countdown";
 import { InvitationPages } from "@/components/invitation-pages";
 import { Envelope } from "@/components/envelope";
@@ -74,31 +75,34 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       }
     }
   }
-  const { data: settings } = await supabase
-    .from("rsvp_event_settings")
-    .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline, dress_code, gift_preference, parking_landmark, host_contact_number")
-    .eq("id", 1)
-    .maybeSingle();
-
-  // Read separately so the event details still load if these columns haven't been added yet.
-  const { data: cover } = await supabase
-    .from("rsvp_event_settings")
-    .select("cover_badge, cover_headline_1, cover_headline_2, cover_message, cover_closing")
-    .eq("id", 1)
-    .maybeSingle();
-
-  // Read on its own so the page still loads before the photo column is added.
-  const { data: photoRow } = await supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle();
-  const coverPhoto: string | null = photoRow?.cover_photo ?? null;
-  const { data: dressRow } = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
-  const dressPhoto: string | null = dressRow?.dress_code_photo ?? null;
-  const { data: paletteRow } = await supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle();
-  // Read on its own so the page still works before the outfit SQL has been run.
-  const { data: outfitRow } = await supabase.from("rsvp_event_settings").select("ladies_photo, ladies_outfit, gents_photo, gents_outfit").eq("id", 1).maybeSingle();
+  // Asked all at once. Each group is separate so the page still works if a newer column is missing.
+  const [
+    { data: settings },
+    { data: cover },
+    { data: photoRow },
+    { data: dressRow },
+    { data: paletteRow },
+    { data: outfitRow },
+    { data: ageRow }
+  ] = await Promise.all([
+    supabase.from("rsvp_event_settings")
+      .select("celebrant_name, event_date, event_time, venue_name, venue_address, rsvp_deadline, dress_code, gift_preference, parking_landmark, host_contact_number")
+      .eq("id", 1)
+      .maybeSingle(),
+    supabase.from("rsvp_event_settings")
+      .select("cover_badge, cover_headline_1, cover_headline_2, cover_message, cover_closing")
+      .eq("id", 1)
+      .maybeSingle(),
+    supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle(),
+    supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle(),
+    supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle(),
+    supabase.from("rsvp_event_settings").select("ladies_photo, ladies_outfit, gents_photo, gents_outfit").eq("id", 1).maybeSingle(),
+    supabase.from("rsvp_event_settings").select("celebrant_age").eq("id", 1).maybeSingle()
+  ]);
+  const coverPhoto = photoUrl("cover", photoRow?.cover_photo);
+  const dressPhoto = photoUrl("dress", dressRow?.dress_code_photo);
+  const palettePhoto = photoUrl("palette", paletteRow?.palette_photo);
   const paletteColors: string[] = paletteRow?.palette_colors?.split(",") ?? [];
-  const palettePhoto: string | null = paletteRow?.palette_photo ?? null;
-  // Read on its own so the page still loads before the age column is added.
-  const { data: ageRow } = await supabase.from("rsvp_event_settings").select("celebrant_age").eq("id", 1).maybeSingle();
   const age: number | null = ageRow?.celebrant_age ?? null;
   const celebrant = settings?.celebrant_name?.trim() || "Jaime";
   const displayDetails = {
@@ -135,8 +139,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     { label: "Host contact", icon: "phone" as const, value: messengerName ? "Message on Messenger" : contactNumber, href: contactHref }
   ].filter((item) => item.value);
   const outfits = [
-    { label: "Ladies", icon: "female" as const, photo: outfitRow?.ladies_photo ?? null, name: outfitRow?.ladies_outfit?.trim() ?? "" },
-    { label: "Gentlemen", icon: "male" as const, photo: outfitRow?.gents_photo ?? null, name: outfitRow?.gents_outfit?.trim() ?? "" }
+    { label: "Ladies", icon: "female" as const, photo: photoUrl("ladies", outfitRow?.ladies_photo), name: outfitRow?.ladies_outfit?.trim() ?? "" },
+    { label: "Gentlemen", icon: "male" as const, photo: photoUrl("gents", outfitRow?.gents_photo), name: outfitRow?.gents_outfit?.trim() ?? "" }
   ].filter((outfit) => outfit.photo || outfit.name);
   const hasGoodToKnow = Boolean(
     outfits.length > 0 || goodToKnowItems.length > 0 || dressPhoto || paletteColors.length > 0 || palettePhoto
