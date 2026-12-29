@@ -93,7 +93,8 @@ export function DressPhotoEditor({ photo, outfit }: { photo: string | null; outf
     try {
       await next.decode();
       setError("");
-      setShape(0);
+      // Outfit photos start in the same upright shape that guests see.
+      setShape(outfit ? 2 : 0);
       setView(START);
       setImage(next);
     } catch {
