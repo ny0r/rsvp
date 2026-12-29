@@ -416,7 +416,6 @@ test("Details, countdown, and RSVP cards have clipped low-opacity corner decorat
   const countdown = await read("../components/event-countdown.tsx");
   const garden = await read("../components/gem-garden.tsx");
   const css = await read("../app/globals.css");
-  assert.match(home, /CardGemGarden variant="details"/);
   assert.match(home, /CardGemGarden variant="rsvp"/);
   assert.match(countdown, /CardGemGarden variant="countdown"/);
   assert.match(garden, /card-garden/);

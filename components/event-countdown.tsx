@@ -58,7 +58,7 @@ export function EventCountdown({ targetIso }: { targetIso: string | null }) {
   return (
     <div className="countdown-card" aria-live="off">
       <CardGemGarden variant="countdown" />
-      <p className="eyebrow">THE BIG DAY</p>
+      <p className="eyebrow">MARK YOUR CALENDAR</p>
       <h3>Let the countdown begin.</h3>
       {!targetIso ? (
         <p className="countdown-pending">The countdown will appear once the host adds the event date and time.</p>

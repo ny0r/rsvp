@@ -120,21 +120,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         location: place
       })
     : null;
-  const isComplete = Boolean(
-    settings?.celebrant_name?.trim() &&
-    settings?.event_date &&
-    settings?.event_time &&
-    settings?.venue_name?.trim() &&
-    settings?.venue_address?.trim() &&
-    settings?.rsvp_deadline
-  );
-  const details = [
-    { label: "Date", value: displayDetails.date, icon: "calendar" as const },
-    { label: "Time", value: displayDetails.time, icon: "clock" as const },
-    { label: "Venue", value: displayDetails.venue, icon: "venue" as const },
-    { label: "Address", value: displayDetails.address, icon: "pin" as const },
-    { label: "Please reply by", value: displayDetails.deadline, icon: "heart" as const }
-  ];
   const contactNumber = settings?.host_contact_number?.trim() || "";
   // Accepts "m.me/name" or a Facebook profile link and turns it into a Messenger link.
   const messengerName = contactNumber.match(/^(?:https?:\/\/)?(?:www\.)?(?:m\.me|facebook\.com)\/([A-Za-z0-9.]+)\/?$/i)?.[1];
@@ -195,50 +180,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         }
         details={
         <>
-        <section className="event-section" aria-labelledby="event-heading">
-          <div className="details-card">
-            <CardGemGarden variant="details" />
-            <div className="section-heading">
-              <p className="eyebrow">THE DETAILS</p>
-              <h2 id="event-heading">Mark your calendar.</h2>
-              {settings?.celebrant_name?.trim() && <p className="page-summary"><strong>{cover?.cover_headline_1 || "Intimate Dinner Party"}</strong><span>for {displayDetails.title}</span></p>}
-              <p>Here’s everything you need to know before the confetti flies.</p>
-            </div>
-            <div className="details-intro">
-              <span className="details-stamp" aria-hidden="true"><Icon name="heart" /></span>
-              <div>
-                <p className="eyebrow">THE INVITATION</p>
-                <h3>{displayDetails.title}</h3>
-                <p>We’d love to celebrate this special day with you.</p>
-              </div>
-            </div>
-            <div className="details-grid">
-              {details.map((item) => (
-                <div className="detail-item" key={item.label}>
-                  <span className="detail-icon" aria-hidden="true"><Icon name={item.icon} /></span>
-                  <div><span className="detail-label">{item.label}</span><strong>{item.value.startsWith("[") ? "To be announced" : item.value}</strong></div>
-                </div>
-              ))}
-            </div>
-            {(mapUrl || calendarUrl) && (
-              <div className="event-links">
-                {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
-                {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
-                {calendarUrl && <a className="secondary-link" href="/calendar">iPhone Calendar</a>}
-              </div>
-            )}
-            {!isComplete && <p className="placeholder-note">Some details are still missing. The host can complete them from the admin dashboard.</p>}
-          </div>
-        </section>
-
       <div className="countdown-row">
         <EventCountdown targetIso={countdownTarget} />
+        {(mapUrl || calendarUrl) && (
+          <div className="event-links">
+            {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
+            {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+            {calendarUrl && <a className="secondary-link" href="/calendar">iPhone Calendar</a>}
+          </div>
+        )}
       </div>
 
       <div className="step-actions">
         <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
         <a className="primary-link" href={hasGoodToKnow ? "#know" : "#rsvp"}>
-          {hasGoodToKnow ? "Good to know" : "RSVP"}<Icon name="right" />
+          {hasGoodToKnow ? "See gift registry" : "RSVP"}<Icon name="right" />
         </a>
       </div>
         </>
