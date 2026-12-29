@@ -386,16 +386,14 @@ test("public RSVP Turnstile uses flexible sizing and a full-width responsive con
 });
 
 
-test("Pastel Gem Garden has a dense desktop jewel field with mobile reduction and motion safety", async () => {
+test("background garden shows white sparkles only, with mobile reduction and motion safety", async () => {
   const home = await read("../app/page.tsx");
   const garden = await read("../components/gem-garden.tsx");
   const css = await read("../app/globals.css");
   assert.match(home, /<GemGarden \/>/);
   assert.match(garden, /aria-hidden="true"/);
-  assert.match(garden, /shape: "diamond"/);
-  assert.match(garden, /shape: "hexagon"/);
-  assert.match(garden, /shape: "teardrop"/);
-  assert.equal((garden.match(/id: \d+, size:/g) || []).length, 22);
+  assert.doesNotMatch(garden, /className=\{`garden-gem/);
+  assert.match(css, /\.gem-garden \.garden-sparkle\{fill:#fff;stroke:none/);
   assert.equal((garden.match(/\["\d+%","\d+%"\]/g) || []).length, 45);
   assert.match(css, /\.gem-lavender\{color:/);
   assert.match(css, /\.gem-pink\{color:/);
@@ -444,7 +442,6 @@ test("RSVP card corner gems clear the step label and submission note at responsi
 test("full-page garden decorations stay in outer gutters and are suppressed at tablet/mobile widths", async () => {
   const garden = await read("../components/gem-garden.tsx");
   const css = await read("../app/globals.css");
-  assert.match(garden, /\[gem\.side\]: "1%"/);
   assert.match(garden, /\[index % 2 === 0 \? "left" : "right"\]: "1%"/);
   assert.match(css, /@media\(max-width:1200px\)[\s\S]*?\.gem-garden \.garden-gem,\.gem-garden \.garden-sparkle,\.gem-garden \.garden-confetti\{display:none!important\}/);
 });

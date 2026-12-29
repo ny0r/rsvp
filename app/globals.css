@@ -1314,3 +1314,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .step-page .invite-card{--g:clamp(6px,1.5svh,14px);padding-block:46px!important}
 .step-page .invite-card:has(.invite-photo) .invite-photo{width:clamp(64px,11svh,108px)}
 @media (max-height:700px){.step-page .invite-card{--g:5px;padding-block:36px!important}.step-page .invite-card:has(.invite-photo) .invite-photo{width:52px}}
+/* Background sparkles: white with a soft glow and no outline */
+.gem-garden .garden-sparkle{fill:#fff;stroke:none;width:20px;height:20px;opacity:1;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff) drop-shadow(0 0 12px #f7a8ccaa)}
+@media (max-width:600px){.gem-garden .garden-sparkle{width:15px;height:15px}}
