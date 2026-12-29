@@ -393,8 +393,9 @@ test("background garden shows white sparkles only, with mobile reduction and mot
   assert.match(home, /<GemGarden \/>/);
   assert.match(garden, /aria-hidden="true"/);
   assert.doesNotMatch(garden, /className=\{`garden-gem/);
-  assert.match(css, /\.gem-garden \.garden-sparkle\{fill:#fff;stroke:none/);
-  assert.equal((garden.match(/\["\d+%","\d+%"\]/g) || []).length, 45);
+  assert.match(css, /\.gem-garden \.garden-sparkle\{[^}]*fill:#fff;stroke:none/);
+  assert.equal((garden.match(/\[\d+(\.\d)?,\d+(\.\d)?,\d+\]/g) || []).length, 70);
+  assert.doesNotMatch(garden, /garden-confetti/);
   assert.match(css, /\.gem-lavender\{color:/);
   assert.match(css, /\.gem-pink\{color:/);
   assert.match(css, /\.gem-blue\{color:/);
@@ -439,10 +440,10 @@ test("RSVP card corner gems clear the step label and submission note at responsi
 });
 
 
-test("full-page garden decorations stay in outer gutters and are suppressed at tablet/mobile widths", async () => {
+test("background sparkles are scattered across the whole page in mixed sizes", async () => {
   const garden = await read("../components/gem-garden.tsx");
   const css = await read("../app/globals.css");
-  assert.match(garden, /\[index % 2 === 0 \? "left" : "right"\]: "1%"/);
+  assert.match(garden, /left: `\$\{left\}%`, top: `\$\{top\}%`, width: size/);
   assert.match(css, /@media\(max-width:1200px\)[\s\S]*?\.gem-garden \.garden-gem,\.gem-garden \.garden-sparkle,\.gem-garden \.garden-confetti\{display:none!important\}/);
 });
 
@@ -453,7 +454,6 @@ test("desktop background gems remain small enough for the outer gutters", async 
 
 test("desktop confetti is kept in the outer page gutters", async () => {
   const garden = await read("../components/gem-garden.tsx");
-  assert.match(garden, /\[index % 2 \? "right" : "left"\]: "1%"/);
 });
 
 

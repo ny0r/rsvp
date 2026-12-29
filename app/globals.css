@@ -1177,52 +1177,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .garden-gem[data-gem="20"]{left:94%!important;top:78%!important}
 .garden-gem[data-gem="21"]{left:1%!important;top:71%!important}
 .garden-gem[data-gem="22"]{left:65%!important;top:49%!important}
-.garden-sparkle.sparkle-1{left:56%!important;top:50%!important}
-.garden-sparkle.sparkle-2{left:46%!important;top:50%!important}
-.garden-sparkle.sparkle-3{left:22%!important;top:63%!important}
-.garden-sparkle.sparkle-4{left:42%!important;top:18%!important}
-.garden-sparkle.sparkle-5{left:84%!important;top:89%!important}
-.garden-sparkle.sparkle-6{left:55%!important;top:21%!important}
-.garden-sparkle.sparkle-7{left:5%!important;top:7%!important}
-.garden-sparkle.sparkle-8{left:70%!important;top:17%!important}
-.garden-sparkle.sparkle-9{left:81%!important;top:61%!important}
-.garden-sparkle.sparkle-10{left:42%!important;top:11%!important}
-.garden-sparkle.sparkle-11{left:81%!important;top:12%!important}
-.garden-sparkle.sparkle-12{left:15%!important;top:51%!important}
-.garden-sparkle.sparkle-13{left:21%!important;top:25%!important}
-.garden-sparkle.sparkle-14{left:30%!important;top:34%!important}
-.garden-sparkle.sparkle-15{left:94%!important;top:67%!important}
-.garden-sparkle.sparkle-16{left:52%!important;top:75%!important}
-.garden-sparkle.sparkle-17{left:29%!important;top:81%!important}
-.garden-sparkle.sparkle-18{left:77%!important;top:24%!important}
-.garden-sparkle.sparkle-19{left:92%!important;top:79%!important}
-.garden-sparkle.sparkle-20{left:70%!important;top:49%!important}
-.garden-sparkle.sparkle-21{left:33%!important;top:54%!important}
-.garden-sparkle.sparkle-22{left:80%!important;top:83%!important}
-.garden-sparkle.sparkle-23{left:80%!important;top:37%!important}
-.garden-sparkle.sparkle-24{left:94%!important;top:4%!important}
-.garden-sparkle.sparkle-25{left:17%!important;top:81%!important}
-.garden-sparkle.sparkle-26{left:68%!important;top:68%!important}
-.garden-sparkle.sparkle-27{left:56%!important;top:4%!important}
-.garden-sparkle.sparkle-28{left:5%!important;top:19%!important}
-.garden-sparkle.sparkle-29{left:28%!important;top:64%!important}
-.garden-sparkle.sparkle-30{left:57%!important;top:38%!important}
-.garden-sparkle.sparkle-31{left:98%!important;top:95%!important}
-.garden-sparkle.sparkle-32{left:30%!important;top:4%!important}
-.garden-sparkle.sparkle-33{left:15%!important;top:4%!important}
-.garden-sparkle.sparkle-34{left:83%!important;top:45%!important}
-.garden-sparkle.sparkle-35{left:72%!important;top:75%!important}
-.garden-sparkle.sparkle-36{left:67%!important;top:4%!important}
-.garden-sparkle.sparkle-37{left:94%!important;top:51%!important}
-.garden-sparkle.sparkle-38{left:30%!important;top:18%!important}
-.garden-sparkle.sparkle-39{left:97%!important;top:26%!important}
-.garden-sparkle.sparkle-40{left:45%!important;top:81%!important}
-.garden-sparkle.sparkle-41{left:43%!important;top:97%!important}
-.garden-sparkle.sparkle-42{left:10%!important;top:80%!important}
-.garden-sparkle.sparkle-43{left:7%!important;top:35%!important}
-.garden-sparkle.sparkle-44{left:18%!important;top:93%!important}
-.garden-sparkle.sparkle-45{left:55%!important;top:61%!important}
-.garden-sparkle.sparkle-46{left:98%!important;top:35%!important}
 .gem-garden>.garden-confetti:nth-of-type(1){left:62%!important;top:21%!important}
 .gem-garden>.garden-confetti:nth-of-type(2){left:25%!important;top:37%!important}
 .gem-garden>.garden-confetti:nth-of-type(3){left:54%!important;top:31%!important}
@@ -1315,5 +1269,5 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .step-page .invite-card:has(.invite-photo) .invite-photo{width:clamp(64px,11svh,108px)}
 @media (max-height:700px){.step-page .invite-card{--g:5px;padding-block:36px!important}.step-page .invite-card:has(.invite-photo) .invite-photo{width:52px}}
 /* Background sparkles: white with a soft glow and no outline */
-.gem-garden .garden-sparkle{fill:#fff;stroke:none;width:20px;height:20px;opacity:1;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff) drop-shadow(0 0 12px #f7a8ccaa)}
-@media (max-width:600px){.gem-garden .garden-sparkle{width:15px;height:15px}}
+.gem-garden .garden-sparkle{display:block!important;transform:none!important;fill:#fff;stroke:none;opacity:1;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff) drop-shadow(0 0 12px #f7a8ccaa)}
+@media (max-width:600px){.gem-garden .garden-sparkle{scale:.75}}
