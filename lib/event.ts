@@ -29,7 +29,16 @@ export function formatEventDate(value: string | null | undefined) {
 
 export function formatEventWeekday(value: string | null | undefined) {
   if (!formatEventDate(value)) return null;
-  return new Intl.DateTimeFormat("en-PH", { weekday: "short", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"));
+  return new Intl.DateTimeFormat("en-PH", { weekday: "long", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"));
+}
+
+// "4:30 in the afternoon", for the invitation card.
+export function formatEventTimeInWords(value: string | null | undefined) {
+  const time = formatEventTime(value);
+  if (!time) return null;
+  const hours = Number(value!.slice(0, 2));
+  const part = hours < 12 ? "in the morning" : hours === 12 ? "noon" : hours < 18 ? "in the afternoon" : "in the evening";
+  return time.replace(/\s*[ap]\.?\s?m\.?$/i, "") + " " + part;
 }
 
 export function formatEventTime(value: string | null | undefined) {

@@ -12,7 +12,7 @@ import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { getShareDate } from "@/lib/share-preview";
 import { eventPlaceholders, formatEventDate,
-  formatEventWeekday, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
+  formatEventWeekday, formatEventTime, formatEventTimeInWords, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
@@ -164,7 +164,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             {(settings?.event_date || settings?.venue_name) && (
               <p className="hero-when">
                 {formatEventDate(settings?.event_date) && <strong>{formatEventWeekday(settings?.event_date)}, {formatEventDate(settings?.event_date)}</strong>}
-                {formatEventTime(settings?.event_time) && <span>{formatEventTime(settings?.event_time)}</span>}
+                {formatEventTime(settings?.event_time) && <span>{formatEventTimeInWords(settings?.event_time)}</span>}
                 {settings?.venue_name?.trim() && <span style={fitText(settings.venue_name, 28)}>at {settings.venue_name.trim()}</span>}
               </p>
             )}
