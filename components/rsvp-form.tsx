@@ -42,6 +42,8 @@ export function RsvpForm({
 }: Props) {
   const router = useRouter();
   const [attendance, setAttendance] = useState<"yes" | "no" | "">("");
+  const [partySize, setPartySize] = useState(1);
+  const [submittedPartySize, setSubmittedPartySize] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -61,6 +63,10 @@ export function RsvpForm({
     setError("");
     if (!attendance) {
       setError("Please let us know whether you can attend.");
+      return;
+    }
+    if (attendance === "yes" && (!Number.isInteger(partySize) || partySize < 1 || partySize > invitation.max_party_size)) {
+      setError("Please choose a valid number of guests for this invitation.");
       return;
     }
 
@@ -89,7 +95,7 @@ export function RsvpForm({
           attending: attendance === "yes",
           email: cleanEmail,
           note: note.trim(),
-          partySize: attendance === "yes" ? 1 : 0,
+          partySize: attendance === "yes" ? partySize : 0,
           turnstileToken
         })
       });
@@ -97,6 +103,7 @@ export function RsvpForm({
         error?: string;
         guestName?: string;
         attending?: boolean;
+        partySize?: number;
         code?: string;
         ok?: boolean;
       };
@@ -123,6 +130,7 @@ export function RsvpForm({
       setVerificationError("");
       setSubmitted(true);
       setSubmittedAttendance(result.attending ?? (attendance === "yes"));
+      setSubmittedPartySize(result.partySize ?? (attendance === "yes" ? partySize : 0));
     } catch (submissionError) {
       setTurnstileToken(null);
       setTurnstileResetKey((value) => value + 1);
@@ -142,11 +150,14 @@ export function RsvpForm({
     setTurnstileResetKey((value) => value + 1);
   };
 
-  const completion = (attending: boolean | null) => (
+  const completion = (attending: boolean | null, confirmedPartySize: number | null) => (
     <div className="rsvp-complete" role="status" aria-live="polite">
       <span className="rsvp-complete-mark" aria-hidden="true">✓</span>
       <p className="form-step">RSVP RECEIVED</p>
       <h3>{attending === true ? "Yay, see you there!" : "We'll miss you! Thanks for letting us know."}</h3>
+      {attending === true && confirmedPartySize !== null && confirmedPartySize > 0 && (
+        <p>{confirmedPartySize} {confirmedPartySize === 1 ? "guest" : "guests"} confirmed.</p>
+      )}
       {attending === true && (
         <>
           {(eventDate || eventTime) && <p>{[eventDate, eventTime].filter(Boolean).join(" · ")}</p>}
@@ -188,9 +199,9 @@ export function RsvpForm({
           {contactButton}
         </div>
       ) : invitation.is_redeemed ? (
-        completion(invitation.attending)
+        completion(invitation.attending, invitation.party_size)
       ) : submitted ? (
-        completion(submittedAttendance)
+        completion(submittedAttendance, submittedPartySize)
       ) : isClosed ? (
         <div className="rsvp-complete" role="status">
           <p className="form-step">RSVP CLOSED</p>
@@ -228,6 +239,24 @@ export function RsvpForm({
               </label>
             </div>
           </fieldset>
+
+          {attendance === "yes" && invitation.max_party_size > 1 && (
+            <div className="field-group">
+              <label htmlFor="guest-party-size">How many are coming, including you? <span className="required-mark">*</span></label>
+              <select
+                id="guest-party-size"
+                name="partySize"
+                value={partySize}
+                onChange={(event) => setPartySize(Number(event.target.value))}
+                required
+              >
+                {Array.from({ length: invitation.max_party_size }, (_, index) => index + 1).map((count) => (
+                  <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>
+                ))}
+              </select>
+              <span className="field-hint">Your invitation includes up to {invitation.max_party_size} guests, including you.</span>
+            </div>
+          )}
 
           <div className="field-group">
             <label htmlFor="guest-email">Email <span className="required-mark">*</span></label>
