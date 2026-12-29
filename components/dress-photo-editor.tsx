@@ -6,7 +6,7 @@ import { updateDressPhoto } from "@/app/admin/actions";
 const LIMIT = 300000;
 
 // Shrinks the picture in the browser without cropping it, so the whole colorway stays visible.
-async function shrink(file: File) {
+export async function shrink(file: File) {
   const image = new Image();
   const url = URL.createObjectURL(file);
   image.src = url;

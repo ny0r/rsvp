@@ -227,6 +227,30 @@ export async function updateDressPhoto(formData: FormData) {
   redirect("/admin?success=event-saved#event-settings");
 }
 
+export async function updatePalette(formData: FormData) {
+  const colors = String(formData.get("colors") ?? "").split(/[\s,]+/).filter(Boolean).map((c) => "#" + c.replace(/^#/, "").toUpperCase());
+  const photo = String(formData.get("photo") ?? "");
+  const badPhoto = photo !== "" && (photo.length > 300000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo));
+  if (badPhoto || colors.length > 8 || colors.some((c) => !/^#[0-9A-F]{6}$/.test(c))) {
+    redirect("/admin?error=event-palette#event-settings");
+  }
+
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.from("rsvp_event_settings")
+    .update({
+      palette_colors: colors.join(",") || null,
+      ...(photo ? { palette_photo: photo } : formData.get("removePhoto") === "1" ? { palette_photo: null } : {}),
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", 1)
+    .select("id");
+  if (error || !data?.length) redirect("/admin?error=event-palette#event-settings");
+
+  revalidatePath("/", "page");
+  revalidatePath("/admin");
+  redirect("/admin?success=event-saved#event-settings");
+}
+
 export async function updateAttendance(formData: FormData) {
   const id = formData.get("id");
   const attendingValue = formData.get("attending");

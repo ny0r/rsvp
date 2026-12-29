@@ -22,6 +22,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { daysLeftToReply } from "@/lib/event";
 import { SavedDialog } from "@/components/saved-dialog";
 import { PhotoEditor } from "@/components/photo-editor";
+import { PaletteEditor } from "@/components/palette-editor";
 import { DressPhotoEditor } from "@/components/dress-photo-editor";
 
 type Props = {
@@ -96,6 +97,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const coverPhoto: string | null = photoResult.data?.cover_photo ?? null;
   const dressResult = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
   const dressPhoto: string | null = dressResult.data?.dress_code_photo ?? null;
+  const paletteResult = await supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle();
 
   const rows = rowsResult.data ?? [];
   const hostEmails = hostEmailsResult.data ?? [];
@@ -216,6 +218,10 @@ export default async function AdminPage({ searchParams }: Props) {
           {dressResult.error
             ? <p className="form-message error-message" role="alert">To add a dress code photo, run the dress code photo SQL in Supabase first.</p>
             : <DressPhotoEditor key={dressPhoto?.length ?? 0} photo={dressPhoto} />}
+          {params.error === "event-palette" && <p className="form-message error-message" role="alert">The palette could not be saved. Use 6-digit hex codes, up to 8.</p>}
+          {paletteResult.error
+            ? <p className="form-message error-message" role="alert">To add a color palette, run the color palette SQL in Supabase first.</p>
+            : <PaletteEditor key={(paletteResult.data?.palette_colors ?? "") + (paletteResult.data?.palette_photo?.length ?? 0)} colors={paletteResult.data?.palette_colors ?? ""} photo={paletteResult.data?.palette_photo ?? null} />}
           <form action={updateEventSettings} className="event-settings-form">
             <div className="event-settings-grid">
               {!coverResult.error && (

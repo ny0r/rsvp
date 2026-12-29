@@ -90,6 +90,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const coverPhoto: string | null = photoRow?.cover_photo ?? null;
   const { data: dressRow } = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
   const dressPhoto: string | null = dressRow?.dress_code_photo ?? null;
+  const { data: paletteRow } = await supabase.from("rsvp_event_settings").select("palette_colors, palette_photo").eq("id", 1).maybeSingle();
+  const paletteColors: string[] = paletteRow?.palette_colors?.split(",") ?? [];
+  const palettePhoto: string | null = paletteRow?.palette_photo ?? null;
   const displayDetails = {
     title: settings?.celebrant_name?.trim() || eventPlaceholders.title,
     date: formatEventDate(settings?.event_date) || eventPlaceholders.date,
@@ -247,12 +250,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </section>
 
-      {(goodToKnowItems.length > 0 || dressPhoto) && (
+      {(goodToKnowItems.length > 0 || dressPhoto || paletteColors.length > 0 || palettePhoto) && (
         <section className="good-to-know-section" aria-labelledby="good-to-know-heading">
           <div className="good-to-know-card notes-card">
             <p className="eyebrow">BEFORE YOU COME</p>
             <h2 id="good-to-know-heading">Good to know.</h2>
             {dressPhoto && <img className="dress-photo" src={dressPhoto} alt="Colorway and dress code guide" />}
+            {(paletteColors.length > 0 || palettePhoto) && (
+              <div className="palette">
+                <span className="note-label"><Icon name="palette" /> Color palette</span>
+                {paletteColors.length > 0 && <ul>{paletteColors.map((color, index) => <li key={index} style={{ background: color }} role="img" aria-label={color} />)}</ul>}
+                {palettePhoto && <img className="dress-photo" src={palettePhoto} alt="Color palette" />}
+              </div>
+            )}
             <ul className="notes-list">
               {goodToKnowItems.map((item) => (
                 <li className="note-tile" key={item.label}>
