@@ -1276,3 +1276,5 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .photo-zoom button{width:44px;height:44px;flex:none;border:1px solid #a4d1f2;border-radius:12px;background:#fff;color:#2f4380;font:700 20px var(--font-body),sans-serif;cursor:pointer}
 /* The script font leaves blank room above the name, so pull it up to match the other gaps */
 .step-page .invite-card>p.invite-name{margin-top:-.25em!important}
+/* Yellow and pink page background */
+body,.admin-shell,.auth-shell{background:linear-gradient(170deg,#fff0a8 0%,#fff7d1 30%,#ffe0ee 70%,#ffcbe1 100%)}
