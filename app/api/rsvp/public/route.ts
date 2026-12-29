@@ -20,7 +20,9 @@ export async function POST(request: NextRequest) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    const text = await request.text();
+    if (text.length > 12_000) return jsonError("Your response is too large.", 413);
+    body = JSON.parse(text);
   } catch {
     return jsonError("Please send a valid RSVP response.", 400);
   }

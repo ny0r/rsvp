@@ -557,3 +557,11 @@ test("database email validation migrations use a literal-dot regex", async () =>
   assert.ok(migration.includes(String.raw`]+\.[^[:space:]@]+$`));
   assert.equal(migration.includes(String.raw`]+\\.[^[:space:]@]+$`), false);
 });
+
+test("pages send a content security policy that only allows our own code and Turnstile", async () => {
+  const config = await (await import("node:fs/promises")).readFile(new URL("../next.config.ts", import.meta.url), "utf8");
+  assert.match(config, /Content-Security-Policy/);
+  assert.match(config, /default-src 'self'/);
+  assert.match(config, /object-src 'none'/);
+  assert.match(config, /frame-ancestors 'none'/);
+});
