@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Pacifico, Quicksand } from "next/font/google";
+import { Analytics } from '@vercel/analytics/next';
 import "./globals.css";
 
 const script = Pacifico({
@@ -26,7 +27,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${script.variable} ${body.variable}`}>{children}</body>
+      <body className={`${script.variable} ${body.variable}`}>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
