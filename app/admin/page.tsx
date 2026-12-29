@@ -22,6 +22,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { daysLeftToReply } from "@/lib/event";
 import { SavedDialog } from "@/components/saved-dialog";
 import { PhotoEditor } from "@/components/photo-editor";
+import { DressPhotoEditor } from "@/components/dress-photo-editor";
 
 type Props = {
   searchParams: Promise<{
@@ -93,6 +94,8 @@ export default async function AdminPage({ searchParams }: Props) {
   const coverText = coverResult.data;
   const photoResult = await supabase.from("rsvp_event_settings").select("cover_photo").eq("id", 1).maybeSingle();
   const coverPhoto: string | null = photoResult.data?.cover_photo ?? null;
+  const dressResult = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
+  const dressPhoto: string | null = dressResult.data?.dress_code_photo ?? null;
 
   const rows = rowsResult.data ?? [];
   const hostEmails = hostEmailsResult.data ?? [];
@@ -209,6 +212,10 @@ export default async function AdminPage({ searchParams }: Props) {
           {photoResult.error
             ? <p className="form-message error-message" role="alert">To add a front page photo, run the cover photo SQL in Supabase first.</p>
             : <PhotoEditor key={coverPhoto?.length ?? 0} photo={coverPhoto} />}
+          {params.error === "event-dress-photo" && <p className="form-message error-message" role="alert">The dress code photo could not be saved. Save your event details once, then try again.</p>}
+          {dressResult.error
+            ? <p className="form-message error-message" role="alert">To add a dress code photo, run the dress code photo SQL in Supabase first.</p>
+            : <DressPhotoEditor key={dressPhoto?.length ?? 0} photo={dressPhoto} />}
           <form action={updateEventSettings} className="event-settings-form">
             <div className="event-settings-grid">
               {!coverResult.error && (
