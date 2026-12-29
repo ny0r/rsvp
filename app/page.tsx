@@ -148,6 +148,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     { label: "Parking / landmark", icon: "pin" as const, value: settings?.parking_landmark?.trim() || "", href: null },
     { label: "Host contact", icon: "phone" as const, value: messengerName ? "Message on Messenger" : contactNumber, href: contactHref }
   ].filter((item) => item.value);
+  const hasGoodToKnow = Boolean(
+    goodToKnowItems.length > 0 || dressPhoto || paletteColors.length > 0 || palettePhoto
+  );
   return (
     <main className="site-shell">
       <GemGarden />
@@ -159,6 +162,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </header>
 
       <InvitationPages
+        showKnow={hasGoodToKnow}
         invite={
         <>
         <section className="hero" id="top" aria-labelledby="hero-title">
@@ -233,7 +237,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <div className="step-actions">
         <a className="secondary-link" href="#invite"><Icon name="left" />Back</a>
-        <a className="primary-link" href="#know">Good to know<Icon name="right" /></a>
+        <a className="primary-link" href={hasGoodToKnow ? "#know" : "#rsvp"}>
+          {hasGoodToKnow ? "Good to know" : "RSVP"}<Icon name="right" />
+        </a>
       </div>
         </>
         }
@@ -274,7 +280,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 </>
               );
             })()}
-            {goodToKnowItems.length === 0 && !dressPhoto && !paletteColors.length && !palettePhoto && <p>The host will add more details soon.</p>}
           </div>
         </section>
 

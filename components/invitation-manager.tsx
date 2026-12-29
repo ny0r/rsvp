@@ -99,7 +99,15 @@ export function InvitationManager({ invitations }: { invitations: ManagedGuestIn
           <label htmlFor="invitation-guest-name">Guest name</label>
           <input id="invitation-guest-name" name="guestName" minLength={2} maxLength={80} required placeholder="e.g. Alex Santos" />
         </div>
-        <input type="hidden" name="maxPartySize" value="1" />
+        <div className="invitation-create-field">
+          <label htmlFor="invitation-max-party-size">Guest allowance</label>
+          <select id="invitation-max-party-size" name="maxPartySize" defaultValue="1">
+            {Array.from({ length: 10 }, (_, index) => index + 1).map((count) => (
+              <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>
+            ))}
+          </select>
+          <span className="field-hint">Includes the invited guest.</span>
+        </div>
         <button className="filter-button invitation-create-button" type="submit" disabled={busy}>
           {busy ? "Creating…" : "Create invitation"}
         </button>
@@ -140,6 +148,7 @@ export function InvitationManager({ invitations }: { invitations: ManagedGuestIn
                 <div className="invitation-item-main">
                   <strong>{invitation.guest_name}</strong>
                   <span>Created {formatCreatedAt(invitation.created_at)}</span>
+                  <span>{invitation.max_party_size} {invitation.max_party_size === 1 ? "guest" : "guests"} allowed</span>
                 </div>
                 <span className={"invitation-status invitation-status-" + status.toLowerCase()}>{status}</span>
                 {!invitation.redeemed_at && !invitation.revoked_at && (
