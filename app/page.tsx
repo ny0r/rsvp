@@ -268,7 +268,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   {others.map((item) => item && (
                     <div className="info-section" key={item.label}>
                       {title(item.icon as "gift" | "pin" | "phone", item.label)}
-                      {item.href ? <a href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
+                      {item.href ? <a className="primary-link contact-button" href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
                     </div>
                   ))}
                 </>
@@ -289,7 +289,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-heading">
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
-          <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
+          <h2 id="rsvp-heading">Will you <em>be there?</em></h2>
         </div>
         <div className="rsvp-panel">
           <CardGemGarden variant="rsvp" />
