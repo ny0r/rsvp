@@ -213,10 +213,10 @@ export default async function AdminPage({ searchParams }: Props) {
             <div className="event-settings-grid">
               {!coverResult.error && (
                 <>
-                  <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> The badge and headlines are hidden when empty.</p>
+                  <p className="event-settings-help event-settings-wide"><strong>Front page wording.</strong> Headlines are hidden when empty. Other empty boxes use the usual text.</p>
                   <div className="event-settings-field">
                     <label htmlFor="coverBadge">Top label</label>
-                    <input id="coverBadge" name="coverBadge" type="text" maxLength={60} defaultValue={coverText?.cover_badge ?? ""} placeholder="Optional" />
+                    <input id="coverBadge" name="coverBadge" type="text" maxLength={60} defaultValue={coverText?.cover_badge ?? ""} placeholder="YOU'RE ON THE GUEST LIST" />
                   </div>
                   <div className="event-settings-field">
                     <label htmlFor="coverHeadline1">Headline, first line</label>
