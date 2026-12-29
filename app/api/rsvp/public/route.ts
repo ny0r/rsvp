@@ -36,7 +36,9 @@ export async function POST(request: NextRequest) {
     return jsonError("Unable to accept this response.", 400);
   }
 
-  if (request.cookies.get(SUBMISSION_COOKIE)?.value) {
+  // A browser that already replied must say it is replying for someone else.
+  // The security check and attempt limit below still apply to every reply.
+  if (data.another !== true && request.cookies.get(SUBMISSION_COOKIE)?.value) {
     return jsonError("An RSVP has already been submitted from this browser. Please contact the host if you need a correction.", 409);
   }
 

@@ -565,3 +565,11 @@ test("pages send a content security policy that only allows our own code and Tur
   assert.match(config, /object-src 'none'/);
   assert.match(config, /frame-ancestors 'none'/);
 });
+
+test("replying for another person still passes the security check and attempt limit", async () => {
+  const route = await (await import("node:fs/promises")).readFile(new URL("../app/api/rsvp/public/route.ts", import.meta.url), "utf8");
+  assert.match(route, /data\.another !== true && request\.cookies\.get/);
+  const skip = route.indexOf("data.another");
+  assert.ok(route.indexOf("consumeRsvpRateLimit(ip", skip) > skip);
+  assert.ok(route.indexOf("verifyTurnstileToken(turnstileToken", skip) > skip);
+});

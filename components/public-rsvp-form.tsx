@@ -73,6 +73,7 @@ export function PublicRsvpForm({
   const [status, setStatus] = useState<"checking" | "new" | "submitted" | "unavailable">("checking");
   const [honeypot, setHoneypot] = useState("");
   const [isClosed, setIsClosed] = useState(closed);
+  const [another, setAnother] = useState(false);
   const [pendingSubmissionKey, setPendingSubmissionKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -168,6 +169,7 @@ export function PublicRsvpForm({
           submissionKey,
           partySize: attendance === "yes" ? 1 : 0,
           website: honeypot,
+          another,
           turnstileToken
         })
       });
@@ -194,6 +196,7 @@ export function PublicRsvpForm({
       setVerificationError("");
       setPendingSubmissionKey(result.editKey);
       saveSubmissionKey(result.editKey);
+      setAnother(false);
       setStatus("submitted");
     } catch (submissionError) {
       setTurnstileToken(null);
@@ -209,6 +212,26 @@ export function PublicRsvpForm({
   const contactButton = contactUrl && (
     <a className="secondary-link" href={contactUrl} target="_blank" rel="noreferrer">Message the host</a>
   );
+
+  // Starts a blank reply, for example a parent answering for each family member.
+  function replyForAnother() {
+    clearSavedSubmissionKey();
+    setPendingSubmissionKey(null);
+    setTurnstileToken(null);
+    setTurnstileResetKey((value) => value + 1);
+    setVerificationError("");
+    setError("");
+    setName("");
+    setAttendance("");
+    setNote("");
+    setAnother(true);
+    setStatus("new");
+  }
+
+  function cancelAnother() {
+    setAnother(false);
+    void verifySavedRsvp();
+  }
 
   const retryVerification = () => {
     setVerificationError("");
@@ -243,6 +266,7 @@ export function PublicRsvpForm({
         <div className="rsvp-complete" role="status" aria-live="polite">
           <span className="rsvp-complete-mark" aria-hidden="true">✓</span>
           <p className="form-step">RSVP RECEIVED</p>
+          {name && <p className="rsvp-name">Thank you, {name}</p>}
           <h3>{attendance === "yes" ? "Yay, see you there!" : "We'll miss you! Thanks for letting us know."}</h3>
           {attendance === "yes" && (
             <>
@@ -250,10 +274,15 @@ export function PublicRsvpForm({
               {venue && <p>{venue}</p>}
               <div className="rsvp-links">
                 {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+                {calendarUrl && <a className="secondary-link" href="/calendar">iPhone Calendar</a>}
                 {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
               </div>
             </>
           )}
+          <div className="rsvp-links">
+            {!isClosed && <button className="submit-button rsvp-another" type="button" onClick={replyForAnother}>RSVP for another person</button>}
+            {contactButton}
+          </div>
         </div>
       )}
 
@@ -320,11 +349,14 @@ export function PublicRsvpForm({
           )}
           {error && <p className="form-message error-message" role="alert">{error}</p>}
 
-          <button className="submit-button" type="submit" disabled={loading || !turnstileSiteKey || !turnstileToken}>
-            {loading ? "Sending your RSVP…" : "Send my RSVP"}
-          </button>
+          <div className="rsvp-submit">
+            <button className="submit-button" type="submit" disabled={loading || !turnstileSiteKey || !turnstileToken}>
+              {loading ? "Sending your RSVP…" : "Send my RSVP"}
+            </button>
+            {another && <button className="secondary-link" type="button" onClick={cancelAnother}>Cancel</button>}
+          </div>
 
-          <p className="privacy-note">You can submit one RSVP from this browser. Please contact the host if you need to correct a submitted response.</p>
+          <p className="privacy-note">Each person needs their own RSVP. Please contact the host if you need to correct a submitted response.</p>
         </>
       )}
     </form>

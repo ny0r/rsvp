@@ -205,6 +205,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <div className="event-links">
                 {mapUrl && <a className="secondary-link" href={mapUrl} target="_blank" rel="noreferrer">Open in Maps</a>}
                 {calendarUrl && <a className="secondary-link" href={calendarUrl} target="_blank" rel="noreferrer">Add to Google Calendar</a>}
+                {calendarUrl && <a className="secondary-link" href="/calendar">iPhone Calendar</a>}
               </div>
             )}
             {!isComplete && <p className="placeholder-note">Some details are still missing. The host can complete them from the admin dashboard.</p>}
@@ -252,7 +253,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           {invitationToken ? (
             <RsvpForm invitationToken={invitationToken} invitation={invitation} invitationLookupFailed={invitationLookupFailed} closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
           ) : (
-            <PublicRsvpForm closed={rsvpClosed} contactUrl={process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
+            <PublicRsvpForm closed={rsvpClosed} contactUrl={contactHref ?? (process.env.HOST_CONTACT_URL?.startsWith("https://") ? process.env.HOST_CONTACT_URL : null)} mapUrl={mapUrl} calendarUrl={calendarUrl} eventDate={displayDetails.date} eventTime={displayDetails.time} venue={displayDetails.venue} deadline={formatEventDate(settings?.rsvp_deadline)} />
           )}
         </div>
       </section>
