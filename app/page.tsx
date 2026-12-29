@@ -11,7 +11,8 @@ import { FlowerBorder } from "@/components/flower-border";
 import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
 import { getShareDate } from "@/lib/share-preview";
-import { eventPlaceholders, formatEventDate, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
+import { eventPlaceholders, formatEventDate,
+  formatEventWeekday, formatEventTime, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
@@ -99,7 +100,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const countdownTarget = getEventStartsAtIso(settings?.event_date, settings?.event_time);
   const rsvpClosed = isRsvpClosed(settings?.rsvp_deadline, countdownTarget);
   const place = [settings?.venue_name, settings?.venue_address].map((part) => part?.trim()).filter(Boolean).join(", ");
-  const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(settings?.venue_address?.trim() || place) : null;
+  const mapUrl = place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place) : null;
   const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, "");
   const calendarUrl = countdownTarget
     ? "https://calendar.google.com/calendar/render?" + new URLSearchParams({
@@ -151,22 +152,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         invite={
         <>
         <section className="hero" id="top" aria-labelledby="hero-title">
-          <Envelope>
+          <Envelope note={<p className="hero-note" style={fitText(cover?.cover_closing, 48)}>{cover?.cover_closing || "A day to remember, shared with you."}</p>}>
             <FlowerBorder />
             {coverPhoto && <img className="invite-photo" src={coverPhoto} alt={"Photo of " + (settings?.celebrant_name?.trim() || "the celebrant")} />}
-            <p className="eyebrow" style={fitText(cover?.cover_badge, 28)}>{cover?.cover_badge || "YOU'RE ON THE GUEST LIST"}</p>
-            <h1 id="hero-title"><span style={fitText(cover?.cover_headline_1, 18)}>{cover?.cover_headline_1 || "A little party."}</span><br /><em style={fitText(cover?.cover_headline_2, 18)}>{cover?.cover_headline_2 || "A lot of love."}</em></h1>
-            <p className="hero-subtitle" style={fitText(cover?.cover_message, 90)}>{cover?.cover_message || `Come celebrate ${displayDetails.title.startsWith("[") ? "a very special birthday" : displayDetails.title} with good people, good food, and a little bit of magic.`}</p>
-            {settings?.celebrant_name?.trim() && <p className="invite-name" style={fitText(displayDetails.title, 14)}>{displayDetails.title}</p>}
+            {cover?.cover_badge && <p className="eyebrow" style={fitText(cover.cover_badge, 28)}>{cover.cover_badge}</p>}
+            {(cover?.cover_headline_1 || cover?.cover_headline_2) && (
+              <h1><span style={fitText(cover.cover_headline_1, 18)}>{cover.cover_headline_1}</span><br /><em style={fitText(cover.cover_headline_2, 18)}>{cover.cover_headline_2}</em></h1>
+            )}
+            <p className="hero-subtitle" style={fitText(cover?.cover_message, 90)}>{cover?.cover_message || "Come celebrate with"}</p>
+            <p className="invite-name" id="hero-title" role="heading" aria-level={1} style={fitText(settings?.celebrant_name, 14)}>{settings?.celebrant_name?.trim() || "Gem"}</p>
             {(settings?.event_date || settings?.venue_name) && (
               <p className="hero-when">
-                {formatEventDate(settings?.event_date) && <strong>{formatEventDate(settings?.event_date)}</strong>}
-                <span style={fitText(settings?.venue_name, 22)}>{[formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
+                {formatEventDate(settings?.event_date) && <strong>{formatEventWeekday(settings?.event_date)}, {formatEventDate(settings?.event_date)}</strong>}
+                {formatEventTime(settings?.event_time) && <span>{formatEventTime(settings?.event_time)}</span>}
+                {settings?.venue_name?.trim() && <span style={fitText(settings.venue_name, 28)}>at {settings.venue_name.trim()}</span>}
               </p>
             )}
             {settings?.venue_address?.trim() && <p className="invite-address" style={fitText(settings.venue_address, 60)}>{settings.venue_address.trim()}</p>}
-            {formatEventDate(settings?.rsvp_deadline) && <p className="invite-rsvp">Kindly RSVP by {formatEventDate(settings?.rsvp_deadline)}</p>}
-            <p className="hero-note" style={fitText(cover?.cover_closing, 48)}>{cover?.cover_closing || "A day to remember, shared with you."}</p>
+            {formatEventDate(settings?.rsvp_deadline) && <p className="invite-rsvp">Kindly RSVP on or before {formatEventDate(settings?.rsvp_deadline)}</p>}
           </Envelope>
         </section>
         <footer className="footer">

@@ -27,6 +27,11 @@ export function formatEventDate(value: string | null | undefined) {
   }).format(date);
 }
 
+export function formatEventWeekday(value: string | null | undefined) {
+  if (!formatEventDate(value)) return null;
+  return new Intl.DateTimeFormat("en-PH", { weekday: "short", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"));
+}
+
 export function formatEventTime(value: string | null | undefined) {
   if (!value) return null;
   const match = /^(\d{2}):(\d{2})/.exec(value);
