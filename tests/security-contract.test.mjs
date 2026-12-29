@@ -497,7 +497,7 @@ test("invitation party counts follow the host-set allowance while public RSVP st
   assert.match(publicApi, /attending === true && partySize !== 1/);
   assert.match(partyMigration, /p_party_size > 5/);
   assert.match(partyMigration, /v_party_size := 0/);
-});;
+});
 
 test("successful confirmations persist and contain event details and acceptance-only actions", async () => {
   const publicForm = await read("../components/public-rsvp-form.tsx");
