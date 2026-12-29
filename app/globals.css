@@ -1375,9 +1375,9 @@ body.page-leaving{opacity:0}
 .notes-card .palette-title{margin:4px 0 0;font-family:var(--font-script),cursive;font-weight:400;font-style:normal;font-size:36px;line-height:1.5;color:#cf5673;letter-spacing:0}
 .notes-card .palette ul.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;width:100%;margin:6px 0 0;padding:0;list-style:none}
 .notes-card .palette ul.swatches li{display:flex;flex-direction:column;align-items:center;gap:5px;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
-.notes-card .swatch{display:block;width:100%;max-width:64px;aspect-ratio:3/4;border-radius:10px;box-shadow:inset 0 0 0 1px #0000000f}
+.notes-card .swatch{display:block;width:100%;max-width:58px;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #0000000f}
 /* Host page: one line per color */
 .swatch-rows{display:grid;gap:8px;width:100%;max-width:420px}
 .swatch-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
-.swatch-row>span{width:36px;height:36px;border-radius:9px;border:1px solid #d9d0de}
+.swatch-row>span{width:36px;height:36px;border-radius:50%;border:1px solid #d9d0de}
 .photo-editor .swatch-row input[type="text"]{max-width:none}
