@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { getShareDate } from "@/lib/share-preview";
+import { getCelebrantName, getShareDate } from "@/lib/share-preview";
 
 export const dynamic = "force-dynamic";
 export const contentType = "image/png";
@@ -22,6 +22,7 @@ const DECORATIONS: [string, number, number, number, number][] = [
 
 export async function GET() {
   const shareDate = await getShareDate();
+  const title = (await getCelebrantName()) + "’s Birthday";
   // Same fonts as the site. The image renderer needs the font files themselves.
   const [pacifico, quicksand] = await Promise.all(
     ["pacifico.ttf", "quicksand.ttf"].map((file) => readFile(join(process.cwd(), "app/gem-birthday-og", file)))
@@ -42,7 +43,7 @@ export async function GET() {
       }}>
         <div style={{ display: "flex", fontSize: 68 }}>💎</div>
         <div style={{ display: "flex", alignItems: "center", marginTop: 8, fontSize: 30, letterSpacing: 6, color: "#5b6c9c" }}>YOU’RE INVITED TO</div>
-        <div style={{ display: "flex", marginTop: 4, fontFamily: "Pacifico", fontSize: 82, lineHeight: 1.35 }}>Gem’s Birthday</div>
+        <div style={{ display: "flex", marginTop: 4, fontFamily: "Pacifico", fontSize: 82, lineHeight: 1.35 }}>{title}</div>
         <div style={{ display: "flex", alignItems: "center", marginTop: 28, padding: "14px 40px", borderRadius: 999, background: "#ffee9c", fontSize: 40 }}>
           <span style={{ display: "flex", marginRight: 18 }}>✨</span>
           {shareDate || "Tap to RSVP"}

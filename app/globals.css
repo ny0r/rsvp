@@ -1269,7 +1269,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .step-page .invite-card:has(.invite-photo) .invite-photo{width:clamp(64px,11svh,108px)}
 @media (max-height:700px){.step-page .invite-card{--g:5px;padding-block:36px!important}.step-page .invite-card:has(.invite-photo) .invite-photo{width:52px}}
 /* Background sparkles: white with a soft glow and no outline */
-.gem-garden .garden-sparkle{display:block!important;transform:none!important;fill:#fff;stroke:none;opacity:1;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff) drop-shadow(0 0 12px #f7a8ccaa)}
+.gem-garden .garden-sparkle{display:block!important;transform:none!important;fill:#fff;stroke:none;opacity:1;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff)}
 @media (max-width:600px){.gem-garden .garden-sparkle{scale:.75}}
 
 /* Details page: the details on top, the countdown underneath */
@@ -1289,6 +1289,4 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .step-page .rsvp-section{display:flex;flex-direction:column;align-items:center;gap:10px}
 .step-page .rsvp-section .rsvp-intro{text-align:center}
 .step-page .rsvp-section .rsvp-panel{box-sizing:border-box;width:min(520px,100%);margin:0 auto}
-/* Big top sparkles get a pink glow so they stand out on the yellow */
-.gem-garden .garden-sparkle.big-sparkle{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #f06aa8) drop-shadow(0 0 12px #f06aa8aa)}
 .step-page .good-to-know-card.notes-card h2{display:block!important}

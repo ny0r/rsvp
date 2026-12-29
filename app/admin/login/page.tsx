@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { adminPasswordSignIn } from "@/app/admin/login/actions";
 import { isAuthorizedAdmin } from "@/lib/admin-auth";
 import { createClient } from "@/lib/supabase/server";
+import { getCelebrantName } from "@/lib/share-preview";
 import { GemLogo } from "@/components/gem-logo";
 
 type Props = { searchParams: Promise<{ error?: string }> };
@@ -19,12 +20,13 @@ export default async function AdminLoginPage({ searchParams }: Props) {
   if (await isAuthorizedAdmin(supabase)) redirect("/admin");
 
   const params = await searchParams;
+  const name = await getCelebrantName();
   return (
     <main className="auth-shell">
       <section className="auth-card">
         <Link className="auth-back" href="/">Back to invitation</Link>
         <GemLogo className="auth-gem" />
-        <p className="auth-brand">Gem's Birthday</p>
+        <p className="auth-brand">{name}’s Birthday</p>
         <p className="eyebrow">HOST ACCESS</p>
         <h1>Welcome back.</h1>
         <p className="auth-description">Sign in with your host email and password to manage birthday responses.</p>

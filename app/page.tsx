@@ -10,17 +10,18 @@ import { Envelope } from "@/components/envelope";
 import { FlowerBorder } from "@/components/flower-border";
 import { GemLogo } from "@/components/gem-logo";
 import { CardGemGarden, GemGarden } from "@/components/gem-garden";
-import { getShareDate } from "@/lib/share-preview";
+import { getCelebrantName, getShareDate } from "@/lib/share-preview";
 import { eventPlaceholders, formatEventDate,
   formatEventWeekday, formatEventTime, formatEventTimeInWords, getEventStartsAtIso, isRsvpClosed } from "@/lib/event";
 
 export const dynamic = "force-dynamic";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bday-ni-gem.vercel.app";
-const OG_TITLE = "You're invited to Gem's Birthday 💎";
 
 export async function generateMetadata(): Promise<Metadata> {
   const shareDate = await getShareDate();
+  const siteName = (await getCelebrantName()) + "’s Birthday";
+  const OG_TITLE = "You're invited to " + siteName + " 💎";
   const description = shareDate ? shareDate + ". Tap to RSVP." : "Tap to see the details and RSVP.";
   const imageUrl = new URL("/gem-birthday-og", SITE_URL).toString();
   return {
@@ -31,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: false, follow: false },
     openGraph: {
       type: "website", url: SITE_URL + "/", title: OG_TITLE, description,
-      siteName: "Gem's Birthday", locale: "en_PH",
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: "Gem's Birthday invitation" + (shareDate ? " — " + shareDate : "") }]
+      siteName, locale: "en_PH",
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: siteName + " invitation" + (shareDate ? " — " + shareDate : "") }]
     },
     twitter: { card: "summary_large_image", title: OG_TITLE, description, images: [imageUrl] }
   };
@@ -91,6 +92,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const coverPhoto: string | null = photoRow?.cover_photo ?? null;
   const { data: dressRow } = await supabase.from("rsvp_event_settings").select("dress_code_photo").eq("id", 1).maybeSingle();
   const dressPhoto: string | null = dressRow?.dress_code_photo ?? null;
+  // Read on its own so the page still loads before the age column is added.
+  const { data: ageRow } = await supabase.from("rsvp_event_settings").select("celebrant_age").eq("id", 1).maybeSingle();
+  const age: number | null = ageRow?.celebrant_age ?? null;
+  const celebrant = settings?.celebrant_name?.trim() || "Jaime";
   const displayDetails = {
     title: settings?.celebrant_name?.trim() || eventPlaceholders.title,
     date: formatEventDate(settings?.event_date) || eventPlaceholders.date,
@@ -107,7 +112,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const calendarUrl = countdownTarget
     ? "https://calendar.google.com/calendar/render?" + new URLSearchParams({
         action: "TEMPLATE",
-        text: (settings?.celebrant_name?.trim() || "Gem") + "'s Birthday",
+        text: celebrant + "'s Birthday",
         dates: stamp(Date.parse(countdownTarget)) + "/" + stamp(Date.parse(countdownTarget) + 3 * 60 * 60 * 1000),
         location: place
       })
@@ -144,9 +149,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <main className="site-shell">
       <GemGarden />
       <header className="topbar">
-        <a className="brand" href="#invite" aria-label="Gem's Birthday home">
+        <a className="brand" href="#invite" aria-label={celebrant + "’s Birthday home"}>
           <GemLogo className="brand-gem" />
-          <span>Gem's Birthday</span>
+          <span>{celebrant}’s Birthday</span>
         </a>
       </header>
 
@@ -162,7 +167,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <p className="card-party" style={fitText(cover?.cover_headline_1, 22)}>{cover?.cover_headline_1 || "Intimate Dinner Party"}</p>
               <p style={fitText(cover?.cover_headline_2, 40)}>{cover?.cover_headline_2 || "to celebrate"}</p>
               <p className="card-name" id="hero-title" role="heading" aria-level={1} style={fitText(settings?.celebrant_name, 12)}>{settings?.celebrant_name?.trim() || "Jaime"}</p>
-              <p>turning 31</p>
+              {age && <p>turning {age}</p>}
             </div>
             {(settings?.event_date || settings?.venue_name) && (
               <div className="card-group">
@@ -261,11 +266,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="rsvp-intro">
           <p className="eyebrow">KINDLY REPLY</p>
           <h2 id="rsvp-heading">Will you<br /><em>be there?</em></h2>
-        </div>
-        <div className="page-summary rsvp-summary">
-          {settings?.celebrant_name?.trim() && <><strong>{cover?.cover_headline_1 || "Intimate Dinner Party"}</strong><span>for {displayDetails.title}</span></>}
-          <span>{[formatEventDate(settings?.event_date), formatEventTime(settings?.event_time), settings?.venue_name?.trim()].filter(Boolean).join(" · ")}</span>
-          
         </div>
         <div className="rsvp-panel">
           <CardGemGarden variant="rsvp" />

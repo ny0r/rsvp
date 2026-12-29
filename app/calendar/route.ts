@@ -23,13 +23,13 @@ export async function GET() {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Gem's Birthday//RSVP//EN",
+    "PRODID:-//Birthday//RSVP//EN",
     "BEGIN:VEVENT",
     "UID:birthday-rsvp@bday-ni-gem.vercel.app",
     "DTSTAMP:" + stamp(Date.now()),
     "DTSTART:" + stamp(start),
     "DTEND:" + stamp(start + 3 * 60 * 60 * 1000),
-    "SUMMARY:" + escape((data?.celebrant_name?.trim() || "Gem") + "'s Birthday"),
+    "SUMMARY:" + escape((data?.celebrant_name?.trim() || "Jaime") + "'s Birthday"),
     "LOCATION:" + escape(place),
     "END:VEVENT",
     "END:VCALENDAR"
