@@ -1386,11 +1386,10 @@ body.page-leaving{opacity:0}
 .notes-card .palette ul.swatches{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .notes-card .palette ul.swatches li{min-width:0;overflow-wrap:normal}
 .notes-card .palette ul.swatches li>span:last-child{white-space:nowrap}
-/* Narrow screens: every other name sits one line lower, so none of them collide */
+/* Phones: two rows of four, so the circles and names stay easy to read */
 @media (max-width:640px){
-  .notes-card .palette ul.swatches{gap:4px;padding-bottom:17px}
-  .notes-card .palette ul.swatches li{font-size:11px}
-  .notes-card .palette ul.swatches li:nth-child(even)>span:last-child{transform:translateY(16px)}
+  .notes-card .palette ul.swatches{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+  .notes-card .swatch{max-width:52px}
 }
 /* Third page: gift registry, in the middle of the screen */
 .step-page:not([hidden]):has(>.gift-section){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:calc(100svh - 110px)}
