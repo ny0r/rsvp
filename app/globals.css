@@ -1381,3 +1381,28 @@ body.page-leaving{opacity:0}
 .swatch-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
 .swatch-row>span{width:36px;height:36px;border-radius:50%;border:1px solid #d9d0de}
 .photo-editor .swatch-row input[type="text"]{max-width:none}
+/* Palette: all colors in one row, with room between "Spring" and "Color palette" */
+.notes-card .palette .palette-title{margin-bottom:12px}
+.notes-card .palette ul.swatches{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.notes-card .palette ul.swatches li{min-width:0;overflow-wrap:normal}
+.notes-card .palette ul.swatches li>span:last-child{white-space:nowrap}
+/* Narrow screens: every other name sits one line lower, so none of them collide */
+@media (max-width:640px){
+  .notes-card .palette ul.swatches{gap:4px;padding-bottom:17px}
+  .notes-card .palette ul.swatches li{font-size:11px}
+  .notes-card .palette ul.swatches li:nth-child(even)>span:last-child{transform:translateY(16px)}
+}
+/* Third page: gift registry, in the middle of the screen */
+.step-page:not([hidden]):has(>.gift-section){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:calc(100svh - 110px)}
+.gift-card{padding:30px 18px 24px;text-align:center}
+.gift-card h2{margin:4px 0 20px}
+.gift-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.gift-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:22px 14px;border-radius:22px;background:#fddfea;color:#2f4380}
+.gift-tile-phone{background:#d5e8f8}
+.gift-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 6px 16px #6a5a8a1f}
+.gift-icon .icon{width:28px;height:28px}
+.gift-label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.gift-tile strong{display:flex;align-items:center;min-height:52px;font-family:var(--font-script),cursive;font-weight:400;font-size:30px;line-height:1.5;overflow-wrap:anywhere}
+.gift-tile a.contact-button{display:inline-flex;align-items:center;min-height:48px;margin-top:2px;padding:0 20px;font-size:14px;font-weight:700;text-decoration:none}
+.good-to-know-card.notes-card.gift-card{padding:28px 18px 22px}
+.good-to-know-card.notes-card.gift-card h2{margin:6px 0 22px;line-height:1.5}

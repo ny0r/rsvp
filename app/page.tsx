@@ -288,14 +288,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         showGifts={extras.length > 0}
         gifts={
         <>
-      <section className="good-to-know-section" aria-label="Gift preference and host contact">
-        <div className="good-to-know-card notes-card">
-          {extras.map((item) => (
-            <div className="info-section" key={item.label}>
-              <span className="note-label"><Icon name={item.icon as "gift" | "phone"} /> {item.label}</span>
-              {item.href ? <a className="primary-link contact-button" href={item.href}>{item.value}</a> : <strong>{item.value}</strong>}
-            </div>
-          ))}
+      <section className="good-to-know-section gift-section" aria-labelledby="gift-heading">
+        <div className="good-to-know-card notes-card gift-card">
+          <p className="eyebrow">A LITTLE SOMETHING</p>
+          <h2 id="gift-heading">Gift registry</h2>
+          <div className="gift-tiles">
+            {extras.map((item) => (
+              <div className={"gift-tile gift-tile-" + item.icon} key={item.label}>
+                <span className="gift-icon" aria-hidden="true"><Icon name={item.icon as "gift" | "phone"} /></span>
+                <span className="gift-label">{item.label}</span>
+                {item.href
+                  ? <a className="primary-link contact-button" href={item.href}>{item.value}</a>
+                  : <strong>{item.value}</strong>}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
       <div className="step-actions">
